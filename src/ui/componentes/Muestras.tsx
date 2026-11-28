@@ -1,11 +1,11 @@
-/** Carga de conjuntos de demostración (ficticios y muestras reales curadas por el equipo). */
+/** Carga de conjuntos reales de demostración curados por el equipo. */
 import { useState } from 'react';
 import { precargarRegistrosJson } from '../../db/database.ts';
 import { MUESTRAS, urlImagenMuestraLocal } from '../datos-demo.ts';
 import { Boton } from './basicos.tsx';
 
 const ETIQUETA_MUESTRA: Record<string, { texto: string; clase: string }> = {
-  ejemplos: { texto: 'PRUEBA GUIADA', clase: 'border-ambar-borde bg-ambar-claro text-ambar-tinta' },
+  'muestra-rapida': { texto: '1 POR CATEGORÍA', clase: 'border-ambar-borde bg-ambar-claro text-ambar-tinta' },
   'gbif-ve': { texto: 'BIOLOGÍA · GBIF VE', clase: 'border-herbario-borde bg-herbario-claro text-herbario' },
   'cultural-ve': { texto: 'ARTE 2D · GAN VE', clase: 'border-terracota-borde bg-terracota-claro text-terracota' },
 };
