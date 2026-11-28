@@ -353,13 +353,15 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
     ? undefined
     : !enLinea
       ? 'Necesitas conexión a internet para subir a Wikimedia.'
-      : piezasMarcadas.length === 0
-        ? 'Selecciona al menos una pieza de la lista.'
-        : !validacionLote.ok
-          ? `Reduce la selección a ${LIMITE_SUBIDAS_POR_LOTE} subidas o menos.`
-          : sesionValida && requiereConfirmacionPublica && !confirmoProduccion
-            ? 'Marca la casilla de confirmación pública para continuar.'
-            : undefined;
+      : sesionValida && wikisPendientesActivar.length > 0
+        ? 'Activa primero tu perfil en el aviso del paso 1 (solo hace falta la primera vez).'
+        : piezasMarcadas.length === 0
+          ? 'Selecciona al menos una pieza de la lista.'
+          : !validacionLote.ok
+            ? `Reduce la selección a ${LIMITE_SUBIDAS_POR_LOTE} subidas o menos.`
+            : sesionValida && requiereConfirmacionPublica && !confirmoProduccion
+              ? 'Marca la casilla de confirmación pública para continuar.'
+              : undefined;
 
   return (
     <div className="space-y-6">
