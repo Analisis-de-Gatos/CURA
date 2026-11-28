@@ -54,6 +54,21 @@ Esta aplicación actúa como un **puente sencillo y sin conexión** (no como otr
 
 ---
 
+## Cómo ejecutar
+
+Requisito: [pnpm](https://pnpm.io). Node se instala solo, con la versión fijada en `package.json`.
+
+```bash
+pnpm install          # dependencias
+pnpm dev              # la app en modo desarrollo (abre la dirección que indique)
+pnpm build            # versión para publicar, en dist/ (funciona sin conexión como PWA)
+pnpm test             # pruebas
+```
+
+En el primer uso, la app pide los datos del museo. Para probarla rápido: «Museo de ejemplo» y luego «Cargar piezas de ejemplo».
+
+---
+
 ## Licencia
 
 El código se publica bajo la [licencia MIT](LICENSE). Los datos de ejemplo de `data/ejemplos/` son ficticios.

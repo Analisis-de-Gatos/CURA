@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+/* Paleta inspirada en el cartel del reto. */
+@theme {
+  --color-tinta: #16323f;
+  --color-crema: #f7f3ea;
+  --color-mostaza: #f2c14e;
+  --color-turquesa: #128a8a;
+  --color-coral: #e8694a;
+  --font-sans: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+}
+
+html {
+  background-color: var(--color-crema);
+  color: var(--color-tinta);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Foco visible para quien navega con teclado. */
+:focus-visible {
+  outline: 3px solid var(--color-mostaza);
+  outline-offset: 2px;
+}

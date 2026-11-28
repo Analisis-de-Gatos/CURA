@@ -48,6 +48,8 @@ describe('dos niveles de validación', () => {
     expect(mensajes).toMatch(/número de catálogo/);
     expect(mensajes).toMatch(/nombre científico/);
     expect(mensajes).toMatch(/al menos una foto/);
+    // Los campos opcionales también muestran su nombre legible.
+    expect(r.errores.find((e) => e.ruta === 'procedencia')?.campo).toBe('Procedencia de los datos');
   });
 
   it('el borrador sí rechaza formatos imposibles', () => {
