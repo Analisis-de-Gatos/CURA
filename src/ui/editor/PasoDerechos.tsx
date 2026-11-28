@@ -270,7 +270,7 @@ function AsistenteImagen({
         >
           ›
         </span>
-        <div className="w-16 shrink-0 overflow-hidden rounded border border-borde bg-archivo">
+        <div className="w-20 shrink-0 overflow-clip rounded-lg border border-borde bg-archivo">
           <Imagen archivoId={a.id} compacta />
         </div>
         <div className="min-w-0 flex-1 space-y-1">

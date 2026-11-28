@@ -1,0 +1,12 @@
+name = "puente-wikimedia-cajon-abierto"
+main = "worker.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Ajusta con tu URL de GitHub Pages y localhost de desarrollo (separados por comas)
+ALLOWED_ORIGINS = "https://analisis-de-gatos.github.io,http://localhost:5173"
+USER_AGENT = "DelCajonAlDatoAbierto/0.1 (https://github.com/Analisis-de-Gatos/del-cajon-del-museo-a-los-datos-abiertos)"
+
+# Los secretos se cargan con Wrangler (nunca en este archivo):
+#   npx wrangler secret put WIKIMEDIA_CLIENT_ID
+#   npx wrangler secret put WIKIMEDIA_CLIENT_SECRET

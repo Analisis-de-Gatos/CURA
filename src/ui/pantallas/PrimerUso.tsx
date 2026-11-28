@@ -197,7 +197,7 @@ export function PrimerUso({ configuracionActual }: { configuracionActual?: Confi
           <Campo etiqueta="Nombre del museo o colección" obligatorio error={errores['institucion.nombre']}>
             {(p) => <input {...p} className={CLASE_ENTRADA} value={f.nombre} onChange={(e) => cambiar('nombre', e.target.value)} />}
           </Campo>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid items-start gap-4 sm:grid-cols-2">
             <Campo
               etiqueta="Siglas"
               obligatorio
@@ -208,14 +208,23 @@ export function PrimerUso({ configuracionActual }: { configuracionActual?: Confi
                 <input
                   {...p}
                   className={`${CLASE_ENTRADA} font-mono uppercase`}
+                  placeholder="Ej. MHNLS"
                   value={f.codigo}
                   autoCapitalize="characters"
                   onChange={(e) => cambiar('codigo', e.target.value)}
                 />
               )}
             </Campo>
-            <Campo etiqueta="Ciudad">
-              {(p) => <input {...p} className={CLASE_ENTRADA} value={f.ciudad} onChange={(e) => cambiar('ciudad', e.target.value)} />}
+            <Campo etiqueta="Ciudad" ayuda='Ej.: "Caracas" o "Mérida".'>
+              {(p) => (
+                <input
+                  {...p}
+                  className={CLASE_ENTRADA}
+                  placeholder="Ej. Caracas"
+                  value={f.ciudad}
+                  onChange={(e) => cambiar('ciudad', e.target.value)}
+                />
+              )}
             </Campo>
           </div>
         </Tarjeta>
