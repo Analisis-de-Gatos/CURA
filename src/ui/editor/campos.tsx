@@ -429,10 +429,10 @@ export function ListaDimensiones({ ruta }: { ruta: RutaCampo }) {
   return (
     <MarcoLista ruta={ruta} textoAgregar="Añadir medida" onAgregar={() => poner([...lista, { tipo: 'alto', unidad: 'cm' }])}>
       {lista.map((d, i) => (
-        <div key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_3rem] gap-2 rounded-md border border-borde bg-archivo/60 p-2.5">
+        <div key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_3rem] gap-2 rounded-md border border-borde bg-archivo/60 p-2.5 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,0.85fr)_3rem]">
           <select
             aria-label={`Tipo de medida ${i + 1}`}
-            className={`${CLASE_ENTRADA} col-span-2`}
+            className={`${CLASE_ENTRADA} col-span-3 sm:col-span-1`}
             value={d.tipo}
             onChange={(ev) => cambiarElemento(i, { ...d, tipo: ev.target.value as Dim['tipo'] })}
           >
@@ -442,7 +442,6 @@ export function ListaDimensiones({ ruta }: { ruta: RutaCampo }) {
               </option>
             ))}
           </select>
-          <BotonQuitar texto={`Quitar medida ${i + 1}`} onClick={() => quitar(i)} />
           <input
             aria-label={`Valor ${i + 1}`}
             type="number"
@@ -467,6 +466,7 @@ export function ListaDimensiones({ ruta }: { ruta: RutaCampo }) {
               </option>
             ))}
           </select>
+          <BotonQuitar texto={`Quitar medida ${i + 1}`} onClick={() => quitar(i)} />
         </div>
       ))}
     </MarcoLista>

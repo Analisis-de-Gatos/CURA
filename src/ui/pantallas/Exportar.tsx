@@ -3,19 +3,33 @@
  * tabla de piezas aprobadas y banda destacada de descarga .zip sin servidor.
  */
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { evaluarPublicacion } from '../../schema/index.ts';
 import { listarRegistros } from '../../db/database.ts';
 import { descargarBlob, generarPaqueteExportacion, type ResultadoExportacion } from '../../export/zipBuilder.ts';
-import { Aviso, Encabezado, SelloPerfil, Tarjeta } from '../componentes/basicos.tsx';
+import { Aviso, Encabezado, MiniaturaPieza, Tarjeta } from '../componentes/basicos.tsx';
+import { PublicarWikimedia } from '../componentes/PublicarWikimedia.tsx';
 import { diccionarioIncluido } from '../datos-demo.ts';
 import { esNombreCientifico, tituloRegistro } from '../utilidades.ts';
 
-export function Exportar() {
+export type AvisoOAuth = { tipo: 'exito' | 'error'; texto: string };
+
+export function Exportar({
+  avisoOAuth,
+  onDescartarAvisoOAuth,
+}: {
+  avisoOAuth?: AvisoOAuth;
+  onDescartarAvisoOAuth?: () => void;
+}) {
   const aprobadas = useLiveQuery(() => listarRegistros({ estado: 'aprobado' }), []);
+  const [modo, setModo] = useState<'zip' | 'wikimedia'>(() => (avisoOAuth ? 'wikimedia' : 'zip'));
   const [resultado, setResultado] = useState<ResultadoExportacion>();
   const [error, setError] = useState<string>();
   const [generando, setGenerando] = useState(false);
+
+  useEffect(() => {
+    if (avisoOAuth) setModo('wikimedia');
+  }, [avisoOAuth]);
 
   async function exportar() {
     setGenerando(true);
@@ -40,9 +54,37 @@ export function Exportar() {
 
   return (
     <div className="space-y-6">
-      <Encabezado titulo="Exportar paquete ZIP">
-        Genera en tu navegador (costo $0, sin servidor) los archivos listos para Wikimedia Commons, Wikidata y GBIF, excluyendo automáticamente toda imagen restringida.
+      <Encabezado titulo="Exportar y publicar">
+        Descarga un paquete para guardar en tu equipo o sube directamente tus piezas aprobadas a Wikimedia Commons y Wikidata.
       </Encabezado>
+
+      {/* Selector de modalidad: ZIP offline vs Publicación directa Wikimedia */}
+      <nav aria-label="Modalidad de exportación" className="bandeja-gabinete grid grid-cols-2 gap-1.5 rounded-xl p-1.5">
+        <button
+          type="button"
+          aria-pressed={modo === 'zip'}
+          onClick={() => setModo('zip')}
+          className={`min-h-12 cursor-pointer rounded-lg px-3.5 text-sm font-semibold transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.98] ${
+            modo === 'zip'
+              ? 'bg-marfil text-tinta shadow-[0_1px_3px_rgba(20,45,53,0.12)] ring-1 ring-borde-fuerte/60'
+              : 'text-tinta-suave hover:bg-marfil/55 hover:text-tinta'
+          }`}
+        >
+          Descargar paquete (sin internet)
+        </button>
+        <button
+          type="button"
+          aria-pressed={modo === 'wikimedia'}
+          onClick={() => setModo('wikimedia')}
+          className={`min-h-12 cursor-pointer rounded-lg px-3.5 text-sm font-semibold transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.98] ${
+            modo === 'wikimedia'
+              ? 'bg-marfil text-tinta shadow-[0_1px_3px_rgba(20,45,53,0.12)] ring-1 ring-borde-fuerte/60'
+              : 'text-tinta-suave hover:bg-marfil/55 hover:text-tinta'
+          }`}
+        >
+          Subir directo a Wikimedia
+        </button>
+      </nav>
 
       {aprobadas && total === 0 && (
         <Aviso tipo="alerta" titulo="Aún no hay piezas aprobadas para exportar">
@@ -50,7 +92,15 @@ export function Exportar() {
         </Aviso>
       )}
 
-      {aprobadas && total > 0 && (
+      {aprobadas && total > 0 && modo === 'wikimedia' && (
+        <PublicarWikimedia
+          aprobadas={aprobadas}
+          {...(avisoOAuth ? { avisoOAuth } : {})}
+          {...(onDescartarAvisoOAuth ? { onDescartarAvisoOAuth } : {})}
+        />
+      )}
+
+      {aprobadas && total > 0 && modo === 'zip' && (
         <>
           {/* Resumen visual de cobertura por destino */}
           <div className="grid gap-3.5 sm:grid-cols-3">
@@ -141,8 +191,13 @@ export function Exportar() {
                     return (
                       <tr key={r.id} className="transition-colors hover:bg-papel/70">
                         <td className="px-4 py-3">
-                          <div className="flex items-center gap-2.5">
-                            <SelloPerfil perfil={r.perfil} tamano="sm" />
+                          <div className="flex items-center gap-3">
+                            <MiniaturaPieza
+                              archivoId={r.archivos.find((a) => a.rol === 'especimen')?.id ?? r.archivos[0]?.id}
+                              perfil={r.perfil}
+                              tamano="sm"
+                              conSigla
+                            />
                             <div className="min-w-0">
                               <a
                                 className={`block truncate font-serif text-base font-medium text-tinta underline-offset-4 hover:text-herbario hover:underline ${

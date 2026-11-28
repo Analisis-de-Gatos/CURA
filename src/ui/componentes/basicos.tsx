@@ -3,8 +3,9 @@
  * Superficies con profundidad física, botones táctiles (scale 0.97 al pulsar),
  * áreas táctiles >= 44px y cero ruido visual (sin emojis ni kickers decorativos).
  */
-import { useId, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import type { EstadoRevision, Registro } from '../../schema/index.ts';
+import { obtenerMiniatura } from '../../db/database.ts';
 import { ESTILO_SIGLA_PERFIL, ETIQUETAS_ESTADO, SIGLA_PERFIL, humanizarErrorCampo } from '../utilidades.ts';
 
 type VarianteBoton = 'principal' | 'secundario' | 'peligro' | 'enlace' | 'enlacePeligro';
@@ -75,10 +76,10 @@ export function Aviso({ tipo = 'info', titulo, children }: { tipo?: TipoAviso; t
     >
       <div className="space-y-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className={`inline-flex rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.1em] ${e.sello}`}>
+          <span className={`inline-flex rounded px-2 py-0.5 font-mono text-xs font-semibold tracking-[0.08em] ${e.sello}`}>
             {e.marca}
           </span>
-          {titulo && <p className="text-sm font-bold leading-snug text-tinta">{titulo}</p>}
+          {titulo && <p className="text-base font-bold leading-snug text-tinta">{titulo}</p>}
         </div>
         {children && (
           <div className="min-w-0 break-words text-sm leading-relaxed text-tinta-suave [overflow-wrap:anywhere]">
@@ -107,7 +108,7 @@ export function Campo({ etiqueta, codigoTecnico, ayuda, error, obligatorio, chil
   const describedBy = [idAyuda, idError].filter(Boolean).join(' ') || undefined;
   const errorLegible = error ? humanizarErrorCampo(error) : undefined;
   return (
-    <div className="min-w-0 space-y-1.5">
+    <div className="flex min-w-0 flex-col gap-1.5">
       <label htmlFor={id} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm font-semibold text-tinta">
         <span>
           {etiqueta}
@@ -118,21 +119,21 @@ export function Campo({ etiqueta, codigoTecnico, ayuda, error, obligatorio, chil
           )}
         </span>
         {codigoTecnico && (
-          <span className="font-mono text-[11px] font-normal text-tinta-suave/80">{codigoTecnico}</span>
+          <span className="font-mono text-xs font-normal text-tinta-suave">{codigoTecnico}</span>
         )}
       </label>
-      {ayuda && (
-        <p id={idAyuda} className="break-words text-[13px] leading-snug text-tinta-suave">
-          {ayuda}
-        </p>
-      )}
       {children({
         id,
         ...(describedBy ? { 'aria-describedby': describedBy } : {}),
         ...(errorLegible ? { 'aria-invalid': true } : {}),
       })}
+      {ayuda && (
+        <p id={idAyuda} className="break-words text-sm leading-snug text-tinta-suave">
+          {ayuda}
+        </p>
+      )}
       {errorLegible && (
-        <p id={idError} className="break-words text-[13px] font-medium leading-snug text-terracota [overflow-wrap:anywhere]">
+        <p id={idError} className="break-words text-sm font-medium leading-snug text-terracota [overflow-wrap:anywhere]">
           {errorLegible}
         </p>
       )}
@@ -141,7 +142,7 @@ export function Campo({ etiqueta, codigoTecnico, ayuda, error, obligatorio, chil
 }
 
 export const CLASE_ENTRADA =
-  'w-full min-h-12 rounded-lg border border-borde-fuerte/80 bg-papel/65 px-3.5 py-2.5 text-[15px] text-tinta shadow-[inset_0_1px_2px_rgba(20,45,53,0.04)] placeholder:text-tinta-suave/60 transition-[background-color,border-color,box-shadow] duration-150 focus:border-herbario focus:bg-marfil focus:outline-none focus:ring-[3px] focus:ring-herbario/15 aria-[invalid=true]:border-terracota aria-[invalid=true]:bg-terracota-claro/40 aria-[invalid=true]:focus:ring-terracota/15';
+  'w-full min-h-12 rounded-lg border border-borde-fuerte bg-papel/65 px-3.5 py-2.5 text-base text-tinta shadow-[inset_0_1px_2px_rgba(20,45,53,0.04)] placeholder:text-tinta-suave/75 transition-[background-color,border-color,box-shadow] duration-150 focus:border-herbario focus:bg-marfil focus:outline-none focus:ring-[3px] focus:ring-herbario/20 aria-[invalid=true]:border-terracota aria-[invalid=true]:bg-terracota-claro/40 aria-[invalid=true]:focus:ring-terracota/20';
 
 const COLOR_ESTADO: Record<EstadoRevision, { caja: string; punto: string }> = {
   borrador: { caja: 'bg-ambar-claro text-ambar-tinta border-ambar-borde', punto: 'bg-ambar' },
@@ -182,6 +183,70 @@ export function SelloPerfil({ perfil, tamano = 'md' }: { perfil: Registro['perfi
   );
 }
 
+/**
+ * Miniatura de imagen principal para ítems de listas, tablas y encabezados.
+ * Prioriza la fotografía real sobre las siglas de perfil; si no hay foto, muestra el sello curatorial.
+ */
+export function MiniaturaPieza({
+  archivoId,
+  perfil,
+  tamano = 'md',
+  conSigla = false,
+}: {
+  archivoId?: string;
+  perfil: Registro['perfil'];
+  tamano?: 'sm' | 'md' | 'lg';
+  conSigla?: boolean;
+}) {
+  const [url, setUrl] = useState<string>();
+
+  useEffect(() => {
+    let vigente = true;
+    let creada: string | undefined;
+    if (archivoId) {
+      void obtenerMiniatura(archivoId).then((blob) => {
+        if (blob && vigente) {
+          creada = URL.createObjectURL(blob);
+          setUrl(creada);
+        }
+      });
+    } else {
+      setUrl(undefined);
+    }
+    return () => {
+      vigente = false;
+      if (creada) URL.revokeObjectURL(creada);
+    };
+  }, [archivoId]);
+
+  const dimCaja =
+    tamano === 'lg'
+      ? 'size-16 sm:size-20 rounded-xl'
+      : tamano === 'sm'
+        ? 'size-11 rounded-lg'
+        : 'size-14 rounded-xl';
+
+  if (!url) {
+    return <SelloPerfil perfil={perfil} tamano={tamano === 'sm' ? 'md' : 'lg'} />;
+  }
+
+  return (
+    <span
+      className={`relative block shrink-0 overflow-clip border border-borde/80 bg-[#121D22] shadow-[0_2px_8px_-3px_rgba(14,34,41,0.28)] ${dimCaja}`}
+    >
+      <img src={url} alt="" className="block size-full object-cover" />
+      {conSigla && (
+        <span
+          aria-hidden
+          className={`absolute top-1 left-1 rounded px-1 py-0.5 font-sans text-[9px] font-bold leading-none tracking-[0.06em] shadow-sm ${ESTILO_SIGLA_PERFIL[perfil]}`}
+        >
+          {SIGLA_PERFIL[perfil]}
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function Encabezado({
   titulo,
   children,
@@ -192,10 +257,10 @@ export function Encabezado({
 }) {
   return (
     <header className="mb-2 space-y-1.5">
-      <h1 className="text-3xl font-bold tracking-[-0.025em] text-tinta sm:text-[34px] sm:leading-[1.12]">
+      <h1 className="text-3xl font-bold tracking-[-0.025em] text-tinta sm:leading-[1.14]">
         {titulo}
       </h1>
-      {children && <p className="max-w-2xl text-[15px] leading-relaxed text-tinta-suave">{children}</p>}
+      {children && <p className="max-w-3xl text-base leading-relaxed text-tinta-suave">{children}</p>}
     </header>
   );
 }

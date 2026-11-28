@@ -21,7 +21,7 @@ import {
   type Registro,
 } from '../../schema/index.ts';
 import { eliminarRegistro, guardarRegistro, obtenerRegistro } from '../../db/database.ts';
-import { Aviso, Boton, CLASE_ENTRADA, Campo, EtiquetaEstado, SelloPerfil, Tarjeta } from '../componentes/basicos.tsx';
+import { Aviso, Boton, CLASE_ENTRADA, Campo, EtiquetaEstado, MiniaturaPieza, Tarjeta } from '../componentes/basicos.tsx';
 import { IndicadorGuardado, ProveedorEdicion } from '../editor/edicion.tsx';
 import { PasoDatos } from '../editor/PasoDatos.tsx';
 import { PasoDerechos } from '../editor/PasoDerechos.tsx';
@@ -112,8 +112,13 @@ export function Pieza({ id, paso, config }: { id: string; paso: PasoPieza; confi
 
       {/* Encabezado de expediente en tinta petróleo */}
       <header className="banda-petroleo flex flex-col justify-between gap-4 rounded-2xl p-5 text-papel sm:flex-row sm:items-center sm:p-6">
-        <div className="flex items-start gap-4">
-          <SelloPerfil perfil={registro.perfil} tamano="lg" />
+        <div className="flex items-center gap-4">
+          <MiniaturaPieza
+            archivoId={registro.archivos.find((a) => a.rol === 'especimen')?.id ?? registro.archivos[0]?.id}
+            perfil={registro.perfil}
+            tamano="lg"
+            conSigla
+          />
           <div className="min-w-0 space-y-1">
             <p className="font-mono text-[11.5px] font-medium text-papel/70">
               {registro.numeroCatalogo ?? 'Sin número de catálogo'} · {subtituloRegistro(registro)}
@@ -328,13 +333,16 @@ function DetallePieza({ registro: r, onAprobar }: { registro: Registro; onAproba
             {r.archivos.map((a) => {
               const apta = a.licencia ? aptitudDeLicencia(a.licencia.id).commons : undefined;
               return (
-                <li key={a.id} className="flex flex-col justify-between gap-2 p-3.5 text-sm sm:flex-row sm:items-center">
-                  <div className="min-w-0">
-                    <p className="font-semibold text-tinta">
-                      {ETIQUETAS_ROL_ARCHIVO[a.rol]}{' '}
-                      <span className="font-mono text-xs font-normal text-tinta-suave">· {a.nombreOriginal}</span>
-                    </p>
-                    {a.licencia?.atribucion && <p className="mt-0.5 text-xs text-tinta-suave">{a.licencia.atribucion}</p>}
+                <li key={a.id} className="flex flex-col justify-between gap-3 p-3.5 text-sm sm:flex-row sm:items-center">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <MiniaturaPieza archivoId={a.id} perfil={r.perfil} tamano="sm" />
+                    <div className="min-w-0">
+                      <p className="font-semibold text-tinta">
+                        {ETIQUETAS_ROL_ARCHIVO[a.rol]}{' '}
+                        <span className="font-mono text-xs font-normal text-tinta-suave">· {a.nombreOriginal}</span>
+                      </p>
+                      {a.licencia?.atribucion && <p className="mt-0.5 text-xs text-tinta-suave">{a.licencia.atribucion}</p>}
+                    </div>
                   </div>
                   <span
                     className={`shrink-0 self-start rounded-full border px-2.5 py-1 font-mono text-[11px] font-semibold sm:self-center ${

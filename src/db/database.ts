@@ -16,6 +16,7 @@ import {
   configuracionMuseo, formatearErrores, validarBorrador,
   type ConfiguracionMuseo, type ErrorCampo, type EstadoRevision, type Perfil, type Registro,
 } from '../schema/index.ts';
+import type { TrabajoPublicacion } from '../wikimedia/tipos.ts';
 import { procesarArchivoCapturado } from './fileUtils.ts';
 
 export type RegistroAlmacenado = Registro;
@@ -43,6 +44,7 @@ class MuseoOfflineDB extends Dexie {
   registros!: Table<RegistroAlmacenado, string>;
   binarios!: Table<BinarioArchivo, string>;
   configuracion!: Table<ConfiguracionAlmacenada, string>;
+  publicaciones!: Table<TrabajoPublicacion, string>;
 
   constructor(nombre = 'MuseoDatosAbiertosDB') {
     super(nombre);
@@ -57,6 +59,13 @@ class MuseoOfflineDB extends Dexie {
       registros: 'id, perfil, revision.estado, numeroCatalogo, modificado',
       binarios: 'archivoId, registroId',
       configuracion: 'id, jurisdiccion',
+    });
+    // Versión 3: cola de publicación reanudable hacia Wikimedia (sin credenciales).
+    this.version(3).stores({
+      registros: 'id, perfil, revision.estado, numeroCatalogo, modificado',
+      binarios: 'archivoId, registroId',
+      configuracion: 'id, jurisdiccion',
+      publicaciones: 'id, registroId, entorno, estado, actualizadoEn',
     });
   }
 }
@@ -177,8 +186,9 @@ export async function eliminarArchivoDeRegistro(registroId: string, archivoId: s
 }
 
 export async function eliminarRegistro(id: string): Promise<void> {
-  await db.transaction('rw', db.registros, db.binarios, async () => {
+  await db.transaction('rw', db.registros, db.binarios, db.publicaciones, async () => {
     await db.binarios.where('registroId').equals(id).delete();
+    await db.publicaciones.where('registroId').equals(id).delete();
     await db.registros.delete(id);
   });
 }
@@ -217,4 +227,26 @@ export async function guardarConfiguracionMuseo(config: unknown): Promise<string
 
 export async function obtenerConfiguracionActiva(): Promise<ConfiguracionAlmacenada | undefined> {
   return db.configuracion.toCollection().first();
+}
+
+// ============================================================================
+// COLA DE PUBLICACIÓN REANUDABLE (OUTBOX OFFLINE SIN CREDENCIALES)
+// ============================================================================
+
+export async function listarTrabajosPublicacion(): Promise<TrabajoPublicacion[]> {
+  return db.publicaciones.orderBy('actualizadoEn').reverse().toArray();
+}
+
+export async function guardarTrabajoPublicacion(trabajo: TrabajoPublicacion): Promise<string> {
+  const actualizado = { ...trabajo, actualizadoEn: new Date().toISOString() };
+  await db.publicaciones.put(actualizado);
+  return actualizado.id;
+}
+
+export async function eliminarTrabajoPublicacion(id: string): Promise<void> {
+  await db.publicaciones.delete(id);
+}
+
+export async function limpiarTrabajosCompletados(): Promise<number> {
+  return db.publicaciones.where('estado').equals('completado').delete();
 }

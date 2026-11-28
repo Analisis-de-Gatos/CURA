@@ -60,8 +60,8 @@ export const OPCIONES_CALIDAD: readonly { valor: FiltroCalidad; texto: string }[
 
 export const OPCIONES_ORDEN: readonly { valor: OrdenCatalogo; texto: string }[] = [
   { valor: 'modificado_desc', texto: 'Recientes primero' },
-  { valor: 'catalogo_asc', texto: 'N.° de catálogo (A–Z)' },
-  { valor: 'titulo_asc', texto: 'Nombre o título (A–Z)' },
+  { valor: 'catalogo_asc', texto: 'Catálogo (A–Z)' },
+  { valor: 'titulo_asc', texto: 'Título (A–Z)' },
   { valor: 'avance_desc', texto: 'Mayor avance' },
 ];
 
