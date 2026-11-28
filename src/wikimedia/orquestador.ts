@@ -143,7 +143,7 @@ export function prepararTrabajoPublicacion(
     wikidata: wikidataApto
       ? {
           estado: 'pendiente',
-          ...(enlazado.enlaces.wikidataQid && opciones.entorno !== 'simulacion'
+          ...(enlazado.enlaces.wikidataQid && opciones.entorno === 'produccion'
             ? { qid: enlazado.enlaces.wikidataQid }
             : {}),
           advertencias: elem?.advertencias ?? [],
@@ -348,7 +348,7 @@ export async function ejecutarTrabajoPublicacion(
       const elemento = aElementoWikidata(registroEnMemoria);
       const coleccionQid = registroEnMemoria.coleccion?.wikidataQid ?? registroEnMemoria.institucion?.wikidataQid;
       const resWd = await cliente.publicarElementoWikidata({
-        ...(registroEnMemoria.enlaces.wikidataQid && trabajo.entorno !== 'simulacion'
+        ...(registroEnMemoria.enlaces.wikidataQid && trabajo.entorno === 'produccion'
           ? { qidExistente: registroEnMemoria.enlaces.wikidataQid }
           : {}),
         ...(registroEnMemoria.numeroCatalogo ? { numeroCatalogo: registroEnMemoria.numeroCatalogo } : {}),

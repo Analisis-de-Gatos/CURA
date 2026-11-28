@@ -52,7 +52,8 @@ async function llamarCommonsForm(
   params: URLSearchParams,
   fetchFn: typeof fetch,
 ): Promise<unknown> {
-  const resp = await fetchFn(`${sesion.proxyUrl}/proxy/commons?env=${encodeURIComponent(sesion.entorno)}`, {
+  const apiUrl = `${ENTORNOS_WIKIMEDIA[sesion.entorno].commonsApiUrl}?origin=*`;
+  const resp = await fetchFn(apiUrl, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${sesion.accessToken}`,
@@ -146,7 +147,8 @@ export async function subirArchivoACommons(
   form.append('token', csrf);
   form.append('file', entrada.blob, entrada.nombreArchivo);
 
-  const resp = await fetchFn(`${sesion.proxyUrl}/proxy/commons?env=${encodeURIComponent(sesion.entorno)}`, {
+  const apiUrl = `${ENTORNOS_WIKIMEDIA[sesion.entorno].commonsApiUrl}?origin=*`;
+  const resp = await fetchFn(apiUrl, {
     method: 'POST',
     headers: { Authorization: `Bearer ${sesion.accessToken}` },
     body: form,

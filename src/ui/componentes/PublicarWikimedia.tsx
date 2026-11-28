@@ -856,7 +856,7 @@ function TarjetaTrabajo({
               >
                 Verificar en Wikidata ({t.wikidata.qid}) ↗
               </a>
-            ) : t.wikidata.qid ? (
+            ) : t.wikidata.qid && t.entorno === 'simulacion' ? (
               <span className="font-mono text-xs text-exportar">{t.wikidata.qid} (simulado)</span>
             ) : null}
             <BadgeWikidata estado={t.wikidata.estado} />

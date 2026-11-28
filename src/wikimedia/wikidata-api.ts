@@ -159,7 +159,8 @@ async function llamarWikidata(
   params: URLSearchParams,
   fetchFn: typeof fetch,
 ): Promise<unknown> {
-  const resp = await fetchFn(`${sesion.proxyUrl}/proxy/wikidata?env=${encodeURIComponent(sesion.entorno)}`, {
+  const apiUrl = `${ENTORNOS_WIKIMEDIA[sesion.entorno].wikidataApiUrl}?origin=*`;
+  const resp = await fetchFn(apiUrl, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${sesion.accessToken}`,
@@ -240,10 +241,9 @@ export async function publicarEnWikidata(
   fetchFn: typeof fetch = fetch,
 ): Promise<ResultadoPublicacionWikidata> {
   const esPruebas = sesion.entorno === 'pruebas';
-  const qidPrevio =
-    entrada.qidExistente ||
-    (esPruebas ? undefined : await buscarExistenteWikidata(sesion, entrada.numeroCatalogo, entrada.coleccionQid, fetchFn)) ||
-    undefined;
+  const qidPrevio = esPruebas
+    ? undefined
+    : entrada.qidExistente || (await buscarExistenteWikidata(sesion, entrada.numeroCatalogo, entrada.coleccionQid, fetchFn)) || undefined;
 
   const csrf = await obtenerCsrfTokenWikidata(sesion, fetchFn);
   const payloadCompleto = construirPayloadWbeditentity(entrada);
