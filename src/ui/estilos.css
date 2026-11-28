@@ -49,11 +49,13 @@
 }
 
 /*
- * Escala visual cómoda para lectura en PC (~1.12x) y opción de letra grande (A+),
+ * Escala visual cómoda para lectura en PC (~1.10x) y ajuste paso a paso (A− / A+),
  * sin sobrescribir `html { font-size }` para respetar la escala del sistema operativo.
  */
 :root {
-  --escala-ui: 1;
+  --escala-base: 1;
+  --factor-letra: 1;
+  --escala-ui: calc(var(--escala-base) * var(--factor-letra));
   --text-xs: calc(0.8125rem * var(--escala-ui));
   --text-sm: calc(0.9375rem * var(--escala-ui));
   --text-base: calc(1rem * var(--escala-ui));
@@ -65,17 +67,7 @@
 
 @media (min-width: 1024px) {
   :root {
-    --escala-ui: 1.12;
-  }
-}
-
-html[data-letra-grande="true"] {
-  --escala-ui: 1.14;
-}
-
-@media (min-width: 1024px) {
-  html[data-letra-grande="true"] {
-    --escala-ui: 1.24;
+    --escala-base: 1.1;
   }
 }
 
@@ -660,7 +652,31 @@ details.acordeon-gabinete:not([open])::details-content {
   }
 }
 
+@keyframes puntoEnLinea {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow:
+      0 0 0 0 rgba(52, 211, 153, 0.72),
+      0 0 8px rgba(52, 211, 153, 0.78);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.86);
+    box-shadow:
+      0 0 0 5px rgba(52, 211, 153, 0),
+      0 0 4px rgba(52, 211, 153, 0.35);
+  }
+}
+
+.punto-en-linea {
+  animation: puntoEnLinea 1.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .punto-en-linea {
+    animation: none !important;
+  }
   .animar-paso,
   .animar-paso-adelante,
   .animar-paso-atras,
