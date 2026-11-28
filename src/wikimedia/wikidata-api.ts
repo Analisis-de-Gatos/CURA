@@ -178,6 +178,49 @@ async function llamarWikidata(
   return json;
 }
 
+interface ErrorWikibaseApi {
+  code?: string;
+  info?: string;
+  captcha?: { type?: string; key?: string; error?: string };
+  messages?: Array<{
+    name?: string;
+    parameters?: unknown[];
+    html?: { '*'?: string } | string;
+  }>;
+}
+
+/**
+ * Error específico cuando MediaWiki ConfirmEdit exige resolver hCaptcha humano
+ * (activo vía API en test.wikidata.org para cuentas nuevas sin permiso `skipcaptcha`).
+ */
+export class ErrorCaptchaWikidata extends Error {
+  readonly urlCreacionManual: string;
+  readonly host: string;
+
+  constructor(mensaje: string, urlCreacionManual: string, host: string) {
+    super(mensaje);
+    this.name = 'ErrorCaptchaWikidata';
+    this.urlCreacionManual = urlCreacionManual;
+    this.host = host;
+  }
+}
+
+/** Construye un enlace directo a Special:NewItem con idioma, etiqueta y descripción prellenadas. */
+export function construirUrlNuevoElementoWikidata(
+  entorno: Exclude<SesionWikimedia['entorno'], never>,
+  etiquetas: Record<string, string>,
+  descripciones: Record<string, string>,
+): string {
+  const wikiBase = ENTORNOS_WIKIMEDIA[entorno].wikidataWikiUrl;
+  const idioma = etiquetas.es ? 'es' : Object.keys(etiquetas)[0] || 'es';
+  const label = (etiquetas[idioma] ?? '').trim();
+  const description = (descripciones[idioma] ?? descripciones.es ?? '').trim();
+  const qs = new URLSearchParams({ lang: idioma });
+  if (label) qs.set('label', label);
+  if (description) qs.set('description', description);
+  return `${wikiBase}Special:NewItem?${qs.toString()}`;
+}
+
 /** Comprueba si ya existe un elemento con ese número de inventario (P217) y colección (P195). */
 export async function buscarExistenteWikidata(
   sesion: SesionWikimedia,
@@ -186,7 +229,9 @@ export async function buscarExistenteWikidata(
   fetchFn: typeof fetch = fetch,
 ): Promise<string | null> {
   if (!numeroCatalogo) return null;
-  const filtroP217 = `haswbstatement:P217=${numeroCatalogo.replace(/\s+/g, '')}`;
+  const limpio = numeroCatalogo.trim();
+  const valorP217 = /\s/.test(limpio) ? `"${limpio.replace(/"/g, '')}"` : limpio;
+  const filtroP217 = `haswbstatement:P217=${valorP217}`;
   const srsearch = coleccionQid ? `${filtroP217} haswbstatement:P195=${coleccionQid}` : filtroP217;
 
   const params = new URLSearchParams({
@@ -205,10 +250,57 @@ export async function buscarExistenteWikidata(
   return candidato && /^Q\d+$/.test(candidato) ? candidato : null;
 }
 
-async function obtenerCsrfTokenWikidata(sesion: SesionWikimedia, fetchFn: typeof fetch): Promise<string> {
+/** Busca un elemento por coincidencia exacta de etiqueta (útil para detectar fichas recién creadas en pruebas). */
+export async function buscarPorEtiquetaWikidata(
+  sesion: SesionWikimedia,
+  etiqueta: string,
+  idioma = 'es',
+  fetchFn: typeof fetch = fetch,
+): Promise<ResultadoPublicacionWikidata | null> {
+  const buscada = etiqueta.trim();
+  if (!buscada) return null;
+  try {
+    const params = new URLSearchParams({
+      action: 'wbsearchentities',
+      search: buscada,
+      language: idioma,
+      strictlanguage: '1',
+      type: 'item',
+      limit: '5',
+      format: 'json',
+      formatversion: '2',
+    });
+    const data = (await llamarWikidata(sesion, params, fetchFn)) as {
+      search?: Array<{ id?: string; label?: string; match?: { text?: string } }>;
+    };
+    const objetivo = buscada.toLowerCase();
+    const match = (data.search ?? []).find(
+      (item) =>
+        item.id &&
+        /^Q\d+$/.test(item.id) &&
+        ((item.label ?? '').trim().toLowerCase() === objetivo ||
+          (item.match?.text ?? '').trim().toLowerCase() === objetivo),
+    );
+    if (!match?.id) return null;
+    const wikiBase = ENTORNOS_WIKIMEDIA[sesion.entorno].wikidataWikiUrl;
+    return {
+      estado: 'creado',
+      qid: match.id,
+      url: `${wikiBase}${match.id}`,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function obtenerCsrfTokenWikidata(
+  sesion: SesionWikimedia,
+  fetchFn: typeof fetch,
+): Promise<{ token: string; puedeSaltarCaptcha: boolean }> {
   const params = new URLSearchParams({
     action: 'query',
     meta: 'tokens|userinfo',
+    uiprop: 'rights',
     type: 'csrf',
     format: 'json',
     formatversion: '2',
@@ -216,7 +308,7 @@ async function obtenerCsrfTokenWikidata(sesion: SesionWikimedia, fetchFn: typeof
   const data = (await llamarWikidata(sesion, params, fetchFn)) as {
     query?: {
       tokens?: { csrftoken?: string };
-      userinfo?: { anon?: boolean; name?: string };
+      userinfo?: { anon?: boolean; name?: string; rights?: string[] };
     };
     error?: { info?: string };
   };
@@ -228,7 +320,37 @@ async function obtenerCsrfTokenWikidata(sesion: SesionWikimedia, fetchFn: typeof
     );
   }
   if (!token) throw new Error(data.error?.info || 'No se pudo obtener el token CSRF de Wikidata.');
-  return token;
+  const rights = data.query?.userinfo?.rights ?? [];
+  return { token, puedeSaltarCaptcha: rights.includes('skipcaptcha') };
+}
+
+function esErrorDeCaptcha(error: ErrorWikibaseApi, esPruebas: boolean, puedeSaltarCaptcha: boolean): boolean {
+  if (error.captcha) return true;
+  if (error.messages?.some((m) => /captcha|confirmedit/i.test(m.name ?? ''))) return true;
+  // En test.wikidata.org (T440845), wmgEnableHCaptchaForAllAPIEdits bloquea wbeditentity para cuentas
+  // sin `skipcaptcha` devolviendo `failed-save` («The save has failed.»).
+  if (esPruebas && !puedeSaltarCaptcha && error.code === 'failed-save') return true;
+  return false;
+}
+
+function describirErrorWikidata(error: ErrorWikibaseApi): string {
+  if (error.code === 'ratelimited') {
+    return 'Wikimedia pidió hacer una pausa breve (límite de cuentas nuevas: ~5 ediciones por minuto). Espera 60 segundos y pulsa «Continuar subida».';
+  }
+  if (error.code === 'maxlag') {
+    return 'Los servidores de Wikidata están ocupados temporalmente. Espera unos segundos y pulsa «Continuar subida».';
+  }
+  if (error.code === 'mwoauth-invalid-authorization') {
+    return 'Tu sesión de Wikimedia venció. Pulsa «Cerrar sesión», vuelve a conectar tu cuenta y reintenta.';
+  }
+  const primerDetalle = error.messages?.find((m) => m.name && m.name !== 'wikibase-api-failed-save');
+  if (primerDetalle) {
+    const html = typeof primerDetalle.html === 'string' ? primerDetalle.html : primerDetalle.html?.['*'];
+    const limpio = html?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    if (limpio) return limpio;
+    if (primerDetalle.name) return `${error.info ?? 'No se pudo guardar en Wikidata.'} (${primerDetalle.name})`;
+  }
+  return error.info || 'Wikidata no devolvió un identificador QID al guardar.';
 }
 
 /**
@@ -241,12 +363,23 @@ export async function publicarEnWikidata(
   fetchFn: typeof fetch = fetch,
 ): Promise<ResultadoPublicacionWikidata> {
   const esPruebas = sesion.entorno === 'pruebas';
+  const payloadCompleto = construirPayloadWbeditentity(entrada);
+
+  // En pruebas, si la persona ya creó la ficha en Special:NewItem (tras el captcha de test.wikidata.org),
+  // la detectamos automáticamente por su etiqueta exacta y devolvemos su QID real.
+  if (esPruebas) {
+    const etiquetaEs = payloadCompleto.labels.es?.value ?? Object.values(payloadCompleto.labels)[0]?.value;
+    if (etiquetaEs) {
+      const creadaManualmente = await buscarPorEtiquetaWikidata(sesion, etiquetaEs, 'es', fetchFn);
+      if (creadaManualmente) return creadaManualmente;
+    }
+  }
+
   const qidPrevio = esPruebas
     ? undefined
     : entrada.qidExistente || (await buscarExistenteWikidata(sesion, entrada.numeroCatalogo, entrada.coleccionQid, fetchFn)) || undefined;
 
-  const csrf = await obtenerCsrfTokenWikidata(sesion, fetchFn);
-  const payloadCompleto = construirPayloadWbeditentity(entrada);
+  const { token: csrf, puedeSaltarCaptcha } = await obtenerCsrfTokenWikidata(sesion, fetchFn);
   // En test.wikidata.org los identificadores P/Q difieren de Wikidata real (p. ej. P18 es fecha, P31 es URL),
   // por lo que en pruebas publicamos etiquetas y descripciones para validar el flujo real sin choques de esquema.
   const payload = esPruebas
@@ -267,11 +400,20 @@ export async function publicarEnWikidata(
 
   const data = (await llamarWikidata(sesion, params, fetchFn)) as {
     entity?: { id?: string };
-    error?: { info?: string };
+    error?: ErrorWikibaseApi;
   };
 
   if (data.error || !data.entity?.id) {
-    throw new Error(data.error?.info || 'Wikidata no devolvió un identificador QID al guardar.');
+    const err = data.error ?? {};
+    const host = ENTORNOS_WIKIMEDIA[sesion.entorno].wikidataHost;
+    if (esErrorDeCaptcha(err, esPruebas, puedeSaltarCaptcha)) {
+      const urlManual = construirUrlNuevoElementoWikidata(sesion.entorno, entrada.etiquetas, entrada.descripciones);
+      const mensaje = esPruebas
+        ? `${host} exige resolver su captcha humano para crear fichas desde cuentas nuevas (en Wikidata real esto no ocurre). Abre el enlace prellenado, completa el captcha en Wikimedia y luego pulsa «Ya la creé, verificar».`
+        : `${host} solicitó una verificación captcha antes de guardar esta ficha. Ábrela en Wikimedia para completarla.`;
+      throw new ErrorCaptchaWikidata(mensaje, urlManual, host);
+    }
+    throw new Error(describirErrorWikidata(err));
   }
 
   const wikiBase = ENTORNOS_WIKIMEDIA[sesion.entorno].wikidataWikiUrl;

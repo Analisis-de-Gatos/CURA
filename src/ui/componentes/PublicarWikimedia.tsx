@@ -17,6 +17,7 @@ import {
   ENTORNOS_WIKIMEDIA,
   LIMITE_SUBIDAS_POR_LOTE,
   cerrarSesionWikimedia,
+  completarPruebaSoloFotos,
   construirInicioOAuthWikimedia,
   crearClienteWikimediaReal,
   ejecutarTrabajoPublicacion,
@@ -98,6 +99,7 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
   const [progresoLote, setProgresoLote] = useState<{ actual: number; total: number } | null>(null);
   const [errorAccion, setErrorAccion] = useState<string>();
   const [wikisPendientesActivar, setWikisPendientesActivar] = useState<Array<{ host: string; urlLogin: string }>>([]);
+  const [pruebasRequiereCaptchaWd, setPruebasRequiereCaptchaWd] = useState(false);
   const [verificandoPerfiles, setVerificandoPerfiles] = useState(false);
   const [marcaVerificacion, setMarcaVerificacion] = useState(0);
 
@@ -140,10 +142,12 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
   const sesionValida = Boolean(sesion) && sesion?.entorno === entorno;
   const requiereConfirmacionPublica = entorno === 'produccion';
 
-  // Comprobar si la cuenta global de Wikimedia ya tiene perfil local creado en los wikis destino (SUL CentralAuth).
+  // Comprobar si la cuenta global de Wikimedia ya tiene perfil local creado en los wikis destino (SUL CentralAuth)
+  // y, en Sitio de pruebas, si test.wikidata.org requerirá captcha humano (cuentas sin permiso `skipcaptcha`).
   useEffect(() => {
     if (!sesionValida || !sesion || !enLinea || sesion.usuario === 'Usuario Wikimedia') {
       setWikisPendientesActivar([]);
+      setPruebasRequiereCaptchaWd(false);
       return;
     }
     let cancelado = false;
@@ -152,11 +156,13 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
       try {
         const objetivos = [
           {
+            tipo: 'commons' as const,
             host: infoEntorno.commonsHost,
             apiUrl: infoEntorno.commonsApiUrl,
             urlLogin: `${infoEntorno.commonsWikiUrl}Special:UserLogin`,
           },
           {
+            tipo: 'wikidata' as const,
             host: infoEntorno.wikidataHost,
             apiUrl: infoEntorno.wikidataApiUrl,
             urlLogin: `${infoEntorno.wikidataWikiUrl}Special:UserLogin`,
@@ -165,19 +171,27 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
         const resultados = await Promise.all(
           objetivos.map(async (obj) => {
             try {
-              const u = `${obj.apiUrl}?action=query&list=users&ususers=${encodeURIComponent(sesion.usuario)}&format=json&formatversion=2&origin=*`;
+              const u = `${obj.apiUrl}?action=query&list=users&ususers=${encodeURIComponent(sesion.usuario)}&usprop=rights|editcount&format=json&formatversion=2&origin=*`;
               const resp = await fetch(u);
-              if (!resp.ok) return null;
-              const data = (await resp.json()) as { query?: { users?: Array<{ missing?: boolean }> } };
-              const falta = Boolean(data.query?.users?.[0]?.missing);
-              return falta ? { host: obj.host, urlLogin: obj.urlLogin } : null;
+              if (!resp.ok) return { tipo: obj.tipo, falta: false, sinSkipCaptcha: false, host: obj.host, urlLogin: obj.urlLogin };
+              const data = (await resp.json()) as {
+                query?: { users?: Array<{ missing?: boolean; rights?: string[] }> };
+              };
+              const usuario = data.query?.users?.[0];
+              const falta = Boolean(usuario?.missing);
+              const sinSkipCaptcha = !falta && Array.isArray(usuario?.rights) && !usuario.rights.includes('skipcaptcha');
+              return { tipo: obj.tipo, falta, sinSkipCaptcha, host: obj.host, urlLogin: obj.urlLogin };
             } catch {
-              return null;
+              return { tipo: obj.tipo, falta: false, sinSkipCaptcha: false, host: obj.host, urlLogin: obj.urlLogin };
             }
           }),
         );
         if (!cancelado) {
-          setWikisPendientesActivar(resultados.filter((x): x is { host: string; urlLogin: string } => x !== null));
+          setWikisPendientesActivar(
+            resultados.filter((r) => r.falta).map((r) => ({ host: r.host, urlLogin: r.urlLogin })),
+          );
+          const wd = resultados.find((r) => r.tipo === 'wikidata');
+          setPruebasRequiereCaptchaWd(entorno === 'pruebas' && Boolean(wd?.sinSkipCaptcha));
         }
       } finally {
         if (!cancelado) setVerificandoPerfiles(false);
@@ -192,7 +206,7 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
       cancelado = true;
       window.removeEventListener('focus', alVolver);
     };
-  }, [sesionValida, sesion, enLinea, infoEntorno, marcaVerificacion]);
+  }, [sesionValida, sesion, enLinea, infoEntorno, entorno, marcaVerificacion]);
 
   const evaluaciones = useMemo(
     () =>
@@ -512,6 +526,18 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
                 </div>
               </Aviso>
             )}
+
+            {wikisPendientesActivar.length === 0 && pruebasRequiereCaptchaWd && (
+              <Aviso tipo="info" titulo="Sobre el sitio de pruebas con cuentas nuevas">
+                <p>
+                  <strong>Tus fotos subirán automáticamente</strong> a <strong>test.wikipedia.org</strong> (ajustadas en memoria a menos de 90 KB para cumplir el filtro de pruebas de Wikimedia).
+                </p>
+                <p className="mt-1">
+                  En cambio, <strong>test.wikidata.org</strong> exige resolver su captcha humano en cuentas nuevas: al terminar cada foto te daremos un botón de 1 clic con la ficha prellenada para crearla allí y verificarla. En{' '}
+                  <strong>Publicación real</strong> (commons.wikimedia.org y www.wikidata.org) tanto las fotos en calidad original como las fichas de Wikidata se crean automáticamente sin este paso extra.
+                </p>
+              </Aviso>
+            )}
           </div>
         ) : (
           <div className="space-y-4 rounded-xl border border-borde bg-papel/65 p-4">
@@ -755,6 +781,7 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
                 trabajo={t}
                 ocupado={ejecutando}
                 onReanudar={() => void reanudarTrabajos([t])}
+                onOmitirPruebaWd={() => void completarPruebaSoloFotos(t)}
                 onEliminar={() => void eliminarTrabajoPublicacion(t.id)}
               />
             ))}
@@ -769,30 +796,41 @@ function TarjetaTrabajo({
   trabajo: t,
   ocupado,
   onReanudar,
+  onOmitirPruebaWd,
   onEliminar,
 }: {
   trabajo: TrabajoPublicacion;
   ocupado: boolean;
   onReanudar: () => void;
+  onOmitirPruebaWd: () => void;
   onEliminar: () => void;
 }) {
+  const esperaCaptchaWd = t.estado === 'error' && t.wikidata.estado === 'requiere_captcha';
+  const todasFotosListas = t.archivos.every(
+    (a) => a.estado === 'subido' || a.estado === 'duplicado_reutilizado' || a.estado === 'excluido',
+  );
+
   const estiloEstado =
     t.estado === 'completado'
       ? 'border-herbario-borde bg-herbario-claro text-herbario'
-      : t.estado === 'error'
-        ? 'border-terracota-borde bg-terracota-claro text-terracota'
-        : t.estado === 'publicando'
-          ? 'border-exportar-borde bg-exportar-claro text-exportar'
-          : 'border-ambar-borde bg-ambar-claro text-ambar-tinta';
+      : esperaCaptchaWd
+        ? 'border-ambar-borde bg-ambar-claro text-ambar-tinta'
+        : t.estado === 'error'
+          ? 'border-terracota-borde bg-terracota-claro text-terracota'
+          : t.estado === 'publicando'
+            ? 'border-exportar-borde bg-exportar-claro text-exportar'
+            : 'border-ambar-borde bg-ambar-claro text-ambar-tinta';
 
   const textoEstado =
     t.estado === 'completado'
       ? 'Completado'
-      : t.estado === 'error'
-        ? 'Pendiente de reintento'
-        : t.estado === 'publicando'
-          ? 'Subiendo…'
-          : 'En espera';
+      : esperaCaptchaWd
+        ? 'Falta captcha en Wikimedia'
+        : t.estado === 'error'
+          ? 'Pendiente de reintento'
+          : t.estado === 'publicando'
+            ? 'Subiendo…'
+            : 'En espera';
 
   return (
     <li className="space-y-3 rounded-xl border border-borde bg-papel/65 p-4">
@@ -842,9 +880,29 @@ function TarjetaTrabajo({
 
         {/* Paso 2: Ficha en Wikidata */}
         <li className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-borde/80 bg-marfil/90 px-3.5 py-2.5">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 space-y-1.5">
             <span className="font-semibold text-tinta">Ficha en Wikidata</span>
-            {t.wikidata.error && <p className="mt-0.5 text-xs font-medium text-terracota">{t.wikidata.error}</p>}
+            {t.wikidata.error && (
+              <p
+                className={`text-xs font-medium ${
+                  t.wikidata.estado === 'requiere_captcha' ? 'text-ambar-tinta' : 'text-terracota'
+                }`}
+              >
+                {t.wikidata.error}
+              </p>
+            )}
+            {t.wikidata.estado === 'requiere_captcha' && t.wikidata.urlManual && (
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                <a
+                  href={t.wikidata.urlManual}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-9 items-center rounded-lg border border-herbario-borde bg-herbario-claro px-3 text-xs font-semibold text-herbario transition-colors hover:bg-herbario hover:text-marfil"
+                >
+                  Crear ficha en {ENTORNOS_WIKIMEDIA[t.entorno].wikidataHost} (prellenada) ↗
+                </a>
+              </div>
+            )}
           </div>
           <div className="flex shrink-0 items-center gap-2.5">
             {t.wikidata.qid && t.wikidata.url && t.entorno !== 'simulacion' ? (
@@ -864,12 +922,19 @@ function TarjetaTrabajo({
         </li>
       </ul>
 
-      {t.ultimoError && <p className="text-sm font-medium text-terracota">{t.ultimoError}</p>}
+      {t.ultimoError && t.ultimoError !== t.wikidata.error && (
+        <p className="text-sm font-medium text-terracota">{t.ultimoError}</p>
+      )}
 
       <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+        {esperaCaptchaWd && t.entorno === 'pruebas' && todasFotosListas && (
+          <Boton variante="enlace" className="min-h-10 px-2" disabled={ocupado} onClick={onOmitirPruebaWd}>
+            Omitir ficha en pruebas
+          </Boton>
+        )}
         {(t.estado === 'error' || t.estado === 'en_cola') && (
           <Boton variante="secundario" className="min-h-10 px-4" disabled={ocupado} onClick={onReanudar}>
-            Continuar subida
+            {esperaCaptchaWd ? 'Ya la creé, verificar' : 'Continuar subida'}
           </Boton>
         )}
         {t.estado !== 'publicando' && (
@@ -902,6 +967,7 @@ function BadgeWikidata({ estado }: { estado: TrabajoPublicacion['wikidata']['est
     subiendo: { texto: 'Guardando…', clase: 'border-exportar-borde bg-exportar-claro text-exportar' },
     creado: { texto: 'Ficha creada', clase: 'border-herbario-borde bg-herbario-claro text-herbario' },
     actualizado: { texto: 'Ficha actualizada', clase: 'border-herbario-borde bg-herbario-claro text-herbario' },
+    requiere_captcha: { texto: 'Requiere captcha', clase: 'border-ambar-borde bg-ambar-claro text-ambar-tinta' },
     error: { texto: 'Error', clase: 'border-terracota-borde bg-terracota-claro text-terracota' },
   };
   const m = mapa[estado];

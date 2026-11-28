@@ -51,6 +51,9 @@ export function Ayuda({ onAbrirTerminos }: { onAbrirTerminos?: () => void }) {
             <strong className="text-tinta">Si tu cuenta de Wikimedia es nueva:</strong> antes de tu primera subida, Wikimedia exige haber abierto al menos una vez el sitio donde vas a publicar (Wikimedia Commons y Wikidata, o el sitio de pruebas) con tu sesión iniciada para activar tu perfil local. Si te falta ese paso, la pantalla <strong className="text-tinta">Exportar</strong> te lo indicará automáticamente con enlaces de un clic. Solo ocurre una vez.
           </li>
           <li>
+            <strong className="text-tinta">Diferencias del Sitio de pruebas:</strong> en <code className="font-mono text-xs text-tinta">test.wikipedia.org</code> las cuentas nuevas tienen un tope de 100 KB por foto (CURA ajusta la copia de prueba automáticamente) y en <code className="font-mono text-xs text-tinta">test.wikidata.org</code> Wikimedia exige resolver un captcha humano (te damos un botón de 1 clic con la ficha prellenada). En <strong className="text-tinta">Publicación real</strong> (<code className="font-mono text-xs text-tinta">commons.wikimedia.org</code> y <code className="font-mono text-xs text-tinta">www.wikidata.org</code>), las fotos suben en su tamaño original y las fichas de Wikidata se crean automáticamente sin ese captcha.
+          </li>
+          <li>
             <strong className="text-tinta">Si vas a publicar en GBIF, Omeka S, Tainacan o DSpace:</strong> descarga el paquete <code className="font-mono text-xs text-tinta">.zip</code> (puedes hacerlo antes o después de subir a Wikimedia), <strong className="text-tinta">descomprímelo primero</strong> y usa la carpeta correspondiente (<code className="font-mono text-xs text-tinta">darwin-core/</code> o <code className="font-mono text-xs text-tinta">dublin-core/</code>). Ninguna plataforma acepta subir el <code className="font-mono text-xs text-tinta">.zip</code> cerrado.
           </li>
         </ul>

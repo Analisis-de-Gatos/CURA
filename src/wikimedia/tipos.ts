@@ -131,12 +131,21 @@ export interface ArchivoPublicacion {
   error?: string;
 }
 
-export type EstadoPasoWikidata = 'pendiente' | 'omitido' | 'subiendo' | 'creado' | 'actualizado' | 'error';
+export type EstadoPasoWikidata =
+  | 'pendiente'
+  | 'omitido'
+  | 'subiendo'
+  | 'creado'
+  | 'actualizado'
+  | 'requiere_captcha'
+  | 'error';
 
 export interface EstadoWikidataPublicacion {
   estado: EstadoPasoWikidata;
   qid?: string;
   url?: string;
+  /** Enlace prellenado a Special:NewItem cuando test.wikidata.org exige captcha humano. */
+  urlManual?: string;
   advertencias: string[];
   error?: string;
 }
