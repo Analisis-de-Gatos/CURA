@@ -1,0 +1,107 @@
+{
+    "id":  "5e55c8f6-62ae-427d-8274-f5d38080d3be",
+    "perfil":  "biologico",
+    "institucion":  {
+                        "nombre":  "National Museum of Natural History, Smithsonian Institution",
+                        "codigo":  "US"
+                    },
+    "coleccion":  {
+                      "nombre":  "Herbario Nacional de EE. UU. (Botánica)",
+                      "codigo":  "US"
+                  },
+    "numeroCatalogo":  "US 3737073",
+    "archivos":  [
+                     {
+                         "id":  "1d13c8e5-1bb6-439d-b814-97e6e18f5f56",
+                         "rol":  "especimen",
+                         "nombreOriginal":  "gbif-2426873459.jpg",
+                         "mime":  "image/jpeg",
+                         "descripcion":  "Imagen original obtenida de GBIF: https://collections.nmnh.si.edu/media/?i=13996991&h=2000",
+                         "derechos":  {
+                                          "jurisdiccion":  "VE",
+                                          "tipoToma":  "fotografia",
+                                          "autoriaToma":  "tercero",
+                                          "autorToma":  {
+                                                            "nombre":  "Ingrid P. Lin"
+                                                        },
+                                          "cesionToma":  true,
+                                          "contenido":  "natural"
+                                      },
+                         "licencia":  {
+                                          "id":  "cc0-1.0",
+                                          "versionMotor":  "0.1.0",
+                                          "confirmadaPor":  "Jcosmic",
+                                          "fechaConfirmacion":  "2026-11-28T01:20:00-04:00"
+                                      }
+                     }
+                 ],
+    "procedencia":  {
+                        "fuente":  "importacion_gbif",
+                        "metodo":  "importacion",
+                        "referenciaFuente":  "https://www.gbif.org/occurrence/2426873459",
+                        "archivoFuenteIds":  [
+
+                                             ],
+                        "transcritoPor":  {
+                                              "nombre":  "Jcosmic"
+                                          },
+                        "fechaTranscripcion":  "2026-11-28T01:20:00-04:00"
+                    },
+    "ingreso":  {
+                    "forma":  "colecta"
+                },
+    "revision":  {
+                     "estado":  "aprobado",
+                     "historial":  [
+                                       {
+                                           "estado":  "en_revision",
+                                           "fecha":  "2026-11-28T01:20:00-04:00",
+                                           "persona":  "Jcosmic"
+                                       },
+                                       {
+                                           "estado":  "aprobado",
+                                           "fecha":  "2026-11-28T01:20:00-04:00",
+                                           "persona":  "Jcosmic",
+                                           "comentario":  "Curado desde GBIF Venezuela con licencia libre verificada y QID de Wikidata."
+                                       }
+                                   ]
+                 },
+    "notasInternas":  "Registro real de GBIF Venezuela (occurrence 2426873459). Imagen: https://collections.nmnh.si.edu/media/?i=13996991&h=2000",
+    "creado":  "2026-11-28T01:20:00-04:00",
+    "modificado":  "2026-11-28T01:20:00-04:00",
+    "dwc":  {
+                "basisOfRecord":  "PreservedSpecimen",
+                "occurrenceID":  "https://www.gbif.org/occurrence/2426873459",
+                "preparations":  "pliego de herbario",
+                "recordedBy":  [
+                                   {
+                                       "nombre":  "S. M. Niño"
+                                   },
+                                   {
+                                       "nombre":  "D. Canelón"
+                                   }
+                               ],
+                "recordNumber":  "6084",
+                "eventDate":  "2019-01-11",
+                "verbatimEventDate":  "11 Enero 2019",
+                "country":  "Venezuela",
+                "countryCode":  "VE",
+                "stateProvince":  "Trujillo",
+                "county":  "Boconó",
+                "locality":  "Parque Nacional Guaramacal. Paramo El Pumar",
+                "decimalLatitude":  9.22339,
+                "decimalLongitude":  -70.2142,
+                "geodeticDatum":  "WGS84",
+                "localidadWikidataQid":  "Q202068",
+                "scientificName":  "Gaiadendron punctatum (Ruiz & Pav.) G.Don",
+                "kingdom":  "Plantae",
+                "phylum":  "Tracheophyta",
+                "class":  "Magnoliopsida",
+                "order":  "Santalales",
+                "family":  "Loranthaceae",
+                "genus":  "Gaiadendron",
+                "specificEpithet":  "punctatum",
+                "taxonRank":  "species",
+                "taxonWikidataQid":  "Q15382935"
+            }
+}
