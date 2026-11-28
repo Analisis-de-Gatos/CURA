@@ -1,0 +1,105 @@
+{
+    "id":  "2399e078-c22a-4e7e-9cad-dece0d84640b",
+    "perfil":  "biologico",
+    "institucion":  {
+                        "nombre":  "Illinois Natural History Survey",
+                        "codigo":  "INHS"
+                    },
+    "coleccion":  {
+                      "nombre":  "Colección de Moluscos",
+                      "codigo":  "MOLLUSK"
+                  },
+    "numeroCatalogo":  "46952",
+    "archivos":  [
+                     {
+                         "id":  "4c8b4145-6034-44c0-ba09-e08e9c21e0ea",
+                         "rol":  "especimen",
+                         "nombreOriginal":  "gbif-4535269662.jpg",
+                         "mime":  "image/jpeg",
+                         "descripcion":  "Imagen original obtenida de GBIF: https://biocoll.inhs.illinois.edu/images/orig/biocoll/mollusk/M01/INHS_MOLL_46952.JPG",
+                         "derechos":  {
+                                          "jurisdiccion":  "VE",
+                                          "tipoToma":  "fotografia",
+                                          "autoriaToma":  "tercero",
+                                          "autorToma":  {
+                                                            "nombre":  "Illinois Natural History Survey"
+                                                        },
+                                          "cesionToma":  true,
+                                          "contenido":  "natural"
+                                      },
+                         "licencia":  {
+                                          "id":  "cc-by-4.0",
+                                          "versionMotor":  "0.1.0",
+                                          "confirmadaPor":  "Jcosmic",
+                                          "fechaConfirmacion":  "2026-11-28T01:20:00-04:00",
+                                          "titularDerechos":  "University of Illinois, Urbana-Champaign",
+                                          "atribucion":  "Foto: Illinois Natural History Survey (vía GBIF, 4535269662)"
+                                      }
+                     }
+                 ],
+    "procedencia":  {
+                        "fuente":  "importacion_gbif",
+                        "metodo":  "importacion",
+                        "referenciaFuente":  "https://www.gbif.org/occurrence/4535269662",
+                        "archivoFuenteIds":  [
+
+                                             ],
+                        "transcritoPor":  {
+                                              "nombre":  "Jcosmic"
+                                          },
+                        "fechaTranscripcion":  "2026-11-28T01:20:00-04:00"
+                    },
+    "ingreso":  {
+                    "forma":  "colecta"
+                },
+    "revision":  {
+                     "estado":  "aprobado",
+                     "historial":  [
+                                       {
+                                           "estado":  "en_revision",
+                                           "fecha":  "2026-11-28T01:20:00-04:00",
+                                           "persona":  "Jcosmic"
+                                       },
+                                       {
+                                           "estado":  "aprobado",
+                                           "fecha":  "2026-11-28T01:20:00-04:00",
+                                           "persona":  "Jcosmic",
+                                           "comentario":  "Curado desde GBIF Venezuela con licencia libre verificada y QID de Wikidata."
+                                       }
+                                   ]
+                 },
+    "notasInternas":  "Registro real de GBIF Venezuela (occurrence 4535269662). Imagen: https://biocoll.inhs.illinois.edu/images/orig/biocoll/mollusk/M01/INHS_MOLL_46952.JPG",
+    "creado":  "2026-11-28T01:20:00-04:00",
+    "modificado":  "2026-11-28T01:20:00-04:00",
+    "dwc":  {
+                "basisOfRecord":  "PreservedSpecimen",
+                "occurrenceID":  "https://www.gbif.org/occurrence/4535269662",
+                "preparations":  "concha seca",
+                "recordedBy":  [
+                                   {
+                                       "nombre":  "Mark H. Sabaj-Peréz"
+                                   }
+                               ],
+                "eventDate":  "2010-03-31",
+                "verbatimEventDate":  "31 March 2010",
+                "country":  "Venezuela",
+                "countryCode":  "VE",
+                "stateProvince":  "Amazonas",
+                "county":  "Atabapo",
+                "locality":  "Caño Tigre, 9.6 km NE Macuruco, 80 km E San Fernando de Atabapo, South America",
+                "decimalLatitude":  4.02372,
+                "decimalLongitude":  -66.97727,
+                "geodeticDatum":  "WGS84",
+                "localidadWikidataQid":  "Q170453",
+                "scientificName":  "Diplodon losadae F.Haas, 1966",
+                "kingdom":  "Animalia",
+                "phylum":  "Mollusca",
+                "class":  "Bivalvia",
+                "order":  "Unionida",
+                "family":  "Hyriidae",
+                "genus":  "Diplodon",
+                "specificEpithet":  "losadae",
+                "taxonRank":  "species",
+                "taxonWikidataQid":  "Q21269203"
+            }
+}

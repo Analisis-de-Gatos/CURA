@@ -1,0 +1,125 @@
+{
+    "descripcion":  "Entradas verificadas en Wikidata para la muestra real de 12 especímenes de GBIF Venezuela (curado por Jcosmic).",
+    "entradas":  [
+                     {
+                         "tipo":  "taxon",
+                         "etiqueta":  "Gaultheria hapalotricha",
+                         "qid":  "Q15384304",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "lugar",
+                         "etiqueta":  "Trujillo",
+                         "qid":  "Q202068",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "taxon",
+                         "etiqueta":  "Geranium stoloniferum",
+                         "qid":  "Q15338454",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "taxon",
+                         "etiqueta":  "Jamesonia imbricata",
+                         "qid":  "Q15605666",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "taxon",
+                         "etiqueta":  "Gaiadendron punctatum",
+                         "qid":  "Q15382935",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "taxon",
+                         "etiqueta":  "Artibeus lituratus",
+                         "qid":  "Q306460",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "lugar",
+                         "etiqueta":  "Aragua",
+                         "qid":  "Q190687",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "taxon",
+                         "etiqueta":  "Hoplomyzon sexpapilostoma",
+                         "qid":  "Q3756246",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "lugar",
+                         "etiqueta":  "Portuguesa",
+                         "qid":  "Q205784",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "taxon",
+                         "etiqueta":  "Lucapinella limatula",
+                         "qid":  "Q3141907",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "lugar",
+                         "etiqueta":  "Nueva Esparta",
+                         "qid":  "Q204876",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "taxon",
+                         "etiqueta":  "Diplodon losadae",
+                         "qid":  "Q21269203",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "lugar",
+                         "etiqueta":  "Amazonas",
+                         "qid":  "Q170453",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "taxon",
+                         "etiqueta":  "Ulotingis brasiliensis",
+                         "qid":  "Q118743674",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "lugar",
+                         "etiqueta":  "Zulia",
+                         "qid":  "Q43269",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "taxon",
+                         "etiqueta":  "Enceladus gygas",
+                         "qid":  "Q59600257",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "lugar",
+                         "etiqueta":  "Bolívar",
+                         "qid":  "Q191164",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "taxon",
+                         "etiqueta":  "Siderastrea conferta",
+                         "qid":  "Q40692133",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "lugar",
+                         "etiqueta":  "Falcón",
+                         "qid":  "Q202071",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "taxon",
+                         "etiqueta":  "Montastraea canalis",
+                         "qid":  "Q40520990",
+                         "verificado":  "2026-11-28"
+                     }
+                 ]
+}
