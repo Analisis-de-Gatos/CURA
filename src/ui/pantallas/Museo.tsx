@@ -2,9 +2,11 @@
  * Pantalla «Museo»: copias de seguridad portátiles, muestras reales de demostración
  * y configuración institucional local.
  */
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
-import type { ConfiguracionMuseo } from '../../schema/index.ts';
+import { ETIQUETAS_PERFIL, type ConfiguracionMuseo } from '../../schema/index.ts';
 import { exportarRespaldoCompleto } from '../../db/backup.ts';
+import { guardarConfiguracionMuseo, listarRegistros } from '../../db/database.ts';
 import { descargarBlob } from '../../export/zipBuilder.ts';
 import { Aviso, Boton, Encabezado, Tarjeta } from '../componentes/basicos.tsx';
 import { CargarMuestras } from '../componentes/Muestras.tsx';
@@ -18,10 +20,12 @@ export function Museo({ config }: { config: ConfiguracionMuseo }) {
   return (
     <div className="space-y-8">
       <Encabezado titulo="Museo y respaldos">
-        Configuración local del gabinete ({config.institucion.codigo}), copias de seguridad portátiles y muestras de demostración.
+        Configuración local del gabinete ({config.institucion.codigo}), colecciones, copias de seguridad portátiles y muestras de demostración.
       </Encabezado>
 
       <Respaldo config={config} />
+
+      <ColeccionesMuseo config={config} />
 
       <section className="space-y-3">
         <div>
@@ -38,6 +42,128 @@ export function Museo({ config }: { config: ConfiguracionMuseo }) {
         <PrimerUso configuracionActual={config} />
       </section>
     </div>
+  );
+}
+
+function ColeccionesMuseo({ config }: { config: ConfiguracionMuseo }) {
+  const registros = useLiveQuery(() => listarRegistros(), [], []);
+  const [confirmandoCodigo, setConfirmandoCodigo] = useState<string | null>(null);
+  const [eliminando, setEliminando] = useState(false);
+  const [mensaje, setMensaje] = useState<{ tipo: 'exito' | 'error'; texto: string }>();
+
+  const conteoPorCodigo = new Map<string, number>();
+  for (const r of registros) {
+    const cod = r.coleccion?.codigo?.trim().toUpperCase();
+    if (cod) conteoPorCodigo.set(cod, (conteoPorCodigo.get(cod) ?? 0) + 1);
+  }
+
+  async function quitarColeccion(codigo: string, nombre: string) {
+    setEliminando(true);
+    setMensaje(undefined);
+    try {
+      const restantes = config.colecciones.filter(
+        (c) => c.codigo.toUpperCase() !== codigo.toUpperCase(),
+      );
+      await guardarConfiguracionMuseo({
+        ...config,
+        colecciones: restantes,
+        modificado: new Date().toISOString(),
+      });
+      setConfirmandoCodigo(null);
+      setMensaje({
+        tipo: 'exito',
+        texto: `Colección «${nombre}» (${codigo}) quitada del museo. Las piezas ya registradas se conservan intactas.`,
+      });
+    } catch (e) {
+      setMensaje({
+        tipo: 'error',
+        texto: e instanceof Error ? e.message : 'No se pudo quitar la colección.',
+      });
+    } finally {
+      setEliminando(false);
+    }
+  }
+
+  return (
+    <Tarjeta className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-borde pb-2.5">
+        <h2 className="font-serif text-xl font-medium text-tinta">Colecciones del museo</h2>
+        <span className="rounded-full border border-borde bg-papel px-2.5 py-0.5 font-mono text-[11px] font-semibold text-tinta-suave">
+          {config.colecciones.length} {config.colecciones.length === 1 ? 'colección' : 'colecciones'}
+        </span>
+      </div>
+
+      <p className="text-sm leading-relaxed text-tinta-suave">
+        Puedes quitar colecciones que ya no uses. Quitar una colección solo la retira de la lista del museo y <strong className="text-tinta">no borra las piezas</strong> ya registradas.
+      </p>
+
+      {config.colecciones.length === 0 ? (
+        <p className="rounded-lg border border-dashed border-borde bg-papel/60 px-4 py-3 text-sm text-tinta-suave">
+          No hay colecciones configuradas en este museo. Puedes crear una desde el catálogo de piezas.
+        </p>
+      ) : (
+        <ul className="space-y-2.5">
+          {config.colecciones.map((c) => {
+            const totalPiezas = conteoPorCodigo.get(c.codigo.toUpperCase()) ?? 0;
+            const confirmando = confirmandoCodigo === c.codigo;
+            const perfil = c.perfilPredeterminado ?? 'biologico';
+            return (
+              <li
+                key={c.codigo}
+                className="flex flex-col gap-3 rounded-lg border border-borde bg-papel/65 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold text-tinta">{c.nombre}</span>
+                    <span className="rounded bg-archivo px-1.5 py-0.5 font-mono text-[11px] font-semibold text-tinta-suave">
+                      {c.codigo}
+                    </span>
+                  </div>
+                  <p className="text-xs text-tinta-suave">
+                    {ETIQUETAS_PERFIL[perfil]} · {totalPiezas} {totalPiezas === 1 ? 'pieza' : 'piezas'}
+                  </p>
+                </div>
+
+                {confirmando ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-medium text-terracota">¿Quitar colección?</span>
+                    <Boton
+                      variante="peligro"
+                      className="min-h-9 px-3 text-xs"
+                      disabled={eliminando}
+                      onClick={() => void quitarColeccion(c.codigo, c.nombre)}
+                    >
+                      {eliminando ? 'Quitando…' : 'Sí, quitar'}
+                    </Boton>
+                    <Boton
+                      variante="secundario"
+                      className="min-h-9 px-3 text-xs"
+                      disabled={eliminando}
+                      onClick={() => setConfirmandoCodigo(null)}
+                    >
+                      Cancelar
+                    </Boton>
+                  </div>
+                ) : (
+                  <Boton
+                    variante="peligro"
+                    className="min-h-9 shrink-0 px-3 text-xs sm:w-auto"
+                    onClick={() => {
+                      setMensaje(undefined);
+                      setConfirmandoCodigo(c.codigo);
+                    }}
+                  >
+                    Quitar colección
+                  </Boton>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
+    </Tarjeta>
   );
 }
 
