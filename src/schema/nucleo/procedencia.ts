@@ -38,7 +38,7 @@ export const procedencia = z
   .meta({ title: 'Procedencia de los datos' });
 export type Procedencia = z.infer<typeof procedencia>;
 
-/** Ingreso de la pieza al museo (Spectrum: Object entry / Acquisition). */
+/** Ingreso de la pieza al museo (inspirado en los procedimientos de Spectrum: Object entry / Acquisition). */
 export const ingreso = z
   .object({
     forma: formaIngreso.meta({ title: 'Forma de ingreso' }),

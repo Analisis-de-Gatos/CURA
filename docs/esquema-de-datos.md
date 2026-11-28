@@ -19,12 +19,14 @@ Registro = campos comunes (núcleo) + bloque propio del perfil
 
 ### Perfiles (tipos de pieza)
 
-| Perfil | Estándar | Bloque | Destinos |
+| Perfil | Cómo se capturan los datos | Bloque | Estándares de exportación |
 | --- | --- | --- | --- |
-| `biologico` | Darwin Core (Occurrence, Event, Location, Taxon, Identification) | `dwc` | GBIF, Wikidata, Commons |
-| `paleontologico` | Darwin Core `FossilSpecimen` + GeologicalContext | `dwc` | GBIF, Wikidata, Commons |
-| `geologico` | Términos DwC de lugar, colecta y contexto geológico + Mindat | `muestra`, `dwc` | Wikidata, Commons |
-| `cultural` | Spectrum + Dublin Core + LIDO (subconjunto) | `objeto` | Wikidata, Commons |
+| `biologico` | Términos Darwin Core (Occurrence, Event, Location, Taxon, Identification) | `dwc` | Darwin Core (GBIF), Dublin Core, Wikidata, Commons |
+| `paleontologico` | Términos Darwin Core (`FossilSpecimen` + GeologicalContext) | `dwc` | Darwin Core (GBIF), Dublin Core, Wikidata, Commons |
+| `geologico` | Términos DwC de lugar, colecta y contexto geológico + campos propios (Mindat) | `muestra`, `dwc` | Dublin Core, Wikidata, Commons |
+| `cultural` | Campos propios (selección inspirada en LIDO y Spectrum) | `objeto` | Dublin Core, Wikidata, Commons |
+
+En resumen: **Darwin Core** es el estándar de los seres vivos y los fósiles, y **Dublin Core** el de todas las piezas (y el único para minerales y objetos culturales). Esta información también está en `PERFILES_INFO[perfil].captura` y `.exportacion`.
 
 Dentro de `dwc` las claves son **exactamente** los términos Darwin Core (`scientificName`, `eventDate`…), así que el mapeo a GBIF es directo. Hay tres excepciones: `recordedBy` e `identifiedBy` son listas de personas (al exportar se unen con ` | `), y los campos `*WikidataQid` son enlaces propios.
 
@@ -87,6 +89,13 @@ Los **restos humanos** y el **patrimonio indígena o comunitario** sin consentim
 
 - **Darwin Core** describe *ocurrencias de organismos* (qué especie, dónde y cuándo se colectó). Es lo que piden GBIF y su IPT. Solo aplica a especímenes biológicos y fósiles.
 - **Dublin Core** es el estándar genérico de descripción de recursos que usan bibliotecas, archivos y repositorios. Cualquier pieza (un mineral, un microscopio, una ficha) se puede describir con él. En la app es el formato común para todos los perfiles y la puerta a repositorios institucionales (Omeka S, Tainacan, DSpace) y a agregadores (Europeana, cosechadores OAI-PMH).
+
+### ¿Y Spectrum y LIDO?
+
+No son estándares que la app use; solo sirvieron de referencia para decidir qué preguntar sobre los objetos culturales:
+
+- **LIDO** es el formato de intercambio de los museos para objetos culturales. Sería el equivalente especializado de Darwin Core para esas piezas, y es mucho más detallado que Dublin Core. La app **no** genera LIDO; tendría sentido añadirlo solo si se quiere publicar en Europeana o en redes de museos que lo exijan.
+- **Spectrum** no es un formato de datos: es un manual de procedimientos para gestionar colecciones (cómo registrar un ingreso, un préstamo, un inventario). De ahí salen ideas como el número de objeto o la forma de ingreso.
 
 Dublin Core se aplica como **mapeo de salida**, no como un perfil más. Los perfiles definen *qué se captura* según el tipo de pieza; Dublin Core es una de las formas de *publicarlo*. Así, ningún dato se captura dos veces.
 

@@ -3,7 +3,7 @@
  * No hay un estándar tan extendido como Darwin Core para estas piezas y GBIF no
  * las publica (no son organismos). Se reutilizan los términos DwC de lugar, colecta
  * y contexto geológico, más campos propios enlazables a Mindat (Wikidata P6263)
- * y a Wikidata. Destinos: Wikidata y Commons.
+ * y a Wikidata. Se exporta en Dublin Core, Wikidata y Commons.
  */
 import { z } from 'zod';
 import { dimension, qid, texto } from '../comun/primitivos.ts';

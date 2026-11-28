@@ -1,9 +1,15 @@
 /**
  * Perfil CULTURAL: objetos hechos por personas (instrumentos científicos,
  * documentos, herramientas, arte…).
- * Inspirado en Spectrum (número de objeto, nombre del objeto, ingreso),
- * Dublin Core y LIDO-lite (creación, materiales, técnica, medidas, inscripciones).
- * Destinos: Wikidata ({{Artwork}} en Commons). No va a GBIF.
+ *
+ * Los campos son PROPIOS (en español), no un estándar. Para decidir qué preguntar
+ * se tomaron como referencia:
+ *  - LIDO: formato de intercambio de museos para objetos culturales (creación,
+ *    materiales, técnica, medidas, inscripciones).
+ *  - Spectrum: manual de procedimientos de gestión de colecciones (número de objeto,
+ *    nombre del objeto, ingreso). No es un formato de datos.
+ * El estándar de EXPORTACIÓN es Dublin Core (mapeos/dublin-core.ts), además de
+ * Wikidata y Commons ({{Artwork}}). No va a GBIF ni se genera LIDO.
  */
 import { z } from 'zod';
 import { agente, anio, dimension, fechaIso, qid, texto } from '../comun/primitivos.ts';

@@ -22,7 +22,10 @@ export type Destino = 'gbif' | 'wikidata' | 'commons';
 export interface InfoPerfil {
   perfil: Perfil;
   etiqueta: string;
-  estandares: string[];
+  /** Cómo se guardan los datos en la app. */
+  captura: string;
+  /** Estándares en los que se exporta. Dublin Core aplica a todos los perfiles. */
+  exportacion: string[];
   destinos: Destino[];
   requisitos: readonly Requisito[];
   recomendados: readonly Requisito[];
@@ -32,7 +35,8 @@ export const PERFILES_INFO: Record<Perfil, InfoPerfil> = {
   biologico: {
     perfil: 'biologico',
     etiqueta: ETIQUETAS_PERFIL.biologico,
-    estandares: ['Darwin Core'],
+    captura: 'Términos Darwin Core',
+    exportacion: ['Darwin Core', 'Dublin Core'],
     destinos: ['gbif', 'wikidata', 'commons'],
     requisitos: biologico.REQUISITOS,
     recomendados: biologico.RECOMENDADOS,
@@ -40,7 +44,8 @@ export const PERFILES_INFO: Record<Perfil, InfoPerfil> = {
   paleontologico: {
     perfil: 'paleontologico',
     etiqueta: ETIQUETAS_PERFIL.paleontologico,
-    estandares: ['Darwin Core (FossilSpecimen + GeologicalContext)'],
+    captura: 'Términos Darwin Core (FossilSpecimen + GeologicalContext)',
+    exportacion: ['Darwin Core', 'Dublin Core'],
     destinos: ['gbif', 'wikidata', 'commons'],
     requisitos: paleontologico.REQUISITOS,
     recomendados: paleontologico.RECOMENDADOS,
@@ -48,7 +53,8 @@ export const PERFILES_INFO: Record<Perfil, InfoPerfil> = {
   geologico: {
     perfil: 'geologico',
     etiqueta: ETIQUETAS_PERFIL.geologico,
-    estandares: ['Darwin Core (Location, Event, GeologicalContext)', 'Mindat'],
+    captura: 'Términos Darwin Core de lugar, colecta y contexto geológico + campos propios (Mindat)',
+    exportacion: ['Dublin Core'],
     destinos: ['wikidata', 'commons'],
     requisitos: geologico.REQUISITOS,
     recomendados: geologico.RECOMENDADOS,
@@ -56,7 +62,8 @@ export const PERFILES_INFO: Record<Perfil, InfoPerfil> = {
   cultural: {
     perfil: 'cultural',
     etiqueta: ETIQUETAS_PERFIL.cultural,
-    estandares: ['Spectrum', 'LIDO (subconjunto)', 'Dublin Core (salida)'],
+    captura: 'Campos propios (selección inspirada en LIDO y Spectrum)',
+    exportacion: ['Dublin Core'],
     destinos: ['wikidata', 'commons'],
     requisitos: cultural.REQUISITOS,
     recomendados: cultural.RECOMENDADOS,

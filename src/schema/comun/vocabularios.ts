@@ -56,7 +56,7 @@ export const ESTADOS_REVISION = ['borrador', 'en_revision', 'devuelto', 'aprobad
 export const estadoRevision = z.enum(ESTADOS_REVISION);
 export type EstadoRevision = z.infer<typeof estadoRevision>;
 
-/** Cómo entró la pieza al museo (inspirado en Spectrum: Object entry / Acquisition). */
+/** Cómo entró la pieza al museo (inspirado en los procedimientos de Spectrum: Object entry / Acquisition). */
 export const FORMAS_INGRESO = [
   'colecta', 'donacion', 'compra', 'intercambio', 'transferencia', 'legado', 'desconocida',
 ] as const;

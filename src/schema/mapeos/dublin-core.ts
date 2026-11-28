@@ -4,7 +4,8 @@
  * Darwin Core describe OCURRENCIAS biológicas para GBIF. Dublin Core es el estándar
  * genérico de descripción que entienden bibliotecas, archivos y repositorios
  * (Omeka S, Tainacan, DSpace, Europeana, cosechadores OAI-PMH). Por eso se aplica
- * a TODOS los perfiles: es el "mínimo común" de cualquier pieza.
+ * a TODOS los perfiles: es el "mínimo común" de cualquier pieza, y el estándar de
+ * exportación de los perfiles geológico y cultural, que no tienen Darwin Core.
  *
  * Se generan dos tipos de descripción, siguiendo el principio 1:1 de Dublin Core
  * (una descripción por recurso):
