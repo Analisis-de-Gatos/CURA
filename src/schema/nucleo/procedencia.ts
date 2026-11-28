@@ -29,6 +29,10 @@ export const procedencia = z
       description: 'P. ej. "Libro de catálogo 3, p. 45" o "Gaveta 12, ficha 104".',
     }),
     archivoFuenteIds: z.array(uuid).default([]).meta({ title: 'Imágenes de la ficha o etiqueta' }),
+    transcripcion: z.string().optional().meta({
+      title: 'Texto completo de la ficha',
+      description: 'Copie todo lo que dice la ficha tal cual, con sus abreviaturas y errores. No lo corrija aquí.',
+    }),
     transcritoPor: agente.optional().meta({ title: 'Transcrito por' }),
     fechaTranscripcion: marcaTiempo.optional().meta({ title: 'Fecha de transcripción' }),
     /** Clave = ruta del campo (p. ej. "dwc.scientificName"). */

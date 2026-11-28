@@ -1,7 +1,10 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2023", "DOM"],
+    "lib": [
+      "ES2023",
+      "DOM"
+    ],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
@@ -13,7 +16,17 @@
     "exactOptionalPropertyTypes": false,
     "skipLibCheck": true,
     "resolveJsonModule": true,
-    "types": ["node"]
+    "types": [
+      "node",
+      "vite/client",
+      "vite-plugin-pwa/react"
+    ],
+    "jsx": "react-jsx"
   },
-  "include": ["src", "scripts", "data"]
+  "include": [
+    "src",
+    "scripts",
+    "data",
+    "vite.config.ts"
+  ]
 }

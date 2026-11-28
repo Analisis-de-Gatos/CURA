@@ -1,5 +1,5 @@
 {
-  "descripcion": "Diccionario de enlaces a Wikidata para la muestra del prototipo. Cada QID se verificó en wikidata.org en la fecha indicada.",
+  "descripcion": "Diccionario de enlaces a Wikidata (muestra del prototipo y muestras curadas de GBIF Venezuela y de la Galería de Arte Nacional). Cada QID se verificó en wikidata.org en la fecha indicada.",
   "entradas": [
     {
       "tipo": "taxon",
@@ -35,8 +35,8 @@
       "etiqueta": "Venezuela",
       "qid": "Q717",
       "alias": [],
-      "verificado": "2026-11-27",
-      "nivel": "pais"
+      "nivel": "pais",
+      "verificado": "2026-11-27"
     },
     {
       "tipo": "lugar",
@@ -45,8 +45,8 @@
       "alias": [
         "Mexico"
       ],
-      "verificado": "2026-11-27",
-      "nivel": "pais"
+      "nivel": "pais",
+      "verificado": "2026-11-27"
     },
     {
       "tipo": "lugar",
@@ -55,8 +55,8 @@
       "alias": [
         "Estado Mérida"
       ],
-      "verificado": "2026-11-27",
       "nivel": "estado",
+      "verificado": "2026-11-27",
       "nota": "Estado de Venezuela"
     },
     {
@@ -66,8 +66,8 @@
       "alias": [
         "Ciudad de Mérida"
       ],
-      "verificado": "2026-11-27",
       "nivel": "ciudad",
+      "verificado": "2026-11-27",
       "nota": "Capital del estado Mérida, Venezuela"
     },
     {
@@ -77,8 +77,8 @@
       "alias": [
         "Estado Falcón"
       ],
-      "verificado": "2026-11-27",
-      "nivel": "estado"
+      "nivel": "estado",
+      "verificado": "2026-11-27"
     },
     {
       "tipo": "lugar",
@@ -87,8 +87,8 @@
       "alias": [
         "Estado Bolívar"
       ],
-      "verificado": "2026-11-27",
-      "nivel": "estado"
+      "nivel": "estado",
+      "verificado": "2026-11-27"
     },
     {
       "tipo": "lugar",
@@ -97,8 +97,8 @@
       "alias": [
         "Gran Sabana"
       ],
-      "verificado": "2026-11-27",
       "nivel": "region",
+      "verificado": "2026-11-27",
       "nota": "Región geográfica del sureste de Venezuela"
     },
     {
@@ -108,8 +108,8 @@
       "alias": [
         "Gran Sabana"
       ],
-      "verificado": "2026-11-27",
-      "nivel": "municipio"
+      "nivel": "municipio",
+      "verificado": "2026-11-27"
     },
     {
       "tipo": "lugar",
@@ -119,8 +119,8 @@
         "Urumaco",
         "Área de Urumaco"
       ],
-      "verificado": "2026-11-27",
-      "nivel": "municipio"
+      "nivel": "municipio",
+      "verificado": "2026-11-27"
     },
     {
       "tipo": "lugar",
@@ -129,8 +129,8 @@
       "alias": [
         "Pueblo de Urumaco"
       ],
-      "verificado": "2026-11-27",
-      "nivel": "ciudad"
+      "nivel": "ciudad",
+      "verificado": "2026-11-27"
     },
     {
       "tipo": "lugar",
@@ -139,8 +139,8 @@
       "alias": [
         "Urumaco Formation"
       ],
-      "verificado": "2026-11-27",
       "nivel": "sitio",
+      "verificado": "2026-11-27",
       "nota": "Formación geológica con fósiles"
     },
     {
@@ -185,6 +185,180 @@
         "microscopio óptico monocular"
       ],
       "verificado": "2026-11-27"
+    },
+    {
+      "tipo": "taxon",
+      "etiqueta": "Gaultheria hapalotricha",
+      "qid": "Q15384304",
+      "alias": [],
+      "verificado": "2026-11-28"
+    },
+    {
+      "tipo": "lugar",
+      "etiqueta": "Trujillo",
+      "qid": "Q202068",
+      "alias": [],
+      "verificado": "2026-11-28",
+      "nivel": "estado"
+    },
+    {
+      "tipo": "taxon",
+      "etiqueta": "Geranium stoloniferum",
+      "qid": "Q15338454",
+      "alias": [],
+      "verificado": "2026-11-28"
+    },
+    {
+      "tipo": "taxon",
+      "etiqueta": "Jamesonia imbricata",
+      "qid": "Q15605666",
+      "alias": [],
+      "verificado": "2026-11-28"
+    },
+    {
+      "tipo": "taxon",
+      "etiqueta": "Gaiadendron punctatum",
+      "qid": "Q15382935",
+      "alias": [],
+      "verificado": "2026-11-28"
+    },
+    {
+      "tipo": "taxon",
+      "etiqueta": "Artibeus lituratus",
+      "qid": "Q306460",
+      "alias": [],
+      "verificado": "2026-11-28"
+    },
+    {
+      "tipo": "lugar",
+      "etiqueta": "Aragua",
+      "qid": "Q190687",
+      "alias": [],
+      "verificado": "2026-11-28",
+      "nivel": "estado"
+    },
+    {
+      "tipo": "taxon",
+      "etiqueta": "Hoplomyzon sexpapilostoma",
+      "qid": "Q3756246",
+      "alias": [],
+      "verificado": "2026-11-28"
+    },
+    {
+      "tipo": "lugar",
+      "etiqueta": "Portuguesa",
+      "qid": "Q205784",
+      "alias": [],
+      "verificado": "2026-11-28",
+      "nivel": "estado"
+    },
+    {
+      "tipo": "taxon",
+      "etiqueta": "Lucapinella limatula",
+      "qid": "Q3141907",
+      "alias": [],
+      "verificado": "2026-11-28"
+    },
+    {
+      "tipo": "lugar",
+      "etiqueta": "Nueva Esparta",
+      "qid": "Q204876",
+      "alias": [],
+      "verificado": "2026-11-28",
+      "nivel": "estado"
+    },
+    {
+      "tipo": "taxon",
+      "etiqueta": "Diplodon losadae",
+      "qid": "Q21269203",
+      "alias": [],
+      "verificado": "2026-11-28"
+    },
+    {
+      "tipo": "lugar",
+      "etiqueta": "Amazonas",
+      "qid": "Q170453",
+      "alias": [],
+      "verificado": "2026-11-28",
+      "nivel": "estado"
+    },
+    {
+      "tipo": "taxon",
+      "etiqueta": "Ulotingis brasiliensis",
+      "qid": "Q118743674",
+      "alias": [],
+      "verificado": "2026-11-28"
+    },
+    {
+      "tipo": "lugar",
+      "etiqueta": "Zulia",
+      "qid": "Q43269",
+      "alias": [],
+      "verificado": "2026-11-28",
+      "nivel": "estado"
+    },
+    {
+      "tipo": "taxon",
+      "etiqueta": "Enceladus gygas",
+      "qid": "Q59600257",
+      "alias": [],
+      "verificado": "2026-11-28"
+    },
+    {
+      "tipo": "taxon",
+      "etiqueta": "Siderastrea conferta",
+      "qid": "Q40692133",
+      "alias": [],
+      "verificado": "2026-11-28"
+    },
+    {
+      "tipo": "taxon",
+      "etiqueta": "Montastraea canalis",
+      "qid": "Q40520990",
+      "alias": [],
+      "verificado": "2026-11-28"
+    },
+    {
+      "tipo": "tipoObjeto",
+      "etiqueta": "pintura",
+      "qid": "Q3305213",
+      "alias": [],
+      "verificado": "2026-11-28"
+    },
+    {
+      "tipo": "material",
+      "etiqueta": "óleo",
+      "qid": "Q296955",
+      "alias": [],
+      "verificado": "2026-11-28"
+    },
+    {
+      "tipo": "material",
+      "etiqueta": "lienzo",
+      "qid": "Q12321255",
+      "alias": [],
+      "verificado": "2026-11-28"
+    },
+    {
+      "tipo": "institucion",
+      "etiqueta": "Galería de Arte Nacional",
+      "qid": "Q212281",
+      "alias": [],
+      "verificado": "2026-11-28"
+    },
+    {
+      "tipo": "persona",
+      "etiqueta": "Arturo Michelena",
+      "qid": "Q715363",
+      "alias": [],
+      "verificado": "2026-11-28"
+    },
+    {
+      "tipo": "persona",
+      "etiqueta": "Cristóbal Rojas",
+      "qid": "Q655986",
+      "alias": [],
+      "verificado": "2026-11-28"
     }
   ]
 }

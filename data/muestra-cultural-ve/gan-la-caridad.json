@@ -1,0 +1,129 @@
+{
+    "id":  "4262d4f3-fd03-40b2-adeb-dccd7e7baf9f",
+    "perfil":  "cultural",
+    "institucion":  {
+                        "nombre":  "Galería de Arte Nacional",
+                        "codigo":  "GAN",
+                        "wikidataQid":  "Q212281"
+                    },
+    "coleccion":  {
+                      "nombre":  "Colección de Pintura Venezolana del Siglo XIX",
+                      "codigo":  "PINT-XIX"
+                  },
+    "numeroCatalogo":  "GAN-AM-1888-01",
+    "archivos":  [
+                     {
+                         "id":  "762d84e4-5f9c-4dda-b187-06f8be4d67b3",
+                         "rol":  "especimen",
+                         "nombreOriginal":  "Arturo Michelena 46.JPG",
+                         "mime":  "image/jpeg",
+                         "descripcion":  "Escena interior en tonos cálidos y oscuros donde dos mujeres de clase acomodada entregan ayuda a una familia necesitada alrededor de una mesa sencilla.",
+                         "derechos":  {
+                                          "jurisdiccion":  "VE",
+                                          "tipoToma":  "reproduccion_plana",
+                                          "autoriaToma":  "tercero",
+                                          "cesionToma":  true,
+                                          "contenido":  "obra_2d",
+                                          "autorContenido":  {
+                                                                 "tipo":  "persona",
+                                                                 "nombre":  "Arturo Michelena",
+                                                                 "anioFallecimiento":  1898,
+                                                                 "anioCreacion":  1888
+                                                             }
+                                      },
+                         "licencia":  {
+                                          "id":  "dominio-publico",
+                                          "versionMotor":  "0.1.0",
+                                          "confirmadaPor":  "Jcosmic",
+                                          "fechaConfirmacion":  "2026-11-28T02:20:00-04:00"
+                                      },
+                         "nombreCommons":  "Arturo Michelena 46.JPG",
+                         "urlCommons":  "https://commons.wikimedia.org/wiki/File:Arturo_Michelena_46.JPG"
+                     }
+                 ],
+    "procedencia":  {
+                        "fuente":  "otra",
+                        "metodo":  "transcripcion_manual",
+                        "referenciaFuente":  "https://www.wikidata.org/wiki/Q130616922",
+                        "archivoFuenteIds":  [
+
+                                             ],
+                        "transcritoPor":  {
+                                              "nombre":  "Jcosmic"
+                                          },
+                        "fechaTranscripcion":  "2026-11-28T02:20:00-04:00"
+                    },
+    "ingreso":  {
+                    "forma":  "transferencia"
+                },
+    "revision":  {
+                     "estado":  "aprobado",
+                     "historial":  [
+                                       {
+                                           "estado":  "en_revision",
+                                           "fecha":  "2026-11-28T02:20:00-04:00",
+                                           "persona":  "Jcosmic"
+                                       },
+                                       {
+                                           "estado":  "aprobado",
+                                           "fecha":  "2026-11-28T02:20:00-04:00",
+                                           "persona":  "Jcosmic",
+                                           "comentario":  "Obra venezolana en dominio público verificada en Wikidata y Wikimedia Commons (\u003e125 años post mortem)."
+                                       }
+                                   ]
+                 },
+    "enlaces":  {
+                    "wikidataQid":  "Q130616922"
+                },
+    "notasInternas":  "Muestra cultural real de pintura venezolana en dominio público (Wikidata Q130616922). Incluye descripción accesible (texto alternativo) en archivos[0].descripcion.",
+    "creado":  "2026-11-28T02:20:00-04:00",
+    "modificado":  "2026-11-28T02:20:00-04:00",
+    "dc":  {
+               "type":  "pintura",
+               "title":  "La caridad",
+               "description":  "Pintura al óleo sobre lienzo de Arturo Michelena (1888) que representa a dos damas vestidas de época visitando y asistiendo a una familia humilde en el interior de una vivienda modesta, iluminada por una luz lateral suave.",
+               "creator":  [
+                               {
+                                   "nombre":  "Arturo Michelena",
+                                   "wikidataQid":  "Q715363",
+                                   "rol":  "pintor",
+                                   "anioNacimiento":  1863,
+                                   "anioFallecimiento":  1898
+                               }
+                           ],
+               "created":  "1888",
+               "medium":  [
+                              {
+                                  "nombre":  "óleo",
+                                  "wikidataQid":  "Q296955"
+                              },
+                              {
+                                  "nombre":  "lienzo",
+                                  "wikidataQid":  "Q12321255"
+                              }
+                          ],
+               "extent":  [
+                              {
+                                  "tipo":  "alto",
+                                  "valor":  288.8,
+                                  "unidad":  "cm"
+                              },
+                              {
+                                  "tipo":  "ancho",
+                                  "valor":  231.7,
+                                  "unidad":  "cm"
+                              }
+                          ],
+               "subject":  [
+                               "pintura venezolana",
+                               "siglo XIX",
+                               "realismo",
+                               "caridad",
+                               "Galería de Arte Nacional"
+                           ],
+               "tecnicas":  [
+                                "pintura al óleo"
+                            ],
+               "tipoWikidataQid":  "Q3305213"
+           }
+}

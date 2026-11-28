@@ -1,0 +1,106 @@
+{
+    "id":  "49c75fe3-1e60-46f3-aba7-985d20ec6ec6",
+    "perfil":  "paleontologico",
+    "institucion":  {
+                        "nombre":  "Natural History Museum, London",
+                        "codigo":  "NHMUK"
+                    },
+    "coleccion":  {
+                      "nombre":  "Colección de Paleontología",
+                      "codigo":  "PAL"
+                  },
+    "numeroCatalogo":  "PI AZ 3114",
+    "archivos":  [
+                     {
+                         "id":  "47a1defd-efcc-463a-83f2-06233b840bf2",
+                         "rol":  "especimen",
+                         "nombreOriginal":  "gbif-1055849971.jpg",
+                         "mime":  "image/jpeg",
+                         "descripcion":  "Imagen original obtenida de GBIF: https://data.nhm.ac.uk/media/5f7f568e-3aed-4bff-be39-4fe07af061f4",
+                         "derechos":  {
+                                          "jurisdiccion":  "VE",
+                                          "tipoToma":  "fotografia",
+                                          "autoriaToma":  "tercero",
+                                          "autorToma":  {
+                                                            "nombre":  "Natural History Museum, London"
+                                                        },
+                                          "cesionToma":  true,
+                                          "contenido":  "natural"
+                                      },
+                         "licencia":  {
+                                          "id":  "cc-by-4.0",
+                                          "versionMotor":  "0.1.0",
+                                          "confirmadaPor":  "Jcosmic",
+                                          "fechaConfirmacion":  "2026-11-28T01:20:00-04:00",
+                                          "titularDerechos":  "The Trustees of the Natural History Museum, London",
+                                          "atribucion":  "Foto: Natural History Museum, London (vía GBIF, 1055849971)"
+                                      }
+                     }
+                 ],
+    "procedencia":  {
+                        "fuente":  "importacion_gbif",
+                        "metodo":  "importacion",
+                        "referenciaFuente":  "https://www.gbif.org/occurrence/1055849971",
+                        "archivoFuenteIds":  [
+
+                                             ],
+                        "transcritoPor":  {
+                                              "nombre":  "Jcosmic"
+                                          },
+                        "fechaTranscripcion":  "2026-11-28T01:20:00-04:00"
+                    },
+    "ingreso":  {
+                    "forma":  "colecta"
+                },
+    "revision":  {
+                     "estado":  "aprobado",
+                     "historial":  [
+                                       {
+                                           "estado":  "en_revision",
+                                           "fecha":  "2026-11-28T01:20:00-04:00",
+                                           "persona":  "Jcosmic"
+                                       },
+                                       {
+                                           "estado":  "aprobado",
+                                           "fecha":  "2026-11-28T01:20:00-04:00",
+                                           "persona":  "Jcosmic",
+                                           "comentario":  "Curado desde GBIF Venezuela con licencia libre verificada y QID de Wikidata."
+                                       }
+                                   ]
+                 },
+    "notasInternas":  "Registro real de GBIF Venezuela (occurrence 1055849971). Imagen: https://data.nhm.ac.uk/media/5f7f568e-3aed-4bff-be39-4fe07af061f4",
+    "creado":  "2026-11-28T01:20:00-04:00",
+    "modificado":  "2026-11-28T01:20:00-04:00",
+    "dwc":  {
+                "basisOfRecord":  "FossilSpecimen",
+                "occurrenceID":  "https://www.gbif.org/occurrence/1055849971",
+                "preparations":  "fósil",
+                "recordedBy":  [
+                                   {
+                                       "nombre":  "Dr Kenneth G. Johnson"
+                                   }
+                               ],
+                "eventDate":  "2002-05-31",
+                "country":  "Venezuela",
+                "countryCode":  "VE",
+                "stateProvince":  "Falcón",
+                "locality":  "Cerro Guariro W|Nearest Named Place: Los Chucos",
+                "decimalLatitude":  11.00855,
+                "decimalLongitude":  -70.511433,
+                "geodeticDatum":  "WGS84",
+                "localidadWikidataQid":  "Q202071",
+                "scientificName":  "Montastraea canalis (Vaughan, 1919)",
+                "kingdom":  "Animalia",
+                "phylum":  "Cnidaria",
+                "class":  "Anthozoa",
+                "order":  "Scleractinia",
+                "family":  "Montastraeidae",
+                "genus":  "Montastraea",
+                "specificEpithet":  "canalis",
+                "taxonRank":  "species",
+                "taxonWikidataQid":  "Q40520990",
+                "earliestEpochOrLowestSeries":  "Miocene",
+                "latestEpochOrHighestSeries":  "Miocene",
+                "formation":  "Castillo Formation"
+            }
+}

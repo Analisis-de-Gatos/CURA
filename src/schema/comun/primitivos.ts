@@ -146,7 +146,9 @@ export const dimension = z.object({
   tipo: z.enum(['alto', 'ancho', 'largo', 'profundidad', 'diametro', 'peso']).meta({
     title: 'Tipo de medida',
   }),
-  valor: z.number().positive({ error: 'La medida debe ser mayor que cero.' }),
+  valor: z
+    .number({ error: 'Escriba la medida con números.' })
+    .positive({ error: 'La medida debe ser mayor que cero.' }),
   unidad: z.enum(['mm', 'cm', 'm', 'g', 'kg']),
 });
 export type Dimension = z.infer<typeof dimension>;
