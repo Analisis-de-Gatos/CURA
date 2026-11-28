@@ -185,12 +185,12 @@ export async function procesarCallbackOAuthSiExiste(
 
   if (!code && !oauthError) return { manejado: false };
 
-  // Limpiar los parámetros de OAuth de la URL de inmediato.
+  // Limpiar los parámetros de OAuth de la URL sin suprimir el evento hashchange para navegar a #/exportar.
   url.searchParams.delete('code');
   url.searchParams.delete('state');
   url.searchParams.delete('error');
   url.searchParams.delete('error_description');
-  window.history.replaceState({}, '', `${url.pathname}#/exportar`);
+  window.history.replaceState({}, '', `${url.pathname}${url.hash}`);
 
   if (oauthError) {
     sessionStorage.removeItem(CLAVE_PKCE);
