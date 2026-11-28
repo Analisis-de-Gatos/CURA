@@ -1,8 +1,7 @@
 /**
- * Subida directa a Wikimedia Commons y Wikidata en lenguaje claro:
- * - Selector de destino (Simulación sin internet / Pruebas / Público).
+ * Subida directa a Wikimedia Commons y Wikidata (entorno público) en lenguaje claro:
  * - Conexión simple con la cuenta de Wikimedia (configuración técnica oculta en desplegable).
- * - Resumen previo del lote respetando licencias por archivo y notabilidad.
+ * - Selección de lote con «Seleccionar todas / Deseleccionar todas» y resumen de licencias.
  * - Cola de avance reanudable si se corta la conexión.
  */
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -19,7 +18,6 @@ import {
   LIMITE_SUBIDAS_POR_LOTE,
   cerrarSesionWikimedia,
   construirInicioOAuthWikimedia,
-  crearClienteSimulado,
   crearClienteWikimediaReal,
   ejecutarTrabajoPublicacion,
   guardarConfiguracionPuente,
@@ -28,13 +26,14 @@ import {
   obtenerRedirectUriOAuth,
   prepararTrabajoPublicacion,
   validarLimiteLote,
-  type EntornoWikimedia,
   type SesionWikimedia,
   type TrabajoPublicacion,
 } from '../../wikimedia/index.ts';
 import { diccionarioIncluido } from '../datos-demo.ts';
 import { esNombreCientifico, tituloRegistro } from '../utilidades.ts';
 import { Aviso, Boton, CLASE_ENTRADA, Campo, MiniaturaPieza, Tarjeta } from './basicos.tsx';
+
+const ENTORNO_PUBLICO = 'produccion' as const;
 
 interface Props {
   aprobadas: Registro[];
@@ -45,16 +44,15 @@ interface Props {
 export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth }: Props) {
   const trabajos = useLiveQuery(listarTrabajosPublicacion, []) ?? [];
   const [sesion, setSesion] = useState<SesionWikimedia | null>(() => leerSesionWikimedia());
-  const [entorno, setEntorno] = useState<EntornoWikimedia>(() => sesion?.entorno ?? 'simulacion');
   const [puente, setPuente] = useState(() => leerConfiguracionPuente());
   const [enLinea, setEnLinea] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
 
   const [seleccionadas, setSeleccionadas] = useState<Record<string, boolean>>({});
-  const [conWikidata, setConWikidata] = useState<Record<string, boolean>>({});
   const [confirmoProduccion, setConfirmoProduccion] = useState(false);
 
   const [conectando, setConectando] = useState(false);
   const [ejecutando, setEjecutando] = useState(false);
+  const [progresoLote, setProgresoLote] = useState<{ actual: number; total: number } | null>(null);
   const [errorAccion, setErrorAccion] = useState<string>();
 
   useEffect(() => {
@@ -70,22 +68,14 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
   // Sincronizar selección por defecto cuando cambian las piezas aprobadas.
   useEffect(() => {
     setSeleccionadas((prev) => {
-      const next = { ...prev };
-      for (const r of aprobadas) next[r.id] ??= true;
-      return next;
-    });
-    setConWikidata((prev) => {
-      const next = { ...prev };
-      for (const r of aprobadas) {
-        if (next[r.id] === undefined) next[r.id] = evaluarPublicacion(r).destinos.wikidata.apto;
-      }
+      const next: Record<string, boolean> = {};
+      for (const r of aprobadas) next[r.id] = prev[r.id] ?? true;
       return next;
     });
   }, [aprobadas]);
 
-  const infoEntorno = ENTORNOS_WIKIMEDIA[entorno];
-  const sesionValidaParaEntorno =
-    entorno === 'simulacion' || (Boolean(sesion) && sesion?.entorno === entorno);
+  const infoEntorno = ENTORNOS_WIKIMEDIA[ENTORNO_PUBLICO];
+  const sesionValida = Boolean(sesion) && sesion?.entorno === ENTORNO_PUBLICO;
 
   const evaluaciones = useMemo(
     () =>
@@ -99,16 +89,21 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
   );
 
   const piezasMarcadas = evaluaciones.filter((e) => seleccionadas[e.registro.id]);
+  const todasSeleccionadas = aprobadas.length > 0 && piezasMarcadas.length === aprobadas.length;
   const totalFotosLote = piezasMarcadas.reduce((acc, e) => acc + (e.pub.destinos.commons.apto ? e.fotosAptas : 0), 0);
   const totalExcluidasLote = piezasMarcadas.reduce((acc, e) => acc + e.fotosExcluidas, 0);
-  const totalWikidataLote = piezasMarcadas.filter(
-    (e) => conWikidata[e.registro.id] && e.pub.destinos.wikidata.apto,
-  ).length;
+  const totalWikidataLote = piezasMarcadas.filter((e) => e.pub.destinos.wikidata.apto).length;
   const totalSubidasLote = totalFotosLote + totalWikidataLote;
   const validacionLote = validarLimiteLote(totalSubidasLote);
 
+  function alternarTodas() {
+    const marcar = !todasSeleccionadas;
+    const next: Record<string, boolean> = {};
+    for (const item of evaluaciones) next[item.registro.id] = marcar;
+    setSeleccionadas(next);
+  }
+
   async function conectarCuenta() {
-    if (entorno === 'simulacion') return;
     setErrorAccion(undefined);
 
     const limpia = guardarConfiguracionPuente(puente);
@@ -123,7 +118,7 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
     setConectando(true);
     try {
       const url = await construirInicioOAuthWikimedia({
-        entorno,
+        entorno: ENTORNO_PUBLICO,
         proxyUrl: limpia.proxyUrl,
         clientId: limpia.clientId,
       });
@@ -150,40 +145,39 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
       return;
     }
 
-    if (entorno !== 'simulacion' && !enLinea) {
-      setErrorAccion('No hay conexión a internet. Puedes usar el modo Simulación o esperar a recuperar la red.');
+    if (!enLinea) {
+      setErrorAccion('No hay conexión a internet. Recupera la señal para subir directamente a Wikimedia.');
       return;
     }
-    if (entorno !== 'simulacion' && !sesionValidaParaEntorno) {
-      setErrorAccion(`Conecta primero tu cuenta de Wikimedia para subir en «${infoEntorno.etiquetaCorta}».`);
+    if (!sesionValida) {
+      setErrorAccion('Conecta primero tu cuenta de Wikimedia para publicar.');
       return;
     }
-    if (entorno === 'produccion' && !confirmoProduccion) {
+    if (!confirmoProduccion) {
       setErrorAccion('Marca la casilla de confirmación antes de publicar de forma pública y permanente.');
       return;
     }
 
     setEjecutando(true);
+    setProgresoLote({ actual: 0, total: piezasMarcadas.length });
     try {
       const diccionario = diccionarioIncluido();
-      const cliente =
-        entorno === 'simulacion'
-          ? crearClienteSimulado()
-          : crearClienteWikimediaReal(sesion!);
+      const cliente = crearClienteWikimediaReal(sesion!);
 
       const nuevosTrabajos: TrabajoPublicacion[] = [];
       for (const item of piezasMarcadas) {
         const trabajo = prepararTrabajoPublicacion(item.registro, {
-          entorno,
-          incluirWikidata: Boolean(conWikidata[item.registro.id]),
+          entorno: ENTORNO_PUBLICO,
+          incluirWikidata: item.pub.destinos.wikidata.apto,
           ...(diccionario ? { diccionario } : {}),
         });
         await guardarTrabajoPublicacion(trabajo);
         nuevosTrabajos.push(trabajo);
       }
 
-      for (const trabajo of nuevosTrabajos) {
-        await ejecutarTrabajoPublicacion(trabajo, cliente, {
+      for (let i = 0; i < nuevosTrabajos.length; i++) {
+        setProgresoLote({ actual: i + 1, total: nuevosTrabajos.length });
+        await ejecutarTrabajoPublicacion(nuevosTrabajos[i]!, cliente, {
           ...(diccionario ? { diccionario } : {}),
         });
       }
@@ -192,40 +186,58 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
       setErrorAccion(e instanceof Error ? e.message : 'Ocurrió un problema durante la subida.');
     } finally {
       setEjecutando(false);
+      setProgresoLote(null);
     }
   }
 
-  async function reanudarTrabajo(trabajo: TrabajoPublicacion) {
+  async function reanudarTrabajos(lista: TrabajoPublicacion[]) {
+    if (lista.length === 0) return;
     setErrorAccion(undefined);
-    if (trabajo.entorno !== 'simulacion') {
-      if (!enLinea) {
-        setErrorAccion('Recupera la conexión a internet para continuar esta subida.');
-        return;
-      }
-      if (!sesion || sesion.entorno !== trabajo.entorno) {
-        setErrorAccion(`Conecta tu cuenta de Wikimedia en «${ENTORNOS_WIKIMEDIA[trabajo.entorno].etiquetaCorta}» para continuar.`);
-        return;
-      }
+    if (!enLinea) {
+      setErrorAccion('Recupera la conexión a internet para continuar la subida.');
+      return;
+    }
+    if (!sesionValida) {
+      setErrorAccion('Conecta tu cuenta de Wikimedia para continuar la subida.');
+      return;
     }
 
     setEjecutando(true);
+    setProgresoLote({ actual: 0, total: lista.length });
     try {
       const diccionario = diccionarioIncluido();
-      const cliente =
-        trabajo.entorno === 'simulacion'
-          ? crearClienteSimulado()
-          : crearClienteWikimediaReal(sesion!);
-      await ejecutarTrabajoPublicacion(trabajo, cliente, {
-        ...(diccionario ? { diccionario } : {}),
-      });
+      const cliente = crearClienteWikimediaReal(sesion!);
+      for (let i = 0; i < lista.length; i++) {
+        setProgresoLote({ actual: i + 1, total: lista.length });
+        await ejecutarTrabajoPublicacion(lista[i]!, cliente, {
+          ...(diccionario ? { diccionario } : {}),
+        });
+      }
     } catch (e) {
       setErrorAccion(e instanceof Error ? e.message : 'No se pudo continuar la subida.');
     } finally {
       setEjecutando(false);
+      setProgresoLote(null);
     }
   }
 
-  const hayCompletados = trabajos.some((t) => t.estado === 'completado');
+  const trabajosPublicos = trabajos.filter((t) => t.entorno === ENTORNO_PUBLICO);
+  const hayCompletados = trabajosPublicos.some((t) => t.estado === 'completado');
+  const pendientesReintento = trabajosPublicos.filter((t) => t.estado === 'error' || t.estado === 'en_cola');
+
+  const motivoBloqueo = ejecutando
+    ? undefined
+    : !enLinea
+      ? 'Necesitas conexión a internet para subir a Wikimedia.'
+      : !sesionValida
+        ? 'Conecta tu cuenta de Wikimedia en el paso 1 para habilitar la subida.'
+        : piezasMarcadas.length === 0
+          ? 'Selecciona al menos una pieza de la lista.'
+          : !validacionLote.ok
+            ? `Reduce la selección a ${LIMITE_SUBIDAS_POR_LOTE} subidas o menos.`
+            : !confirmoProduccion
+              ? 'Marca la casilla de confirmación pública para continuar.'
+              : undefined;
 
   return (
     <div className="space-y-6">
@@ -235,95 +247,47 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
         </Aviso>
       )}
 
-      {/* 1. Selector de destino */}
+      {/* 1. Tu cuenta de Wikimedia */}
       <Tarjeta className="space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-borde pb-3">
+        <div className="flex flex-wrap items-start justify-between gap-2 border-b border-borde pb-3">
           <div>
-            <h2 className="font-serif text-xl font-medium text-tinta">1. Elige dónde quieres subir</h2>
+            <h2 className="font-serif text-xl font-medium text-tinta">1. Tu cuenta de Wikimedia</h2>
             <p className="mt-0.5 text-sm text-tinta-suave">
-              Primero se suben las fotos autorizadas a <strong>Wikimedia Commons</strong> y después se enlaza la ficha en <strong>Wikidata</strong>.
+              Publicación real en <strong>Wikimedia Commons</strong> (fotos autorizadas) y <strong>Wikidata</strong> (fichas aptas).
             </p>
           </div>
-          <span
-            className={`rounded-full border px-3 py-1 font-mono text-xs font-semibold ${
-              enLinea
-                ? 'border-herbario-borde bg-herbario-claro text-herbario'
-                : 'border-ambar-borde bg-ambar-claro text-ambar-tinta'
-            }`}
-          >
-            {enLinea ? 'Con internet' : 'Sin internet (solo simulación)'}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full border border-terracota-borde bg-terracota-claro px-2.5 py-1 font-mono text-xs font-semibold uppercase text-terracota">
+              Público
+            </span>
+            <span
+              className={`rounded-full border px-3 py-1 font-mono text-xs font-semibold ${
+                enLinea
+                  ? 'border-herbario-borde bg-herbario-claro text-herbario'
+                  : 'border-ambar-borde bg-ambar-claro text-ambar-tinta'
+              }`}
+            >
+              {enLinea ? 'Con internet' : 'Sin internet'}
+            </span>
+          </div>
         </div>
 
-        <div className="grid gap-3 md:grid-cols-3">
-          {(['simulacion', 'pruebas', 'produccion'] as const).map((id) => {
-            const cfg = ENTORNOS_WIKIMEDIA[id];
-            const activo = entorno === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={activo}
-                onClick={() => {
-                  setEntorno(id);
-                  setErrorAccion(undefined);
-                  setConfirmoProduccion(false);
-                }}
-                className={`flex cursor-pointer flex-col items-start gap-2 rounded-xl border p-4 text-left transition-[background-color,border-color,box-shadow,transform] duration-150 active:scale-[0.98] ${
-                  activo
-                    ? id === 'produccion'
-                      ? 'border-terracota bg-terracota-claro/45 shadow-[inset_0_0_0_1px_var(--color-terracota)]'
-                      : 'border-herbario bg-herbario-claro/55 shadow-[inset_0_0_0_1px_var(--color-herbario)]'
-                    : 'border-borde-fuerte/70 bg-papel/55 hover:border-borde-fuerte hover:bg-marfil'
-                }`}
-              >
-                <div className="flex w-full items-center justify-between gap-2">
-                  <span className="text-base font-bold text-tinta">{cfg.etiquetaCorta}</span>
-                  <span
-                    className={`rounded border px-2 py-0.5 font-mono text-xs font-semibold uppercase ${
-                      id === 'simulacion'
-                        ? 'border-herbario-borde bg-marfil text-herbario'
-                        : id === 'pruebas'
-                          ? 'border-exportar-borde bg-exportar-claro text-exportar'
-                          : 'border-terracota-borde bg-terracota-claro text-terracota'
-                    }`}
-                  >
-                    {id === 'simulacion' ? 'Sin internet' : id === 'pruebas' ? 'Ensayo' : 'Público'}
-                  </span>
-                </div>
-                <p className="text-sm leading-relaxed text-tinta-suave">{cfg.descripcion}</p>
-              </button>
-            );
-          })}
-        </div>
-      </Tarjeta>
-
-      {/* 2. Tu cuenta de Wikimedia */}
-      <Tarjeta className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-borde pb-3">
-          <h2 className="font-serif text-xl font-medium text-tinta">2. Tu cuenta de Wikimedia</h2>
-          <a
-            href={infoEntorno.revocarAccesoUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="text-sm font-semibold text-herbario underline decoration-herbario/45 underline-offset-4 hover:text-tinta"
-          >
-            Administrar permisos en Wikimedia ↗
-          </a>
-        </div>
-
-        {entorno === 'simulacion' ? (
-          <Aviso tipo="exito" titulo="Modo simulación activo: no necesitas cuenta ni internet">
-            Puedes probar todo el recorrido paso a paso y ver qué fotos se protegerían en este equipo sin cambiar nada en Wikimedia.
-          </Aviso>
-        ) : sesion && sesion.entorno === entorno ? (
+        {sesionValida && sesion ? (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-herbario-borde bg-herbario-claro/55 px-4 py-3.5">
             <div className="space-y-0.5">
               <p className="text-base font-bold text-tinta">
                 Conectado como <span className="font-mono text-herbario">{sesion.usuario}</span>
               </p>
               <p className="text-sm text-tinta-suave">
-                Destino: {ENTORNOS_WIKIMEDIA[sesion.entorno].etiquetaCorta} · Tu sesión se cerrará sola al cerrar esta pestaña.
+                Destino público · Tu sesión se cerrará sola al cerrar esta pestaña.{' '}
+                <a
+                  href={infoEntorno.revocarAccesoUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-semibold text-herbario underline decoration-herbario/45 underline-offset-4 hover:text-tinta"
+                >
+                  Administrar permisos ↗
+                </a>
               </p>
             </div>
             <Boton variante="secundario" className="min-h-11 px-4" onClick={desconectar}>
@@ -332,9 +296,9 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
           </div>
         ) : (
           <div className="space-y-4 rounded-xl border border-borde bg-papel/65 p-4">
-            {sesion && sesion.entorno !== entorno && (
-              <Aviso tipo="alerta" titulo={`Tu sesión actual es para «${ENTORNOS_WIKIMEDIA[sesion.entorno].etiquetaCorta}»`}>
-                Vuelve a conectar para autorizar el destino <strong>{infoEntorno.etiquetaCorta}</strong>.
+            {sesion && sesion.entorno !== ENTORNO_PUBLICO && (
+              <Aviso tipo="alerta" titulo="Tu sesión anterior corresponde a otro entorno">
+                Vuelve a conectar tu cuenta para autorizar la publicación pública en Wikimedia.
               </Aviso>
             )}
 
@@ -344,8 +308,16 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
 
             <div className="flex flex-wrap items-center gap-3">
               <Boton disabled={conectando || !enLinea} onClick={() => void conectarCuenta()}>
-                {conectando ? 'Abriendo Wikimedia…' : `Conectar cuenta de Wikimedia (${infoEntorno.etiquetaCorta})`}
+                {conectando ? 'Abriendo Wikimedia…' : 'Conectar cuenta de Wikimedia'}
               </Boton>
+              <a
+                href={infoEntorno.revocarAccesoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-sm font-semibold text-herbario underline decoration-herbario/45 underline-offset-4 hover:text-tinta"
+              >
+                Administrar permisos ↗
+              </a>
               {!enLinea && (
                 <span className="text-sm font-medium text-ambar-tinta">
                   Necesitas internet para iniciar sesión en Wikimedia.
@@ -396,73 +368,77 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
         )}
       </Tarjeta>
 
-      {/* 3. Resumen previo del lote */}
+      {/* 2. Resumen previo del lote */}
       <Tarjeta className="space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-borde pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-borde pb-3">
           <div>
-            <h2 className="font-serif text-xl font-medium text-tinta">3. Revisa qué piezas vas a subir</h2>
+            <h2 className="font-serif text-xl font-medium text-tinta">2. Revisa qué piezas vas a subir</h2>
             <p className="mt-0.5 text-sm text-tinta-suave">
-              Marca las piezas que deseas incluir. Desmarca «Publicar en Wikidata» si alguna pieza solo debe llevar fotos en Commons.
+              Marca o desmarca las piezas del lote. Las fotos autorizadas suben a Commons y las fichas aptas se enlazan en Wikidata automáticamente.
             </p>
           </div>
-          <span className="font-mono text-sm font-medium tabular-nums text-tinta-suave">
-            {piezasMarcadas.length}/{aprobadas.length} seleccionadas
-          </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="font-mono text-xs font-medium tabular-nums text-tinta-suave">
+              {piezasMarcadas.length}/{aprobadas.length} {aprobadas.length === 1 ? 'seleccionada' : 'seleccionadas'}
+            </span>
+            <button
+              type="button"
+              onClick={alternarTodas}
+              className="inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-borde-fuerte/70 bg-papel px-3 text-xs font-semibold text-tinta transition-colors hover:border-herbario hover:text-herbario"
+            >
+              {todasSeleccionadas ? 'Deseleccionar todas' : 'Seleccionar todas'}
+            </button>
+          </div>
         </div>
 
         <ul className="divide-y divide-borde overflow-hidden rounded-xl border border-borde bg-marfil">
           {evaluaciones.map(({ registro: r, pub, fotosAptas, fotosExcluidas }) => {
             const marcada = Boolean(seleccionadas[r.id]);
-            const wdActivo = Boolean(conWikidata[r.id]) && pub.destinos.wikidata.apto;
             const cientifico = esNombreCientifico(r);
             return (
-              <li key={r.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+              <li
+                key={r.id}
+                className={`flex items-center gap-3 p-3.5 transition-colors sm:p-4 ${
+                  marcada ? 'bg-marfil hover:bg-papel/50' : 'bg-papel/45 opacity-70'
+                }`}
+              >
+                <label className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center">
                   <input
                     type="checkbox"
-                    className="size-5 shrink-0 cursor-pointer accent-herbario"
+                    aria-label={`Incluir ${tituloRegistro(r)} en la subida`}
+                    className="size-5 cursor-pointer accent-herbario"
                     checked={marcada}
                     onChange={(e) => setSeleccionadas((prev) => ({ ...prev, [r.id]: e.target.checked }))}
                   />
-                  <div className="flex min-w-0 items-center gap-3">
-                    <MiniaturaPieza
-                      archivo={r.archivos.find((a) => a.rol === 'especimen') ?? r.archivos[0]}
-                      registro={r}
-                      perfil={r.perfil}
-                      tamano="sm"
-                      conSigla
-                    />
-                    <div className="min-w-0">
-                      <p className={`truncate font-serif text-base font-medium text-tinta ${cientifico ? 'italic' : ''}`}>
-                        {tituloRegistro(r)}
-                      </p>
-                      <p className="font-mono text-xs text-tinta-suave">
-                        {r.numeroCatalogo ?? 'Sin catálogo'} · {fotosAptas} {fotosAptas === 1 ? 'foto a Commons' : 'fotos a Commons'}
-                        {fotosExcluidas > 0 ? ` · ${fotosExcluidas} privada${fotosExcluidas === 1 ? '' : 's'} (no sube)` : ''}
-                        {r.enlaces.wikidataQid ? ` · ya enlazada (${r.enlaces.wikidataQid})` : ''}
-                      </p>
-                    </div>
-                  </div>
                 </label>
 
-                <label
-                  className={`inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg border px-3.5 text-sm font-semibold ${
-                    !pub.destinos.wikidata.apto
-                      ? 'cursor-not-allowed border-borde bg-papel/50 text-tinta-suave/60'
-                      : wdActivo
-                        ? 'cursor-pointer border-exportar-borde bg-exportar-claro/70 text-exportar'
-                        : 'cursor-pointer border-borde-fuerte/70 bg-papel/60 text-tinta-suave'
-                  }`}
-                >
-                  <input
-                    type="checkbox"
-                    className="size-4.5 cursor-pointer accent-exportar"
-                    disabled={!pub.destinos.wikidata.apto || !marcada}
-                    checked={wdActivo}
-                    onChange={(e) => setConWikidata((prev) => ({ ...prev, [r.id]: e.target.checked }))}
-                  />
-                  <span>{r.enlaces.wikidataQid ? 'Actualizar Wikidata' : 'Publicar en Wikidata'}</span>
-                </label>
+                <MiniaturaPieza
+                  archivo={r.archivos.find((a) => a.rol === 'especimen') ?? r.archivos[0]}
+                  registro={r}
+                  perfil={r.perfil}
+                  tamano="sm"
+                  conSigla
+                />
+
+                <div className="min-w-0 flex-1">
+                  <a
+                    href={`#/pieza/${encodeURIComponent(r.id)}`}
+                    className={`block truncate font-serif text-base font-medium text-tinta underline-offset-4 hover:text-herbario hover:underline ${
+                      cientifico ? 'italic' : ''
+                    }`}
+                  >
+                    {tituloRegistro(r)}
+                  </a>
+                  <p className="font-mono text-xs text-tinta-suave">
+                    {r.numeroCatalogo ?? 'Sin catálogo'} · {fotosAptas} {fotosAptas === 1 ? 'foto a Commons' : 'fotos a Commons'}
+                    {fotosExcluidas > 0 ? ` · ${fotosExcluidas} privada${fotosExcluidas === 1 ? '' : 's'} (no sube)` : ''}
+                    {pub.destinos.wikidata.apto
+                      ? r.enlaces.wikidataQid
+                        ? ` · actualiza Wikidata (${r.enlaces.wikidataQid})`
+                        : ' · ficha en Wikidata'
+                      : ' · solo Commons'}
+                  </p>
+                </div>
               </li>
             );
           })}
@@ -496,19 +472,17 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
           </Aviso>
         )}
 
-        {entorno === 'produccion' && (
-          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-terracota-borde bg-terracota-claro/55 p-4 text-sm">
-            <input
-              type="checkbox"
-              className="mt-0.5 size-5 shrink-0 cursor-pointer accent-terracota"
-              checked={confirmoProduccion}
-              onChange={(e) => setConfirmoProduccion(e.target.checked)}
-            />
-            <span className="leading-relaxed text-tinta">
-              <strong>Confirmo la publicación pública:</strong> entiendo que las fotos y fichas seleccionadas se publicarán de forma abierta en Wikimedia Commons y Wikidata con las licencias revisadas.
-            </span>
-          </label>
-        )}
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-terracota-borde bg-terracota-claro/55 p-4 text-sm">
+          <input
+            type="checkbox"
+            className="mt-0.5 size-5 shrink-0 cursor-pointer accent-terracota"
+            checked={confirmoProduccion}
+            onChange={(e) => setConfirmoProduccion(e.target.checked)}
+          />
+          <span className="leading-relaxed text-tinta">
+            <strong>Confirmo la publicación pública:</strong> entiendo que las fotos y fichas seleccionadas se publicarán de forma abierta en Wikimedia Commons y Wikidata con las licencias revisadas.
+          </span>
+        </label>
 
         {errorAccion && (
           <Aviso tipo="error" titulo="Revisa antes de continuar">
@@ -518,56 +492,63 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Boton
-            disabled={
-              ejecutando ||
-              piezasMarcadas.length === 0 ||
-              !validacionLote.ok ||
-              (entorno !== 'simulacion' && (!sesionValidaParaEntorno || !enLinea)) ||
-              (entorno === 'produccion' && !confirmoProduccion)
-            }
+            disabled={Boolean(motivoBloqueo) || ejecutando}
             onClick={() => void iniciarLote()}
           >
-            {ejecutando
-              ? 'Subiendo piezas…'
-              : entorno === 'simulacion'
-                ? `Probar subida (${piezasMarcadas.length} ${piezasMarcadas.length === 1 ? 'pieza' : 'piezas'})`
-                : `Subir a ${infoEntorno.etiquetaCorta} (${piezasMarcadas.length} ${piezasMarcadas.length === 1 ? 'pieza' : 'piezas'})`}
+            {ejecutando && progresoLote
+              ? `Subiendo ${progresoLote.actual} de ${progresoLote.total}…`
+              : ejecutando
+                ? 'Subiendo piezas…'
+                : `Subir a Wikimedia (${piezasMarcadas.length} ${piezasMarcadas.length === 1 ? 'pieza' : 'piezas'})`}
           </Boton>
           <p className="text-sm text-tinta-suave">
-            Si se corta internet a mitad del proceso, podrás continuar desde donde quedó sin repetir fotos.
+            {motivoBloqueo ??
+              'Si se corta internet a mitad del proceso, podrás continuar desde donde quedó sin repetir fotos.'}
           </p>
         </div>
       </Tarjeta>
 
-      {/* 4. Avance de la subida */}
-      {trabajos.length > 0 && (
+      {/* 3. Avance de la subida */}
+      {trabajosPublicos.length > 0 && (
         <Tarjeta className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-borde pb-3">
             <div>
-              <h2 className="font-serif text-xl font-medium text-tinta">Avance de la subida ({trabajos.length})</h2>
+              <h2 className="font-serif text-xl font-medium text-tinta">Avance de la subida ({trabajosPublicos.length})</h2>
               <p className="mt-0.5 text-sm text-tinta-suave">
                 El progreso se guarda en este equipo. Si alguna pieza falló por falta de señal, pulsa «Continuar».
               </p>
             </div>
-            {hayCompletados && (
-              <Boton
-                variante="secundario"
-                className="min-h-10 px-4"
-                disabled={ejecutando}
-                onClick={() => void limpiarTrabajosCompletados()}
-              >
-                Limpiar terminadas
-              </Boton>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {pendientesReintento.length > 1 && (
+                <Boton
+                  variante="secundario"
+                  className="min-h-10 px-4"
+                  disabled={ejecutando || !enLinea || !sesionValida}
+                  onClick={() => void reanudarTrabajos(pendientesReintento)}
+                >
+                  Reintentar pendientes ({pendientesReintento.length})
+                </Boton>
+              )}
+              {hayCompletados && (
+                <Boton
+                  variante="secundario"
+                  className="min-h-10 px-4"
+                  disabled={ejecutando}
+                  onClick={() => void limpiarTrabajosCompletados()}
+                >
+                  Limpiar terminadas
+                </Boton>
+              )}
+            </div>
           </div>
 
           <ul className="space-y-3">
-            {trabajos.map((t) => (
+            {trabajosPublicos.map((t) => (
               <TarjetaTrabajo
                 key={t.id}
                 trabajo={t}
                 ocupado={ejecutando}
-                onReanudar={() => void reanudarTrabajo(t)}
+                onReanudar={() => void reanudarTrabajos([t])}
                 onEliminar={() => void eliminarTrabajoPublicacion(t.id)}
               />
             ))}

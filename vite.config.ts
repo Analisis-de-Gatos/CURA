@@ -13,8 +13,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icono.svg'],
       manifest: {
-        name: 'Del cajón al dato abierto',
-        short_name: 'Cajón abierto',
+        name: 'CURA · Cultura y Registro Abierto',
+        short_name: 'CURA',
         description: 'Registra fichas y fotos de piezas de museo y prepáralas para Wikimedia, Wikidata y GBIF, incluso sin conexión.',
         lang: 'es',
         start_url: './',

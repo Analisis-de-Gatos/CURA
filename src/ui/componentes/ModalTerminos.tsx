@@ -93,7 +93,7 @@ export function ModalTerminos({ abierto, obligatorio = false, fechaAceptacion, o
         {/* Cabecera formal */}
         <header className="cabecera-gabinete shrink-0 border-b border-papel/15 px-6 py-5 text-papel">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-papel/80">
-            Del cajón al dato abierto · Aviso de uso
+            CURA · Cultura y Registro Abierto · Aviso de uso
           </p>
           <h1 id={tituloId} className="mt-1 font-serif text-2xl font-bold leading-snug text-papel">
             Términos de uso, privacidad y seguridad

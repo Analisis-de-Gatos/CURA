@@ -149,17 +149,17 @@ export function App() {
           <a href="#/inicio" className="group flex min-w-0 flex-1 items-center gap-3 focus-visible:rounded-lg">
             <img
               src="./icono.svg"
-              alt=""
-              className="size-10 shrink-0 rounded-lg shadow-[0_2px_8px_rgba(0,0,0,0.28)] ring-1 ring-papel/20 transition-transform duration-150 group-active:scale-95"
+              alt="CURA"
+              className="size-10 shrink-0 rounded-lg shadow-[0_2px_8px_rgba(0,0,0,0.28)] ring-1 ring-papel/25 transition-transform duration-150 group-active:scale-95"
             />
             <div className="min-w-0">
-              <p className="truncate text-base font-semibold leading-tight tracking-[-0.015em] text-papel">
-                {config?.institucion.nombre ?? 'Del cajón al dato abierto'}
+              <p className="truncate text-base font-bold leading-tight tracking-[0.02em] text-papel">
+                CURA
               </p>
               <p className="truncate font-mono text-xs uppercase tracking-[0.08em] text-papel/85">
                 {config
-                  ? `${config.institucion.codigo} · Del cajón al dato abierto`
-                  : 'Patrimonio científico y cultural'}
+                  ? `${config.institucion.codigo} · ${config.institucion.nombre}`
+                  : 'Cultura y Registro Abierto'}
               </p>
             </div>
           </a>
