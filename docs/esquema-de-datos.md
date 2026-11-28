@@ -38,6 +38,29 @@ Una prueba automática comprueba que se cumpla esta regla.
 
 **Para añadir un perfil**: crear `perfiles/<nuevo>.ts` con `borrador`, `publicable`, `REQUISITOS` y `RECOMENDADOS` (copiar la estructura de `geologico.ts`), añadir la clave a `PERFILES` en `comun/vocabularios.ts` y registrarlo en `perfiles/registro-perfiles.ts`.
 
+## Configuración del museo
+
+Son los datos que se escriben **una sola vez**, al instalar la app, y que luego se aplican solos a cada pieza y a cada foto (`src/schema/nucleo/museo.ts`). Hay ejemplos ficticios de un museo venezolano y uno mexicano en `data/configuracion/`.
+
+| Dato | Para qué sirve |
+| --- | --- |
+| Institución (nombre, siglas, Wikidata) | Se copia en cada pieza nueva. Las siglas son `dwc:institutionCode`. |
+| **País del museo** (`jurisdiccion`) | Decide qué ley de derechos de autor se aplica a todas las fotos y documentos. |
+| Colecciones (nombre, siglas, tipo de pieza habitual) | Al elegir «Mamíferos», la pieza nueva ya es de tipo biológico y lleva `collectionCode = MAM`. |
+| Licencia preferida para fotos | Se propone por defecto; el asistente de derechos la cambia si no es posible. |
+| Licencia del conjunto de datos en GBIF | Solo se admite CC0, CC BY o CC BY-NC. |
+| Formato del crédito | P. ej. `Foto: {autor} / {museo}`. |
+| Cesión de derechos del personal | Si hay un documento firmado, no hace falta pedir autorización foto por foto al personal. Hay que indicar qué documento es. |
+| Publicación (web, categoría de Commons, idioma) | Se usa al exportar. |
+| Personas de contacto | Las pide GBIF para publicar el conjunto de datos. |
+
+Funciones:
+- `nuevoRegistro(config, { coleccion: 'MAM' })`: crea un borrador ya rellenado con el museo, la colección y el tipo de pieza.
+- `entradaDerechosPredeterminada(config, datos)`: añade al asistente de derechos el país, la licencia preferida y la cesión del personal.
+- `creditoFoto(config, autor)` y `titularDerechos(config)`: crédito y titular de cada foto.
+- `opcionesExportacion(config)`: licencias e idioma para los mapeos de exportación.
+- `revisarCoherenciaConMuseo(registro, config)`: avisa si una pieza dice ser de otro museo, de una colección desconocida o tiene fotos evaluadas con la ley de otro país (útil al importar datos).
+
 ## Validación en dos niveles
 
 | Función | Uso | Qué exige |

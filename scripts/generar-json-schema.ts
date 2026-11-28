@@ -10,7 +10,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
 import {
-  archivo, entradaDerechos, registroBorrador, VERSION_ESQUEMA,
+  archivo, configuracionMuseo, entradaDerechos, registroBorrador, VERSION_ESQUEMA,
 } from '../src/schema/index.ts';
 
 const destino = join(import.meta.dirname, '..', 'docs', 'json-schema');
@@ -21,6 +21,7 @@ const esquemas: Record<string, z.ZodType> = {
   registro: registroBorrador,
   archivo,
   'entrada-derechos': entradaDerechos,
+  'configuracion-museo': configuracionMuseo,
 };
 
 for (const [nombre, esquema] of Object.entries(esquemas)) {

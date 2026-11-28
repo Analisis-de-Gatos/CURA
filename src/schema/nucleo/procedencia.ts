@@ -45,6 +45,12 @@ export const ingreso = z
     fecha: fechaIso.optional().meta({ title: 'Fecha de ingreso' }),
     fechaVerbatim: z.string().trim().optional().meta({ title: 'Fecha de ingreso (texto original)' }),
     procedenteDe: agente.optional().meta({ title: 'Procedente de (donante, vendedor, institución)' }),
+    publicarProcedente: z.boolean().default(false).meta({
+      title: 'Publicar el nombre del donante o vendedor',
+      description:
+        'Marque solo si la persona o institución aceptó que su nombre aparezca. ' +
+        'Por defecto el nombre se queda en el museo (protección de datos personales).',
+    }),
     numeroIngreso: z.string().trim().optional().meta({ title: 'Número de ingreso o acta' }),
     notas: z.string().trim().optional().meta({ title: 'Notas' }),
   })

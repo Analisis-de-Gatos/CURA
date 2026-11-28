@@ -1,0 +1,243 @@
+{
+  "$id": "clisi/configuracion-museo/0.1.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    },
+    "esquema": {
+      "default": "0.1.0",
+      "type": "string"
+    },
+    "institucion": {
+      "type": "object",
+      "properties": {
+        "nombre": {
+          "type": "string",
+          "minLength": 1,
+          "title": "Nombre del museo o institución"
+        },
+        "codigo": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20,
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "title": "Siglas del museo",
+          "description": "dwc:institutionCode. Si el museo ya publica en GBIF, use las mismas siglas."
+        },
+        "wikidataQid": {
+          "title": "Museo en Wikidata",
+          "type": "string",
+          "pattern": "^Q[1-9]\\d*$"
+        },
+        "sitioWeb": {
+          "title": "Sitio web",
+          "type": "string",
+          "format": "uri"
+        },
+        "ciudad": {
+          "title": "Ciudad",
+          "type": "string"
+        }
+      },
+      "required": [
+        "nombre",
+        "codigo"
+      ],
+      "title": "Institución"
+    },
+    "jurisdiccion": {
+      "type": "string",
+      "enum": [
+        "VE",
+        "MX"
+      ],
+      "title": "País del museo",
+      "description": "Define qué ley de derechos de autor se aplica a fotos y documentos."
+    },
+    "colecciones": {
+      "default": [],
+      "title": "Colecciones",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Nombre de la colección",
+            "description": "P. ej. \"Colección de Mamíferos\"."
+          },
+          "codigo": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 20,
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "title": "Siglas de la colección",
+            "description": "dwc:collectionCode, p. ej. \"MAM\"."
+          },
+          "wikidataQid": {
+            "title": "Colección en Wikidata",
+            "type": "string",
+            "pattern": "^Q[1-9]\\d*$"
+          },
+          "perfilPredeterminado": {
+            "title": "Tipo de pieza habitual",
+            "description": "Al crear una pieza en esta colección, se elige este tipo por defecto.",
+            "type": "string",
+            "enum": [
+              "biologico",
+              "paleontologico",
+              "geologico",
+              "cultural"
+            ]
+          }
+        },
+        "required": [
+          "nombre",
+          "codigo"
+        ],
+        "title": "Colección"
+      }
+    },
+    "licencias": {
+      "title": "Licencias",
+      "default": {},
+      "type": "object",
+      "properties": {
+        "fotos": {
+          "default": "cc-by-4.0",
+          "title": "Licencia preferida para las fotos",
+          "description": "Se propone por defecto; el asistente de derechos la cambia si no es posible.",
+          "type": "string",
+          "enum": [
+            "cc0-1.0",
+            "cc-by-4.0",
+            "cc-by-sa-4.0",
+            "cc-by-nc-4.0",
+            "dominio-publico",
+            "restringido"
+          ]
+        },
+        "datosGbif": {
+          "default": "cc0-1.0",
+          "title": "Licencia del conjunto de datos en GBIF",
+          "description": "GBIF solo acepta CC0, CC BY o CC BY-NC.",
+          "type": "string",
+          "enum": [
+            "cc0-1.0",
+            "cc-by-4.0",
+            "cc-by-sa-4.0",
+            "cc-by-nc-4.0",
+            "dominio-publico",
+            "restringido"
+          ]
+        },
+        "titularDerechos": {
+          "title": "Titular de los derechos de las fotos",
+          "description": "Si se deja vacío, se usa el nombre del museo.",
+          "type": "string"
+        },
+        "plantillaCredito": {
+          "default": "Foto: {autor} / {museo}",
+          "title": "Formato del crédito",
+          "description": "Use {autor} y {museo} como marcadores. P. ej. \"Foto: {autor} / {museo}\".",
+          "type": "string"
+        }
+      }
+    },
+    "cesionPersonal": {
+      "title": "Cesión de derechos del personal",
+      "default": {},
+      "type": "object",
+      "properties": {
+        "documentada": {
+          "default": false,
+          "title": "El personal cede al museo los derechos de sus fotos",
+          "description": "Marque solo si existe un documento firmado (contrato, acta o reglamento). Así no hay que pedir autorización foto por foto al personal.",
+          "type": "boolean"
+        },
+        "referencia": {
+          "title": "Documento de la cesión",
+          "description": "P. ej. \"Reglamento interno, art. 12\" o \"Acta 2026-03\".",
+          "type": "string"
+        }
+      }
+    },
+    "publicacion": {
+      "title": "Publicación",
+      "default": {},
+      "type": "object",
+      "properties": {
+        "urlBase": {
+          "title": "Dirección pública de las fichas",
+          "description": "Si el museo publica sus piezas en una web propia, para enlazarlas.",
+          "type": "string",
+          "format": "uri"
+        },
+        "categoriaCommons": {
+          "title": "Categoría del museo en Commons",
+          "description": "Sin el prefijo \"Category:\".",
+          "type": "string"
+        },
+        "idioma": {
+          "default": "es",
+          "title": "Idioma de las descripciones",
+          "type": "string"
+        }
+      }
+    },
+    "contactos": {
+      "default": [],
+      "title": "Personas de contacto",
+      "description": "Las necesita GBIF para publicar el conjunto de datos.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Nombre"
+          },
+          "cargo": {
+            "title": "Cargo",
+            "description": "P. ej. \"Curadora de mamíferos\".",
+            "type": "string"
+          },
+          "correo": {
+            "title": "Correo",
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+        },
+        "required": [
+          "nombre"
+        ],
+        "title": "Persona de contacto"
+      }
+    },
+    "creado": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "modificado": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    }
+  },
+  "required": [
+    "id",
+    "institucion",
+    "jurisdiccion",
+    "creado",
+    "modificado"
+  ],
+  "title": "Configuración del museo"
+}
