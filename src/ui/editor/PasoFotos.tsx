@@ -5,9 +5,10 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { tipoMime, type RolArchivo } from '../../schema/index.ts';
-import { eliminarArchivoDeRegistro, obtenerMiniatura } from '../../db/database.ts';
+import { tipoMime, type Archivo, type Registro, type RolArchivo } from '../../schema/index.ts';
+import { eliminarArchivoDeRegistro } from '../../db/database.ts';
 import { Aviso, Boton } from '../componentes/basicos.tsx';
+import { usePreviaArchivo } from '../previsualizacion.ts';
 import { useEdicionActual } from './edicion.tsx';
 import { OPC_ROL_ARCHIVO } from './opciones.ts';
 
@@ -167,7 +168,7 @@ export function PasoFotos() {
               className="ficha-gabinete overflow-hidden rounded-xl transition-[border-color,box-shadow] duration-150 hover:border-borde-fuerte"
             >
               <div className="border-b border-borde bg-archivo/70">
-                <Imagen archivoId={a.id} />
+                <Imagen archivo={a} registro={e.registro} />
               </div>
               <figcaption className="space-y-2.5 p-3.5">
                 <div className="flex items-center justify-between gap-2">
@@ -340,31 +341,31 @@ export function PasoFotos() {
   );
 }
 
-export function Imagen({ archivoId, compacta = false }: { archivoId: string; compacta?: boolean }) {
-  const [url, setUrl] = useState<string>();
-  useEffect(() => {
-    let creada: string | undefined;
-    let vigente = true;
-    void obtenerMiniatura(archivoId).then((b) => {
-      if (b && vigente) {
-        creada = URL.createObjectURL(b);
-        setUrl(creada);
-      }
-    });
-    return () => {
-      vigente = false;
-      if (creada) URL.revokeObjectURL(creada);
-    };
-  }, [archivoId]);
-  return url ? (
-    <img src={url} alt="" className="aspect-[4/3] w-full bg-archivo object-contain" />
+export function Imagen({
+  archivo,
+  registro,
+  compacta = false,
+}: {
+  archivo: Archivo;
+  registro?: Registro;
+  compacta?: boolean;
+}) {
+  const previa = usePreviaArchivo(archivo, registro);
+  return previa.url ? (
+    <img
+      src={previa.url}
+      alt={archivo.descripcion ?? ''}
+      loading="lazy"
+      onError={previa.marcarError}
+      className="aspect-[4/3] w-full bg-archivo object-contain"
+    />
   ) : (
     <div
       className={`grid aspect-[4/3] place-items-center bg-archivo text-center font-mono text-tinta-suave/70 ${
         compacta ? 'text-[10px] tracking-[0.08em]' : 'px-2 text-xs'
       }`}
     >
-      {compacta ? 'IMG' : 'Sin vista previa local'}
+      {compacta ? 'IMG' : 'Cargando vista previa…'}
     </div>
   );
 }

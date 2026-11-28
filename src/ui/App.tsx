@@ -143,23 +143,23 @@ export function App() {
   const debeAceptarTerminos = !fechaTerminos;
 
   return (
-    <div className="min-h-dvh overflow-x-clip pb-24 sm:pb-14">
+    <div className="min-h-dvh overflow-x-clip pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] sm:pb-12">
       <header className="cabecera-gabinete sticky top-0 z-20 border-b border-papel/15 text-papel">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
           <a href="#/inicio" className="group flex min-w-0 flex-1 items-center gap-3 focus-visible:rounded-lg">
             <img
               src="./icono.svg"
-              alt=""
-              className="size-10 shrink-0 rounded-lg shadow-[0_2px_8px_rgba(0,0,0,0.28)] ring-1 ring-papel/20 transition-transform duration-150 group-active:scale-95"
+              alt="CURA"
+              className="size-10 shrink-0 rounded-lg shadow-[0_2px_8px_rgba(0,0,0,0.28)] ring-1 ring-papel/25 transition-transform duration-150 group-active:scale-95"
             />
             <div className="min-w-0">
-              <p className="truncate text-base font-semibold leading-tight tracking-[-0.015em] text-papel">
-                {config?.institucion.nombre ?? 'Del cajón al dato abierto'}
+              <p className="truncate text-base font-bold leading-tight tracking-[0.02em] text-papel">
+                CURA
               </p>
               <p className="truncate font-mono text-xs uppercase tracking-[0.08em] text-papel/85">
                 {config
-                  ? `${config.institucion.codigo} · Del cajón al dato abierto`
-                  : 'Patrimonio científico y cultural'}
+                  ? `${config.institucion.codigo} · ${config.institucion.nombre}`
+                  : 'Cultura y Registro Abierto'}
               </p>
             </div>
           </a>
@@ -234,7 +234,7 @@ export function App() {
         )}
       </header>
 
-      <main className={`mx-auto ${anchoContenido} px-4 py-6 transition-[max-width] duration-200 sm:px-6 sm:py-8`}>
+      <main className={`mx-auto min-w-0 ${anchoContenido} px-4 py-6 transition-[max-width] duration-200 sm:px-6 sm:py-8`}>
         <div key={clavePantalla(ruta)} className="animar-paso">
           {!config ? (
             <PrimerUso />

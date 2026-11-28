@@ -108,13 +108,13 @@ function Opciones<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="grid gap-2">
+    <div className="grid min-w-0 gap-2">
       {opciones.map((o) => {
         const activa = valor === o.valor;
         return (
           <label
             key={o.valor}
-            className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors duration-150 ${
+            className={`flex min-w-0 cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors duration-150 ${
               activa
                 ? 'border-herbario bg-herbario-claro/55 shadow-[inset_0_0_0_1px_var(--color-herbario)]'
                 : 'border-borde bg-papel/50 hover:border-borde-fuerte hover:bg-archivo/50'
@@ -127,7 +127,7 @@ function Opciones<T extends string>({
               checked={activa}
               onChange={() => onChange(o.valor)}
             />
-            <span>
+            <span className="min-w-0 flex-1 break-words">
               <span className="block text-sm font-semibold text-tinta">{o.texto}</span>
               {o.ayuda && <span className="mt-0.5 block text-xs leading-relaxed text-tinta-suave">{o.ayuda}</span>}
             </span>
@@ -140,10 +140,10 @@ function Opciones<T extends string>({
 
 function Pregunta({ numero, titulo, children }: { numero: string; titulo: string; children: ReactNode }) {
   return (
-    <fieldset className="space-y-2.5">
-      <legend className="flex items-baseline gap-2 text-sm font-bold text-tinta">
-        <span className="font-mono text-xs font-semibold text-herbario">{numero}</span>
-        <span>{titulo}</span>
+    <fieldset className="min-w-0 space-y-2.5">
+      <legend className="flex max-w-full items-baseline gap-2 break-words text-sm font-bold text-tinta">
+        <span className="shrink-0 font-mono text-xs font-semibold text-herbario">{numero}</span>
+        <span className="min-w-0">{titulo}</span>
       </legend>
       {children}
     </fieldset>
@@ -163,7 +163,7 @@ function Casilla({
 }) {
   return (
     <label
-      className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors ${
+      className={`flex min-w-0 cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors ${
         marcado ? 'border-herbario-borde bg-herbario-claro/45' : 'border-borde bg-papel/45 hover:bg-archivo/50'
       }`}
     >
@@ -173,7 +173,7 @@ function Casilla({
         checked={marcado}
         onChange={(ev) => onChange(ev.target.checked)}
       />
-      <span>
+      <span className="min-w-0 flex-1 break-words">
         <span className="block text-sm font-semibold text-tinta">{texto}</span>
         {ayuda && <span className="mt-0.5 block text-xs leading-relaxed text-tinta-suave">{ayuda}</span>}
       </span>
@@ -263,25 +263,25 @@ function AsistenteImagen({
 
   return (
     <details open={abiertaInicial} className="acordeon-gabinete ficha-gabinete group overflow-hidden rounded-lg">
-      <summary className="flex cursor-pointer items-center gap-3.5 p-3.5 transition-colors hover:bg-archivo/50 sm:p-4">
+      <summary className="flex min-w-0 cursor-pointer items-center gap-3 p-3.5 transition-colors hover:bg-archivo/50 sm:gap-3.5 sm:p-4">
         <span
           aria-hidden
           className="inline-grid size-5 shrink-0 place-items-center font-mono text-xs text-herbario transition-transform duration-200 group-open:rotate-90"
         >
           ›
         </span>
-        <div className="w-20 shrink-0 overflow-clip rounded-lg border border-borde bg-archivo">
-          <Imagen archivoId={a.id} compacta />
+        <div className="w-16 shrink-0 overflow-clip rounded-lg border border-borde bg-archivo sm:w-20">
+          <Imagen archivo={a} registro={e.registro} compacta />
         </div>
         <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-tinta-suave">
+          <div className="min-w-0 space-y-0.5">
+            <span className="block font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-tinta-suave">
               {String(i + 1).padStart(2, '0')} · {ETIQUETAS_ROL_ARCHIVO[a.rol]}
             </span>
-            <span className="truncate font-mono text-xs text-tinta-suave/80">{a.nombreOriginal}</span>
+            <span className="block max-w-full truncate font-mono text-xs text-tinta-suave/80">{a.nombreOriginal}</span>
           </div>
           <div>
-            <span className={`inline-flex rounded border px-2 py-0.5 font-mono text-[11px] font-semibold ${badgeEstado.clase}`}>
+            <span className={`inline-flex max-w-full break-words rounded border px-2 py-0.5 font-mono text-[11px] font-semibold ${badgeEstado.clase}`}>
               {badgeEstado.texto}
             </span>
           </div>
@@ -294,7 +294,7 @@ function AsistenteImagen({
         </span>
       </summary>
 
-      <div className="space-y-6 border-t border-borde p-4 sm:p-5">
+      <div className="min-w-0 space-y-6 border-t border-borde p-4 sm:p-5">
         <Pregunta numero="01" titulo="¿Qué se ve en la imagen?">
           <Opciones
             nombre={`contenido-${a.id}`}
@@ -542,8 +542,8 @@ function AsistenteImagen({
             <InsigniaDestino nombre="GBIF" ok={aptitud.gbif} />
           </div>
 
-          <div className="flex flex-wrap items-end gap-3 border-t border-borde/70 pt-3">
-            <div className="min-w-48 flex-1">
+          <div className="flex flex-col items-stretch gap-3 border-t border-borde/70 pt-3 sm:flex-row sm:items-end">
+            <div className="min-w-0 flex-1">
               <Campo etiqueta="Confirmar con tu nombre">
                 {(p) => (
                   <input
@@ -556,7 +556,7 @@ function AsistenteImagen({
                 )}
               </Campo>
             </div>
-            <Boton disabled={!persona.trim()} onClick={confirmar}>
+            <Boton className="w-full sm:w-auto" disabled={!persona.trim()} onClick={confirmar}>
               {a.licencia?.id === seleccion ? 'Actualizar confirmación' : 'Confirmar permiso'}
             </Boton>
           </div>

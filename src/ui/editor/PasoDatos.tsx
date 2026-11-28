@@ -105,15 +105,15 @@ export function PasoDatos() {
           )}
 
           {fichaSeleccionada && (
-            <PanelFichaPrevia archivo={fichaSeleccionada} onAmpliar={() => setVisorArchivo(fichaSeleccionada)} />
+            <PanelFichaPrevia archivo={fichaSeleccionada} registro={registro} onAmpliar={() => setVisorArchivo(fichaSeleccionada)} />
           )}
         </aside>
 
         {/* Columna derecha: campos estándar por perfil */}
-        <div>{contenido}</div>
+        <div className="min-w-0">{contenido}</div>
       </div>
 
-      <VisorFichaModal archivo={visorArchivo} onCerrar={() => setVisorArchivo(null)} />
+      <VisorFichaModal archivo={visorArchivo} registro={registro} onCerrar={() => setVisorArchivo(null)} />
     </>
   );
 }

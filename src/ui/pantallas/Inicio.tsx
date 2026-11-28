@@ -4,18 +4,20 @@
  * y cuadrícula de fichas elevadas (3 columnas en escritorio, 2 en tableta, 1 en móvil).
  */
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useDeferredValue, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useDeferredValue, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import {
   ESTADOS_REVISION,
   ETIQUETAS_PERFIL,
   PERFILES,
   aptitudDeLicencia,
   nuevoRegistro,
+  type Archivo,
   type ConfiguracionMuseo,
   type EstadoRevision,
+  type Perfil,
   type Registro,
 } from '../../schema/index.ts';
-import { guardarRegistro, listarRegistros, obtenerMiniatura } from '../../db/database.ts';
+import { ErrorValidacion, guardarConfiguracionMuseo, guardarRegistro, listarRegistros } from '../../db/database.ts';
 import {
   Aviso,
   Boton,
@@ -24,6 +26,7 @@ import {
   EtiquetaEstado,
 } from '../componentes/basicos.tsx';
 import { CargarMuestras } from '../componentes/Muestras.tsx';
+import { usePreviaArchivo } from '../previsualizacion.ts';
 import {
   CRITERIOS_INICIALES,
   OPCIONES_CALIDAD,
@@ -68,6 +71,8 @@ export function Inicio({ config }: { config: ConfiguracionMuseo }) {
   const [criterios, setCriterios] = useState<CriteriosCatalogo>(leerCriteriosGuardados);
   const [filtrosAbiertos, setFiltrosAbiertos] = useState(() => contarFiltrosSecundarios(leerCriteriosGuardados()) > 0);
   const [errorCreacion, setErrorCreacion] = useState<string>();
+  const [modalColeccionAbierto, setModalColeccionAbierto] = useState(false);
+  const [coleccionRecienCreada, setColeccionRecienCreada] = useState<{ nombre: string; codigo: string }>();
   const buscadorRef = useRef<HTMLInputElement>(null);
   const yaAnimoLista = useRef(false);
 
@@ -207,23 +212,55 @@ export function Inicio({ config }: { config: ConfiguracionMuseo }) {
             </p>
             {config.colecciones.length === 0 && (
               <p className="pt-0.5 text-xs text-papel/75">
-                Sin colecciones configuradas: se usará el perfil predeterminado.{' '}
-                <a className="font-semibold text-herbario-claro underline underline-offset-4 hover:text-papel" href="#/configuracion">
-                  Configurar colecciones
-                </a>
+                Sin colecciones configuradas: crea una aquí mismo o usa el perfil predeterminado.
               </p>
             )}
           </div>
 
-          <div className="shrink-0">
+          <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center">
+            <button
+              type="button"
+              onClick={() => {
+                setColeccionRecienCreada(undefined);
+                setModalColeccionAbierto(true);
+              }}
+              className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-papel/30 bg-papel/10 px-4 text-sm font-semibold text-papel transition-[background-color,border-color,transform] duration-150 hover:bg-papel/20 active:scale-[0.97] sm:w-auto"
+            >
+              + Nueva colección
+            </button>
             <BotonRegistrarPieza
               config={config}
               coleccionActiva={criterios.coleccion !== 'todas' ? criterios.coleccion : undefined}
               onCrear={(codigo) => void crearPieza(codigo)}
+              onNuevaColeccion={() => {
+                setColeccionRecienCreada(undefined);
+                setModalColeccionAbierto(true);
+              }}
             />
           </div>
         </div>
       </section>
+
+      {coleccionRecienCreada && (
+        <Aviso tipo="exito" titulo={`Colección «${coleccionRecienCreada.nombre}» (${coleccionRecienCreada.codigo}) creada`}>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <Boton
+              variante="secundario"
+              className="min-h-10 px-3.5 text-xs"
+              onClick={() => void crearPieza(coleccionRecienCreada.codigo)}
+            >
+              + Registrar primera pieza en {coleccionRecienCreada.codigo}
+            </Boton>
+            <Boton
+              variante="enlace"
+              className="min-h-9 text-xs"
+              onClick={() => setColeccionRecienCreada(undefined)}
+            >
+              Ocultar aviso
+            </Boton>
+          </div>
+        </Aviso>
+      )}
 
       {errorCreacion && <Aviso tipo="error">{errorCreacion}</Aviso>}
 
@@ -462,12 +499,22 @@ export function Inicio({ config }: { config: ConfiguracionMuseo }) {
       )}
 
       {todosRegistros && total === 0 && <CargarDemostracion />}
+
+      <ModalNuevaColeccion
+        abierto={modalColeccionAbierto}
+        config={config}
+        onCerrar={() => setModalColeccionAbierto(false)}
+        onCreada={(nueva) => {
+          setModalColeccionAbierto(false);
+          setColeccionRecienCreada(nueva);
+        }}
+      />
     </div>
   );
 }
 
 function TarjetaPieza({ registro: r }: { registro: Registro }) {
-  const fotoPrincipal = r.archivos.find((a) => a.rol === 'especimen')?.id ?? r.archivos[0]?.id;
+  const fotoPrincipal = r.archivos.find((a) => a.rol === 'especimen') ?? r.archivos[0];
   const totalFotos = r.archivos.length;
   const aptas = r.archivos.filter((a) => a.licencia && aptitudDeLicencia(a.licencia.id).commons).length;
   const cientifico = esNombreCientifico(r);
@@ -479,7 +526,7 @@ function TarjetaPieza({ registro: r }: { registro: Registro }) {
     >
       <article className="ficha-gabinete ficha-interactiva overflow-clip rounded-2xl">
         {/* Imagen principal como protagonista visual, con insignia discreta de perfil */}
-        <PortadaPieza archivoId={fotoPrincipal} perfil={r.perfil} />
+        <PortadaPieza archivo={fotoPrincipal} registro={r} perfil={r.perfil} />
 
         {/* Bloque compacto de identificación */}
         <div className="min-w-0 space-y-1 px-4 pt-3.5 pb-3">
@@ -569,31 +616,27 @@ function ChipFiltro({ activo, onClick, children }: { activo: boolean; onClick: (
 }
 
 /** Portada fotográfica a sangre para la tarjeta del catálogo, con insignia de perfil en la esquina. */
-function PortadaPieza({ archivoId, perfil }: { archivoId?: string; perfil: Registro['perfil'] }) {
-  const [url, setUrl] = useState<string>();
-  useEffect(() => {
-    let vigente = true;
-    let creada: string | undefined;
-    if (archivoId) {
-      void obtenerMiniatura(archivoId).then((blob) => {
-        if (blob && vigente) {
-          creada = URL.createObjectURL(blob);
-          setUrl(creada);
-        }
-      });
-    } else {
-      setUrl(undefined);
-    }
-    return () => {
-      vigente = false;
-      if (creada) URL.revokeObjectURL(creada);
-    };
-  }, [archivoId]);
+function PortadaPieza({
+  archivo,
+  registro,
+  perfil,
+}: {
+  archivo?: Archivo;
+  registro: Registro;
+  perfil: Registro['perfil'];
+}) {
+  const previa = usePreviaArchivo(archivo, registro);
 
   return (
     <div className="miniatura-marco relative aspect-[4/3] w-full overflow-clip border-b border-borde/70 bg-[#121D22]">
-      {url ? (
-        <img src={url} alt="" className="block size-full object-cover" />
+      {previa.url ? (
+        <img
+          src={previa.url}
+          alt=""
+          loading="lazy"
+          onError={previa.marcarError}
+          className="block size-full object-cover"
+        />
       ) : (
         <div className="flex size-full flex-col items-center justify-center gap-2 bg-archivo/85 px-4 text-center text-tinta-suave/70">
           <svg
@@ -628,10 +671,12 @@ function BotonRegistrarPieza({
   config,
   coleccionActiva,
   onCrear,
+  onNuevaColeccion,
 }: {
   config: ConfiguracionMuseo;
   coleccionActiva?: string;
   onCrear: (coleccionCodigo?: string) => void;
+  onNuevaColeccion: () => void;
 }) {
   const idBase = useId();
   const triggerId = `${idBase}-trigger`;
@@ -828,9 +873,189 @@ function BotonRegistrarPieza({
               </button>
             );
           })}
+          <div className="mt-1 border-t border-borde/80 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                popoverRef.current?.hidePopover?.();
+                onNuevaColeccion();
+              }}
+              className="flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-semibold text-herbario transition-colors duration-100 hover:bg-herbario-claro/70"
+            >
+              <span>+ Crear nueva colección</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
+  );
+}
+
+function ModalNuevaColeccion({
+  abierto,
+  config,
+  onCerrar,
+  onCreada,
+}: {
+  abierto: boolean;
+  config: ConfiguracionMuseo;
+  onCerrar: () => void;
+  onCreada: (coleccion: { nombre: string; codigo: string }) => void;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [nombre, setNombre] = useState('');
+  const [codigo, setCodigo] = useState('');
+  const [perfil, setPerfil] = useState<Perfil>('biologico');
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState<string>();
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (abierto && !dialog.open) {
+      setNombre('');
+      setCodigo('');
+      setPerfil('biologico');
+      setError(undefined);
+      dialog.showModal();
+    } else if (!abierto && dialog.open) {
+      dialog.close();
+    }
+  }, [abierto]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const alCerrar = () => onCerrar();
+    dialog.addEventListener('close', alCerrar);
+    return () => dialog.removeEventListener('close', alCerrar);
+  }, [onCerrar]);
+
+  async function guardar(ev: FormEvent) {
+    ev.preventDefault();
+    setError(undefined);
+    const nombreLimpio = nombre.trim();
+    const codigoLimpio = codigo.trim().toUpperCase();
+    if (!nombreLimpio) {
+      setError('Escribe un nombre para la colección.');
+      return;
+    }
+    if (!codigoLimpio || /\s/.test(codigoLimpio)) {
+      setError('Escribe unas siglas cortas sin espacios (ej. BOT, MAM, PINT).');
+      return;
+    }
+    if (config.colecciones.some((c) => c.codigo.toUpperCase() === codigoLimpio)) {
+      setError(`Ya existe una colección con las siglas «${codigoLimpio}». Elige otras.`);
+      return;
+    }
+
+    setGuardando(true);
+    try {
+      await guardarConfiguracionMuseo({
+        ...config,
+        colecciones: [
+          ...config.colecciones,
+          {
+            nombre: nombreLimpio,
+            codigo: codigoLimpio,
+            perfilPredeterminado: perfil,
+          },
+        ],
+        modificado: new Date().toISOString(),
+      });
+      onCreada({ nombre: nombreLimpio, codigo: codigoLimpio });
+    } catch (e) {
+      if (e instanceof ErrorValidacion) {
+        setError(e.errores[0]?.mensaje ?? e.message);
+      } else {
+        setError(e instanceof Error ? e.message : 'No se pudo guardar la colección.');
+      }
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      {...({ closedby: 'any' } as Record<string, string>)}
+      aria-label="Crear nueva colección"
+      className="modal-terminos"
+    >
+      <form onSubmit={(ev) => void guardar(ev)} className="flex max-h-[88dvh] flex-col">
+        <header className="flex items-center justify-between gap-3 border-b border-borde bg-papel/80 px-5 py-4">
+          <div>
+            <h2 className="font-serif text-xl font-bold text-tinta">Nueva colección</h2>
+            <p className="text-xs text-tinta-suave">
+              Agrupa piezas de un mismo tipo para organizar el catálogo y elegirla al registrar.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onCerrar}
+            className="inline-flex min-h-10 cursor-pointer items-center rounded-lg border border-borde bg-marfil px-3 text-xs font-semibold text-tinta-suave hover:text-tinta"
+          >
+            Cerrar
+          </button>
+        </header>
+
+        <div className="space-y-4 overflow-y-auto px-5 py-4">
+          <div className="grid gap-3.5 sm:grid-cols-[2fr_1fr]">
+            <Campo etiqueta="Nombre de la colección" obligatorio>
+              {(p) => (
+                <input
+                  {...p}
+                  className={CLASE_ENTRADA}
+                  placeholder="Ej. Herbario o Pintura Venezolana"
+                  value={nombre}
+                  onChange={(e) => setNombre(e.target.value)}
+                />
+              )}
+            </Campo>
+            <Campo etiqueta="Siglas" obligatorio ayuda="Sin espacios.">
+              {(p) => (
+                <input
+                  {...p}
+                  className={`${CLASE_ENTRADA} font-mono uppercase`}
+                  placeholder="Ej. BOT"
+                  value={codigo}
+                  autoCapitalize="characters"
+                  onChange={(e) => setCodigo(e.target.value)}
+                />
+              )}
+            </Campo>
+          </div>
+
+          <Campo etiqueta="Tipo de piezas (perfil predeterminado)">
+            {(p) => (
+              <select
+                {...p}
+                className={CLASE_ENTRADA}
+                value={perfil}
+                onChange={(e) => setPerfil(e.target.value as Perfil)}
+              >
+                {PERFILES.map((x) => (
+                  <option key={x} value={x}>
+                    {ETIQUETAS_PERFIL[x]}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Campo>
+
+          {error && <Aviso tipo="error">{error}</Aviso>}
+        </div>
+
+        <footer className="flex flex-wrap items-center justify-end gap-2.5 border-t border-borde bg-papel/75 px-5 py-3.5">
+          <Boton variante="secundario" className="min-h-11" onClick={onCerrar}>
+            Cancelar
+          </Boton>
+          <Boton type="submit" className="min-h-11" disabled={guardando}>
+            {guardando ? 'Creando…' : 'Crear colección'}
+          </Boton>
+        </footer>
+      </form>
+    </dialog>
   );
 }
 

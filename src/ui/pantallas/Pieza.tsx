@@ -30,7 +30,29 @@ import { PasoFotos } from '../editor/PasoFotos.tsx';
 import { PASOS_PIEZA, navegar, rutaAHash, type PasoPieza } from '../navegacion.ts';
 import { ETIQUETAS_ESTADO, esNombreCientifico, humanizarErrorCampo, subtituloRegistro, tituloRegistro } from '../utilidades.ts';
 
-const NOMBRE_DESTINO = { gbif: 'GBIF', wikidata: 'Wikidata', commons: 'Wikimedia Commons' } as const;
+const INFO_DESTINO = {
+  commons: {
+    nombre: 'Wikimedia Commons',
+    subtitulo: 'Repositorio abierto de fotografías',
+  },
+  wikidata: {
+    nombre: 'Wikidata',
+    subtitulo: 'Ficha estructurada y enlazable',
+  },
+  gbif: {
+    nombre: 'GBIF',
+    subtitulo: 'Red global de biodiversidad',
+  },
+} as const;
+
+type ClaveDestino = keyof typeof INFO_DESTINO;
+
+function pasoParaRutaError(ruta: string): PasoPieza {
+  if (ruta.startsWith('archivos') && (ruta.includes('licencia') || ruta.includes('derechos'))) return 'derechos';
+  if (ruta.startsWith('archivos')) return 'fotos';
+  if (ruta === 'numeroCatalogo' || ruta.startsWith('procedencia') || ruta.startsWith('ingreso')) return 'ficha';
+  return 'datos';
+}
 
 const NOMBRE_PASO: Record<PasoPieza, string> = {
   fotos: 'Fotos',
@@ -55,6 +77,7 @@ export function Pieza({ id, paso, config }: { id: string; paso: PasoPieza; confi
   const registro = useLiveQuery(() => obtenerRegistro(id), [id], null);
   const indice = PASOS_PIEZA.indexOf(paso);
   const indicePrevio = useRef(indice);
+  const pasoActivoRef = useRef<HTMLAnchorElement>(null);
   const [direccion, setDireccion] = useState<'adelante' | 'atras' | 'neutra'>('neutra');
   const [recienAprobada, setRecienAprobada] = useState(false);
 
@@ -64,6 +87,10 @@ export function Pieza({ id, paso, config }: { id: string; paso: PasoPieza; confi
     else setDireccion('neutra');
     indicePrevio.current = indice;
   }, [indice]);
+
+  useEffect(() => {
+    pasoActivoRef.current?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }, [paso]);
 
   if (registro === null) {
     return (
@@ -112,9 +139,10 @@ export function Pieza({ id, paso, config }: { id: string; paso: PasoPieza; confi
 
       {/* Encabezado de expediente en tinta petróleo */}
       <header className="banda-petroleo flex flex-col justify-between gap-4 rounded-2xl p-5 text-papel sm:flex-row sm:items-center sm:p-6">
-        <div className="flex items-center gap-4">
+        <div className="flex min-w-0 items-center gap-4">
           <MiniaturaPieza
-            archivoId={registro.archivos.find((a) => a.rol === 'especimen')?.id ?? registro.archivos[0]?.id}
+            archivo={registro.archivos.find((a) => a.rol === 'especimen') ?? registro.archivos[0]}
+            registro={registro}
             perfil={registro.perfil}
             tamano="lg"
             conSigla
@@ -138,7 +166,10 @@ export function Pieza({ id, paso, config }: { id: string; paso: PasoPieza; confi
       </header>
 
       {/* Riel conectado de 5 pasos curatoriales */}
-      <nav aria-label="Pasos" className="bandeja-gabinete overflow-x-auto rounded-xl p-1.5 [scrollbar-width:none]">
+      <nav
+        aria-label="Pasos"
+        className="bandeja-gabinete touch-pan-x overflow-x-auto rounded-xl p-1.5 [scrollbar-width:none]"
+      >
         <ol className="grid min-w-max grid-cols-5 gap-1.5 sm:min-w-0">
           {PASOS_PIEZA.map((p, k) => {
             const esActual = p === paso;
@@ -146,6 +177,7 @@ export function Pieza({ id, paso, config }: { id: string; paso: PasoPieza; confi
             return (
               <li key={p}>
                 <a
+                  ref={esActual ? pasoActivoRef : undefined}
                   href={rutaAHash({ pantalla: 'pieza', id, paso: p })}
                   aria-current={esActual ? 'step' : undefined}
                   className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.97] ${
@@ -180,7 +212,7 @@ export function Pieza({ id, paso, config }: { id: string; paso: PasoPieza; confi
       {/* Contenido del paso activo con dirección acorde al avance */}
       <div key={`${id}-${paso}`} className={claseAnimacionPaso}>
         {paso === 'revisar' ? (
-          <DetallePieza registro={registro} onAprobar={() => setRecienAprobada(true)} />
+          <DetallePieza registro={registro} completos={completos} onIrAPaso={ir} onAprobar={() => setRecienAprobada(true)} />
         ) : (
           <ProveedorEdicion key={`${id}-${paso}`} id={id} config={config}>
             {(e) => (
@@ -222,32 +254,98 @@ export function Pieza({ id, paso, config }: { id: string; paso: PasoPieza; confi
   );
 }
 
-function DetallePieza({ registro: r, onAprobar }: { registro: Registro; onAprobar: () => void }) {
+function DetallePieza({
+  registro: r,
+  completos,
+  onIrAPaso,
+  onAprobar,
+}: {
+  registro: Registro;
+  completos: Record<PasoPieza, boolean>;
+  onIrAPaso: (paso: PasoPieza) => void;
+  onAprobar: () => void;
+}) {
   const validacion = validarParaExportar(r);
   const publicacion = evaluarPublicacion(r);
+  const fotosAptas = r.archivos.filter((a) => a.licencia && aptitudDeLicencia(a.licencia.id).commons).length;
+  const pasosPrevios: readonly PasoPieza[] = ['fotos', 'ficha', 'datos', 'derechos'];
 
   return (
     <div className="space-y-5">
       <Tarjeta className="space-y-4">
-        <h2 className="border-b border-borde pb-2.5 font-serif text-xl font-medium text-tinta">
-          ¿Está lista para publicar?
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-borde pb-3">
+          <div>
+            <h2 className="font-serif text-xl font-medium text-tinta">¿Está lista para publicar?</h2>
+            <p className="mt-0.5 text-sm text-tinta-suave">
+              Resumen de requisitos obligatorios antes de aprobar y exportar la pieza.
+            </p>
+          </div>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-semibold ${
+              validacion.ok
+                ? 'border-herbario-borde bg-herbario-claro text-herbario'
+                : 'border-terracota-borde bg-terracota-claro text-terracota'
+            }`}
+          >
+            <span aria-hidden className={`size-2 rounded-full ${validacion.ok ? 'bg-herbario' : 'bg-terracota'}`} />
+            {validacion.ok ? 'Lista para aprobar' : `${validacion.errores.length} ${validacion.errores.length === 1 ? 'pendiente' : 'pendientes'}`}
+          </span>
+        </div>
+
+        {/* Estado rápido de los 4 pasos de captura */}
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {pasosPrevios.map((p) => {
+            const ok = completos[p];
+            return (
+              <li key={p}>
+                <button
+                  type="button"
+                  onClick={() => onIrAPaso(p)}
+                  className={`flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                    ok
+                      ? 'border-herbario-borde bg-herbario-claro/45 text-tinta hover:bg-herbario-claro/75'
+                      : 'border-ambar-borde bg-ambar-claro/60 text-ambar-tinta hover:bg-ambar-claro'
+                  }`}
+                >
+                  <span>{NOMBRE_PASO[p]}</span>
+                  <span className={`font-mono text-[11px] ${ok ? 'text-herbario' : 'text-ambar-tinta'}`}>
+                    {ok ? '✓ Listo' : 'Revisar'}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
 
         {validacion.ok ? (
-          <Aviso tipo="exito" titulo="Cumple todos los requisitos obligatorios para exportarse." />
+          <Aviso tipo="exito" titulo="Cumple todos los requisitos obligatorios">
+            Ya puedes aprobarla abajo en «Revisión y aprobación» para incluirla en el paquete ZIP o subirla a Wikimedia.
+          </Aviso>
         ) : (
           <div className="space-y-2.5">
-            <p className="text-sm text-tinta-suave">Completa los siguientes puntos antes de aprobar:</p>
+            <p className="text-sm font-medium text-tinta">Completa estos puntos antes de aprobar:</p>
             <ul className="space-y-2">
-              {validacion.errores.map((e, i) => (
-                <li
-                  key={i}
-                  className="break-words rounded-lg border border-terracota-borde bg-terracota-claro/75 px-3.5 py-2.5 text-sm [overflow-wrap:anywhere]"
-                >
-                  <span className="font-semibold text-tinta">{e.campo}:</span>{' '}
-                  <span className="text-tinta-suave">{humanizarErrorCampo(e.mensaje)}</span>
-                </li>
-              ))}
+              {validacion.errores.map((e, i) => {
+                const pasoDestino = pasoParaRutaError(e.ruta);
+                return (
+                  <li
+                    key={i}
+                    className="flex flex-col justify-between gap-2 rounded-lg border border-terracota-borde bg-terracota-claro/65 px-3.5 py-2.5 text-sm sm:flex-row sm:items-center"
+                  >
+                    <div className="min-w-0 break-words [overflow-wrap:anywhere]">
+                      <span className="font-semibold text-tinta">{e.campo}:</span>{' '}
+                      <span className="text-tinta-suave">{humanizarErrorCampo(e.mensaje)}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onIrAPaso(pasoDestino)}
+                      className="inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1 self-start rounded-md border border-terracota-borde bg-marfil px-2.5 font-mono text-xs font-semibold text-terracota transition-colors hover:bg-terracota hover:text-marfil sm:self-center"
+                    >
+                      Ir a {NOMBRE_PASO[pasoDestino]} →
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}
@@ -262,7 +360,7 @@ function DetallePieza({ registro: r, onAprobar }: { registro: Registro; onAproba
             </summary>
             <ul className="space-y-1.5 border-t border-borde px-4 py-3 text-sm text-tinta-suave">
               {validacion.advertencias.map((a, i) => (
-                <li key={i} className="flex gap-2">
+                <li key={i} className="flex gap-2 break-words [overflow-wrap:anywhere]">
                   <span aria-hidden className="font-mono opacity-60">
                     —
                   </span>
@@ -275,46 +373,80 @@ function DetallePieza({ registro: r, onAprobar }: { registro: Registro; onAproba
       </Tarjeta>
 
       <Tarjeta className="space-y-4">
-        <h2 className="border-b border-borde pb-2.5 font-serif text-xl font-medium text-tinta">
-          ¿Adónde puede ir esta pieza?
-        </h2>
+        <div className="border-b border-borde pb-3">
+          <h2 className="font-serif text-xl font-medium text-tinta">¿Adónde puede ir esta pieza?</h2>
+          <p className="mt-0.5 text-sm text-tinta-suave">
+            Cada plataforma recibe un tipo de contenido distinto según el perfil de la pieza y las licencias confirmadas.
+          </p>
+        </div>
 
-        <ul className="grid gap-3 sm:grid-cols-3">
-          {(Object.keys(NOMBRE_DESTINO) as (keyof typeof NOMBRE_DESTINO)[]).map((d) => {
+        <ul className="grid gap-3 md:grid-cols-3">
+          {(['commons', 'wikidata', 'gbif'] as const).map((d: ClaveDestino) => {
             const dec = publicacion.destinos[d];
+            const noAplica = !dec.apto && d === 'gbif' && r.perfil === 'cultural';
+            const resumenApto =
+              d === 'commons'
+                ? `${fotosAptas} de ${r.archivos.length} ${r.archivos.length === 1 ? 'foto con licencia libre' : 'fotos con licencia libre'}.`
+                : d === 'wikidata'
+                  ? 'Se exportará su ficha estructurada y enlaces.'
+                  : 'Se incluirá como fila en darwin_core.csv.';
+
             return (
               <li
                 key={d}
-                className={`rounded-xl border p-3.5 ${
+                className={`flex min-w-0 flex-col justify-between gap-3 rounded-xl border p-4 ${
                   dec.apto
-                    ? 'border-herbario-borde bg-herbario-claro/50'
-                    : 'border-borde bg-papel/80'
+                    ? 'border-herbario-borde bg-herbario-claro/45'
+                    : noAplica
+                      ? 'border-borde bg-archivo/45'
+                      : 'border-ambar-borde bg-ambar-claro/45'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-bold text-tinta">{NOMBRE_DESTINO[d]}</p>
-                  <span
-                    className={`rounded-full border px-2 py-0.5 font-mono text-[10.5px] font-semibold ${
-                      dec.apto
-                        ? 'border-herbario-borde bg-marfil text-herbario'
-                        : 'border-terracota-borde bg-terracota-claro text-terracota'
-                    }`}
-                  >
-                    {dec.apto ? 'Apto' : 'No apto'}
-                  </span>
+                <div className="space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-tinta">{INFO_DESTINO[d].nombre}</p>
+                      <p className="text-xs text-tinta-suave">{INFO_DESTINO[d].subtitulo}</p>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] font-semibold ${
+                        dec.apto
+                          ? 'border-herbario-borde bg-marfil text-herbario'
+                          : noAplica
+                            ? 'border-borde-fuerte/60 bg-marfil text-tinta-suave'
+                            : 'border-ambar-borde bg-marfil text-ambar-tinta'
+                      }`}
+                    >
+                      {dec.apto ? 'Listo' : noAplica ? 'No aplica' : 'Pendiente'}
+                    </span>
+                  </div>
+
+                  {dec.apto ? (
+                    <p className="text-xs leading-relaxed text-tinta-suave">{resumenApto}</p>
+                  ) : noAplica ? (
+                    <p className="text-xs leading-relaxed text-tinta-suave">
+                      GBIF solo publica especímenes naturales. Las obras y objetos culturales van a Commons y Wikidata.
+                    </p>
+                  ) : (
+                    <ul className="space-y-1 text-xs leading-relaxed text-tinta-suave">
+                      {[...new Set(dec.motivos)].map((m, i) => (
+                        <li key={i} className="break-words [overflow-wrap:anywhere]">
+                          — {m}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
-                {!dec.apto && (
-                  <ul className="mt-2 space-y-1 text-xs leading-relaxed text-tinta-suave">
-                    {[...new Set(dec.motivos)].map((m, i) => (
-                      <li key={i}>— {m}</li>
+
+                {dec.notas.length > 0 && (
+                  <div className="space-y-1 border-t border-borde/70 pt-2">
+                    {dec.notas.map((n, i) => (
+                      <p key={i} className="break-words text-xs leading-relaxed text-exportar">
+                        Nota: {n}
+                      </p>
                     ))}
-                  </ul>
+                  </div>
                 )}
-                {dec.notas.map((n, i) => (
-                  <p key={i} className="mt-2 text-xs leading-relaxed text-exportar">
-                    Nota: {n}
-                  </p>
-                ))}
               </li>
             );
           })}
@@ -335,13 +467,15 @@ function DetallePieza({ registro: r, onAprobar }: { registro: Registro; onAproba
               return (
                 <li key={a.id} className="flex flex-col justify-between gap-3 p-3.5 text-sm sm:flex-row sm:items-center">
                   <div className="flex min-w-0 items-center gap-3">
-                    <MiniaturaPieza archivoId={a.id} perfil={r.perfil} tamano="sm" />
+                    <MiniaturaPieza archivo={a} registro={r} perfil={r.perfil} tamano="sm" />
                     <div className="min-w-0">
-                      <p className="font-semibold text-tinta">
+                      <p className="truncate font-semibold text-tinta">
                         {ETIQUETAS_ROL_ARCHIVO[a.rol]}{' '}
                         <span className="font-mono text-xs font-normal text-tinta-suave">· {a.nombreOriginal}</span>
                       </p>
-                      {a.licencia?.atribucion && <p className="mt-0.5 text-xs text-tinta-suave">{a.licencia.atribucion}</p>}
+                      {a.licencia?.atribucion && (
+                        <p className="mt-0.5 break-words text-xs text-tinta-suave">{a.licencia.atribucion}</p>
+                      )}
                     </div>
                   </div>
                   <span
@@ -449,15 +583,19 @@ function Historial({ registro: r }: { registro: Registro }) {
       </h2>
       <ol className="space-y-3 text-sm">
         {[...r.revision.historial].reverse().map((h, i) => (
-          <li key={i} className="rounded-lg border border-borde bg-papel/65 px-3.5 py-2.5">
-            <p className="text-tinta">
+          <li key={i} className="min-w-0 overflow-hidden rounded-lg border border-borde bg-papel/65 px-3.5 py-2.5">
+            <p className="min-w-0 break-words text-tinta [overflow-wrap:anywhere]">
               <strong className="font-semibold">{ETIQUETAS_ESTADO[h.estado]}</strong>{' '}
               <span className="text-tinta-suave">· {h.persona} ·</span>{' '}
               <span className="font-mono text-xs tabular-nums text-tinta-suave">
                 {new Date(h.fecha).toLocaleString('es')}
               </span>
             </p>
-            {h.comentario && <p className="mt-0.5 text-tinta-suave">«{h.comentario}»</p>}
+            {h.comentario && (
+              <p className="mt-1 min-w-0 whitespace-pre-wrap break-words text-tinta-suave [overflow-wrap:anywhere]">
+                «{h.comentario}»
+              </p>
+            )}
           </li>
         ))}
       </ol>
