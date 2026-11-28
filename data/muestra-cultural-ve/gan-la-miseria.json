@@ -1,120 +1,127 @@
 {
-    "id":  "fb5e0524-5587-4c8f-a4b4-3776771728fb",
-    "perfil":  "cultural",
-    "institucion":  {
-                        "nombre":  "Galería de Arte Nacional",
-                        "codigo":  "GAN",
-                        "wikidataQid":  "Q212281"
-                    },
-    "coleccion":  {
-                      "nombre":  "Colección de Pintura Venezolana del Siglo XIX",
-                      "codigo":  "PINT-XIX"
-                  },
-    "numeroCatalogo":  "GAN-CR-1886-01",
-    "archivos":  [
-                     {
-                         "id":  "3409e35c-5ee7-42e6-8d17-045e618e7557",
-                         "rol":  "especimen",
-                         "nombreOriginal":  "Cristobal Rojas 2001 002.jpg",
-                         "mime":  "image/jpeg",
-                         "descripcion":  "Interior sombrío en tonos ocres y oscuros: un hombre sentado con expresión de angustia junto a una cama sencilla donde yace una mujer enferma.",
-                         "derechos":  {
-                                          "jurisdiccion":  "VE",
-                                          "tipoToma":  "reproduccion_plana",
-                                          "autoriaToma":  "tercero",
-                                          "cesionToma":  true,
-                                          "contenido":  "obra_2d",
-                                          "autorContenido":  {
-                                                                 "tipo":  "persona",
-                                                                 "nombre":  "Cristóbal Rojas",
-                                                                 "anioFallecimiento":  1890,
-                                                                 "anioCreacion":  1886
-                                                             }
-                                      },
-                         "licencia":  {
-                                          "id":  "dominio-publico",
-                                          "versionMotor":  "0.1.0",
-                                          "confirmadaPor":  "Jcosmic",
-                                          "fechaConfirmacion":  "2026-11-28T02:20:00-04:00"
-                                      },
-                         "nombreCommons":  "Cristobal Rojas 2001 002.jpg",
-                         "urlCommons":  "https://commons.wikimedia.org/wiki/File:Cristobal_Rojas_2001_002.jpg"
-                     }
-                 ],
-    "procedencia":  {
-                        "fuente":  "otra",
-                        "metodo":  "transcripcion_manual",
-                        "referenciaFuente":  "https://www.wikidata.org/wiki/Q115650310",
-                        "archivoFuenteIds":  [
-
-                                             ],
-                        "transcritoPor":  {
-                                              "nombre":  "Jcosmic"
-                                          },
-                        "fechaTranscripcion":  "2026-11-28T02:20:00-04:00"
-                    },
-    "ingreso":  {
-                    "forma":  "transferencia"
-                },
-    "revision":  {
-                     "estado":  "aprobado",
-                     "historial":  [
-                                       {
-                                           "estado":  "en_revision",
-                                           "fecha":  "2026-11-28T02:20:00-04:00",
-                                           "persona":  "Jcosmic"
-                                       },
-                                       {
-                                           "estado":  "aprobado",
-                                           "fecha":  "2026-11-28T02:20:00-04:00",
-                                           "persona":  "Jcosmic",
-                                           "comentario":  "Obra venezolana en dominio público verificada en Wikidata y Wikimedia Commons (\u003e125 años post mortem)."
-                                       }
-                                   ]
-                 },
-    "enlaces":  {
-                    "wikidataQid":  "Q115650310"
-                },
-    "notasInternas":  "Muestra cultural real de pintura venezolana en dominio público (Wikidata Q115650310). Incluye descripción accesible (texto alternativo) en archivos[0].descripcion.",
-    "creado":  "2026-11-28T02:20:00-04:00",
-    "modificado":  "2026-11-28T02:20:00-04:00",
-    "dc":  {
-               "type":  "pintura",
-               "title":  "La Miseria",
-               "description":  "Pintura al óleo sobre lienzo de Cristóbal Rojas (1886), obra emblemática del realismo social venezolano, que retrata a un hombre abatido junto al lecho de una mujer enferma en una habitación austera.",
-               "creator":  [
-                               {
-                                   "nombre":  "Cristóbal Rojas",
-                                   "wikidataQid":  "Q655986",
-                                   "rol":  "pintor",
-                                   "anioNacimiento":  1857,
-                                   "anioFallecimiento":  1890
-                               }
-                           ],
-               "created":  "1886",
-               "medium":  [
-                              {
-                                  "nombre":  "óleo",
-                                  "wikidataQid":  "Q296955"
-                              },
-                              {
-                                  "nombre":  "lienzo",
-                                  "wikidataQid":  "Q12321255"
-                              }
-                          ],
-               "extent":  [
-
-                          ],
-               "subject":  [
-                               "pintura venezolana",
-                               "realismo social",
-                               "siglo XIX",
-                               "Cristóbal Rojas",
-                               "Galería de Arte Nacional"
-                           ],
-               "tecnicas":  [
-                                "pintura al óleo"
-                            ],
-               "tipoWikidataQid":  "Q3305213"
-           }
+  "id": "fb5e0524-5587-4c8f-a4b4-3776771728fb",
+  "perfil": "cultural",
+  "institucion": {
+    "nombre": "Galería de Arte Nacional",
+    "codigo": "GAN",
+    "wikidataQid": "Q212281"
+  },
+  "coleccion": {
+    "nombre": "Colección de Pintura Venezolana del Siglo XIX",
+    "codigo": "PINT-XIX"
+  },
+  "numeroCatalogo": "GAN-CR-1886-01",
+  "archivos": [
+    {
+      "id": "3409e35c-5ee7-42e6-8d17-045e618e7557",
+      "rol": "especimen",
+      "nombreOriginal": "Cristobal Rojas 2001 002.jpg",
+      "mime": "image/jpeg",
+      "descripcion": "Interior sombrío en tonos ocres y oscuros: un hombre sentado con expresión de angustia junto a una cama sencilla donde yace una mujer enferma.",
+      "derechos": {
+        "jurisdiccion": "VE",
+        "tipoToma": "reproduccion_plana",
+        "autoriaToma": "tercero",
+        "cesionToma": true,
+        "contenido": "obra_2d",
+        "autorContenido": {
+          "tipo": "persona",
+          "nombre": "Cristóbal Rojas",
+          "anioFallecimiento": 1890,
+          "anioCreacion": 1886
+        }
+      },
+      "licencia": {
+        "id": "dominio-publico",
+        "versionMotor": "0.1.0",
+        "confirmadaPor": "Jcosmic",
+        "fechaConfirmacion": "2026-11-28T02:20:00-04:00"
+      },
+      "nombreCommons": "Cristobal Rojas 2001 002.jpg",
+      "urlCommons": "https://commons.wikimedia.org/wiki/File:Cristobal_Rojas_2001_002.jpg"
+    }
+  ],
+  "procedencia": {
+    "fuente": "otra",
+    "metodo": "transcripcion_manual",
+    "referenciaFuente": "https://www.wikidata.org/wiki/Q115650310",
+    "archivoFuenteIds": [],
+    "transcritoPor": {
+      "nombre": "Jcosmic"
+    },
+    "fechaTranscripcion": "2026-11-28T02:20:00-04:00"
+  },
+  "ingreso": {
+    "forma": "transferencia"
+  },
+  "revision": {
+    "estado": "aprobado",
+    "historial": [
+      {
+        "estado": "en_revision",
+        "fecha": "2026-11-28T02:20:00-04:00",
+        "persona": "Jcosmic"
+      },
+      {
+        "estado": "aprobado",
+        "fecha": "2026-11-28T02:20:00-04:00",
+        "persona": "Jcosmic",
+        "comentario": "Obra venezolana en dominio público verificada en Wikidata y Wikimedia Commons (>125 años post mortem)."
+      }
+    ]
+  },
+  "enlaces": {
+    "wikidataQid": "Q115650310"
+  },
+  "notasInternas": "Muestra cultural real de pintura venezolana en dominio público (Wikidata Q115650310). Incluye descripción accesible (texto alternativo) en archivos[0].descripcion.",
+  "creado": "2026-11-28T02:20:00-04:00",
+  "modificado": "2026-11-28T02:20:00-04:00",
+  "dc": {
+    "type": "pintura",
+    "title": "La Miseria",
+    "description": "Pintura al óleo sobre lienzo de Cristóbal Rojas (1886), obra emblemática del realismo social venezolano, que retrata a un hombre abatido junto al lecho de una mujer enferma en una habitación austera.",
+    "creator": [
+      {
+        "nombre": "Cristóbal Rojas",
+        "wikidataQid": "Q655986",
+        "rol": "pintor",
+        "anioNacimiento": 1857,
+        "anioFallecimiento": 1890
+      }
+    ],
+    "created": "1886",
+    "medium": [
+      {
+        "nombre": "óleo",
+        "wikidataQid": "Q296955"
+      },
+      {
+        "nombre": "lienzo",
+        "wikidataQid": "Q12321255"
+      }
+    ],
+    "extent": [
+      {
+        "tipo": "alto",
+        "valor": 180.4,
+        "unidad": "cm"
+      },
+      {
+        "tipo": "ancho",
+        "valor": 221.4,
+        "unidad": "cm"
+      }
+    ],
+    "subject": [
+      "pintura venezolana",
+      "realismo social",
+      "siglo XIX",
+      "Cristóbal Rojas",
+      "Galería de Arte Nacional"
+    ],
+    "tecnicas": [
+      "pintura al óleo"
+    ],
+    "tipoWikidataQid": "Q3305213"
+  }
 }

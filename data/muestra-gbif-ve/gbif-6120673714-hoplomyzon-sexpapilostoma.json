@@ -1,123 +1,122 @@
 {
-    "id":  "42a94f2a-78e8-45f9-a890-a15031006498",
-    "perfil":  "biologico",
-    "institucion":  {
-                        "nombre":  "Illinois Natural History Survey",
-                        "codigo":  "INHS"
-                    },
-    "coleccion":  {
-                      "nombre":  "Colección de Peces",
-                      "codigo":  "FISH"
-                  },
-    "numeroCatalogo":  "28676",
-    "archivos":  [
-                     {
-                         "id":  "e7a5a46b-017f-4a55-9edc-0ac9a33f2373",
-                         "rol":  "especimen",
-                         "nombreOriginal":  "gbif-6120673714.jpg",
-                         "mime":  "image/jpeg",
-                         "descripcion":  "Imagen original obtenida de GBIF: https://biocoll.inhs.illinois.edu/images/orig/biocoll/fish/INHS_FISH_28676.jpg",
-                         "derechos":  {
-                                          "jurisdiccion":  "VE",
-                                          "tipoToma":  "fotografia",
-                                          "autoriaToma":  "tercero",
-                                          "autorToma":  {
-                                                            "nombre":  "Illinois Natural History Survey"
-                                                        },
-                                          "cesionToma":  true,
-                                          "contenido":  "natural"
-                                      },
-                         "licencia":  {
-                                          "id":  "cc0-1.0",
-                                          "versionMotor":  "0.1.0",
-                                          "confirmadaPor":  "Jcosmic",
-                                          "fechaConfirmacion":  "2026-11-28T01:20:00-04:00"
-                                      }
-                     }
-                 ],
-    "procedencia":  {
-                        "fuente":  "importacion_gbif",
-                        "metodo":  "importacion",
-                        "referenciaFuente":  "https://www.gbif.org/occurrence/6120673714",
-                        "archivoFuenteIds":  [
-
-                                             ],
-                        "transcritoPor":  {
-                                              "nombre":  "Jcosmic"
-                                          },
-                        "fechaTranscripcion":  "2026-11-28T01:20:00-04:00"
-                    },
-    "ingreso":  {
-                    "forma":  "colecta"
-                },
-    "revision":  {
-                     "estado":  "aprobado",
-                     "historial":  [
-                                       {
-                                           "estado":  "en_revision",
-                                           "fecha":  "2026-11-28T01:20:00-04:00",
-                                           "persona":  "Jcosmic"
-                                       },
-                                       {
-                                           "estado":  "aprobado",
-                                           "fecha":  "2026-11-28T01:20:00-04:00",
-                                           "persona":  "Jcosmic",
-                                           "comentario":  "Curado desde GBIF Venezuela con licencia libre verificada y QID de Wikidata."
-                                       }
-                                   ]
-                 },
-    "notasInternas":  "Registro real de GBIF Venezuela (occurrence 6120673714). Imagen: https://biocoll.inhs.illinois.edu/images/orig/biocoll/fish/INHS_FISH_28676.jpg",
-    "creado":  "2026-11-28T01:20:00-04:00",
-    "modificado":  "2026-11-28T01:20:00-04:00",
-    "dwc":  {
-                "basisOfRecord":  "PreservedSpecimen",
-                "occurrenceID":  "https://www.gbif.org/occurrence/6120673714",
-                "preparations":  "alcohol",
-                "recordedBy":  [
-                                   {
-                                       "nombre":  "D.C. Taphorn"
-                                   },
-                                   {
-                                       "nombre":  "L.M. Page"
-                                   },
-                                   {
-                                       "nombre":  "K.S. Cummings"
-                                   },
-                                   {
-                                       "nombre":  "C.A. Mayer"
-                                   },
-                                   {
-                                       "nombre":  "P.A. Ceas"
-                                   },
-                                   {
-                                       "nombre":  "J.W. Armbruster"
-                                   },
-                                   {
-                                       "nombre":  "C.A. Laird"
-                                   },
-                                   {
-                                       "nombre":  "M.H. Sabaj"
-                                   }
-                               ],
-                "eventDate":  "1993-01-02",
-                "verbatimEventDate":  "2 January 1993",
-                "country":  "Venezuela",
-                "countryCode":  "VE",
-                "stateProvince":  "Portuguesa",
-                "locality":  "Rio Guache, 8 km above Rt. 5 at end of gravel road",
-                "decimalLatitude":  9.488214,
-                "decimalLongitude":  -69.382778,
-                "geodeticDatum":  "WGS84",
-                "coordinateUncertaintyInMeters":  5000,
-                "localidadWikidataQid":  "Q205784",
-                "scientificName":  "Hoplomyzon sexpapilostoma Taphorn & Marrero, 1990",
-                "kingdom":  "Animalia",
-                "phylum":  "Chordata",
-                "order":  "Siluriformes",
-                "family":  "Aspredinidae",
-                "genus":  "Hoplomyzon",
-                "specificEpithet":  "sexpapilostoma",
-                "taxonRank":  "species",
-                "taxonWikidataQid":  "Q3756246"
-            }
+  "id": "42a94f2a-78e8-45f9-a890-a15031006498",
+  "perfil": "biologico",
+  "institucion": {
+    "nombre": "Illinois Natural History Survey",
+    "codigo": "INHS",
+    "wikidataQid": "Q5999587"
+  },
+  "coleccion": {
+    "nombre": "Colección de Peces",
+    "codigo": "FISH"
+  },
+  "numeroCatalogo": "28676",
+  "archivos": [
+    {
+      "id": "e7a5a46b-017f-4a55-9edc-0ac9a33f2373",
+      "rol": "especimen",
+      "nombreOriginal": "gbif-6120673714.jpg",
+      "mime": "image/jpeg",
+      "descripcion": "Fotografía de espécimen preservado en alcohol del pez de agua dulce Hoplomyzon sexpapilostoma recolectado en Portuguesa, Venezuela, de la colección ictiológica del Illinois Natural History Survey.",
+      "derechos": {
+        "jurisdiccion": "VE",
+        "tipoToma": "fotografia",
+        "autoriaToma": "tercero",
+        "autorToma": {
+          "nombre": "Illinois Natural History Survey"
+        },
+        "cesionToma": true,
+        "contenido": "natural"
+      },
+      "licencia": {
+        "id": "cc0-1.0",
+        "versionMotor": "0.1.0",
+        "confirmadaPor": "Jcosmic",
+        "fechaConfirmacion": "2026-11-28T01:20:00-04:00"
+      }
+    }
+  ],
+  "procedencia": {
+    "fuente": "importacion_gbif",
+    "metodo": "importacion",
+    "referenciaFuente": "https://www.gbif.org/occurrence/6120673714",
+    "archivoFuenteIds": [],
+    "transcritoPor": {
+      "nombre": "Jcosmic"
+    },
+    "fechaTranscripcion": "2026-11-28T01:20:00-04:00"
+  },
+  "ingreso": {
+    "forma": "colecta"
+  },
+  "revision": {
+    "estado": "aprobado",
+    "historial": [
+      {
+        "estado": "en_revision",
+        "fecha": "2026-11-28T01:20:00-04:00",
+        "persona": "Jcosmic"
+      },
+      {
+        "estado": "aprobado",
+        "fecha": "2026-11-28T01:20:00-04:00",
+        "persona": "Jcosmic",
+        "comentario": "Curado desde GBIF Venezuela con licencia libre verificada y QID de Wikidata."
+      }
+    ]
+  },
+  "notasInternas": "Registro real de GBIF Venezuela (occurrence 6120673714). Imagen: https://biocoll.inhs.illinois.edu/images/orig/biocoll/fish/INHS_FISH_28676.jpg",
+  "creado": "2026-11-28T01:20:00-04:00",
+  "modificado": "2026-11-28T01:20:00-04:00",
+  "dwc": {
+    "basisOfRecord": "PreservedSpecimen",
+    "occurrenceID": "https://www.gbif.org/occurrence/6120673714",
+    "preparations": "alcohol",
+    "recordedBy": [
+      {
+        "nombre": "D.C. Taphorn"
+      },
+      {
+        "nombre": "L.M. Page"
+      },
+      {
+        "nombre": "K.S. Cummings"
+      },
+      {
+        "nombre": "C.A. Mayer"
+      },
+      {
+        "nombre": "P.A. Ceas"
+      },
+      {
+        "nombre": "J.W. Armbruster"
+      },
+      {
+        "nombre": "C.A. Laird"
+      },
+      {
+        "nombre": "M.H. Sabaj"
+      }
+    ],
+    "eventDate": "1993-01-02",
+    "verbatimEventDate": "2 January 1993",
+    "country": "Venezuela",
+    "countryCode": "VE",
+    "stateProvince": "Portuguesa",
+    "locality": "Rio Guache, 8 km above Rt. 5 at end of gravel road",
+    "decimalLatitude": 9.488214,
+    "decimalLongitude": -69.382778,
+    "geodeticDatum": "WGS84",
+    "coordinateUncertaintyInMeters": 5000,
+    "localidadWikidataQid": "Q205784",
+    "scientificName": "Hoplomyzon sexpapilostoma Taphorn & Marrero, 1990",
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "order": "Siluriformes",
+    "family": "Aspredinidae",
+    "genus": "Hoplomyzon",
+    "specificEpithet": "sexpapilostoma",
+    "taxonRank": "species",
+    "taxonWikidataQid": "Q3756246"
+  }
 }

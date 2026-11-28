@@ -1,116 +1,115 @@
 {
-    "id":  "2d60b55e-98e8-46b6-98f9-eccd61e50343",
-    "perfil":  "biologico",
-    "institucion":  {
-                        "nombre":  "National Museum of Natural History, Smithsonian Institution",
-                        "codigo":  "US"
-                    },
-    "coleccion":  {
-                      "nombre":  "Herbario Nacional de EE. UU. (Botánica)",
-                      "codigo":  "US"
-                  },
-    "numeroCatalogo":  "US 3746524",
-    "archivos":  [
-                     {
-                         "id":  "fa51f203-368d-48de-a9ec-e39788af4c06",
-                         "rol":  "especimen",
-                         "nombreOriginal":  "gbif-3897758211.jpg",
-                         "mime":  "image/jpeg",
-                         "descripcion":  "Imagen original obtenida de GBIF: https://collections.nmnh.si.edu/media/?i=16141573&h=2000",
-                         "derechos":  {
-                                          "jurisdiccion":  "VE",
-                                          "tipoToma":  "fotografia",
-                                          "autoriaToma":  "tercero",
-                                          "autorToma":  {
-                                                            "nombre":  "National Museum of Natural History, Smithsonian Institution"
-                                                        },
-                                          "cesionToma":  true,
-                                          "contenido":  "natural"
-                                      },
-                         "licencia":  {
-                                          "id":  "cc0-1.0",
-                                          "versionMotor":  "0.1.0",
-                                          "confirmadaPor":  "Jcosmic",
-                                          "fechaConfirmacion":  "2026-11-28T01:20:00-04:00"
-                                      }
-                     }
-                 ],
-    "procedencia":  {
-                        "fuente":  "importacion_gbif",
-                        "metodo":  "importacion",
-                        "referenciaFuente":  "https://www.gbif.org/occurrence/3897758211",
-                        "archivoFuenteIds":  [
-
-                                             ],
-                        "transcritoPor":  {
-                                              "nombre":  "Jcosmic"
-                                          },
-                        "fechaTranscripcion":  "2026-11-28T01:20:00-04:00"
-                    },
-    "ingreso":  {
-                    "forma":  "colecta"
-                },
-    "revision":  {
-                     "estado":  "aprobado",
-                     "historial":  [
-                                       {
-                                           "estado":  "en_revision",
-                                           "fecha":  "2026-11-28T01:20:00-04:00",
-                                           "persona":  "Jcosmic"
-                                       },
-                                       {
-                                           "estado":  "aprobado",
-                                           "fecha":  "2026-11-28T01:20:00-04:00",
-                                           "persona":  "Jcosmic",
-                                           "comentario":  "Curado desde GBIF Venezuela con licencia libre verificada y QID de Wikidata."
-                                       }
-                                   ]
-                 },
-    "notasInternas":  "Registro real de GBIF Venezuela (occurrence 3897758211). Imagen: https://collections.nmnh.si.edu/media/?i=16141573&h=2000",
-    "creado":  "2026-11-28T01:20:00-04:00",
-    "modificado":  "2026-11-28T01:20:00-04:00",
-    "dwc":  {
-                "basisOfRecord":  "PreservedSpecimen",
-                "occurrenceID":  "https://www.gbif.org/occurrence/3897758211",
-                "preparations":  "pliego de herbario",
-                "recordedBy":  [
-                                   {
-                                       "nombre":  "S. M. Niño"
-                                   },
-                                   {
-                                       "nombre":  "D. Canelón"
-                                   },
-                                   {
-                                       "nombre":  "R. Caracas"
-                                   },
-                                   {
-                                       "nombre":  "M. Hidalgo"
-                                   },
-                                   {
-                                       "nombre":  "J. Mendez"
-                                   }
-                               ],
-                "recordNumber":  "6142",
-                "eventDate":  "2019-09-17",
-                "verbatimEventDate":  "Transcribed d/m/y: 17/9/2019",
-                "country":  "Venezuela",
-                "countryCode":  "VE",
-                "stateProvince":  "Trujillo",
-                "county":  "Boconó",
-                "locality":  "Parque Nacional Guaramacal, Páramo El Pumar",
-                "decimalLatitude":  9.22367,
-                "decimalLongitude":  -70.1895,
-                "geodeticDatum":  "WGS84",
-                "localidadWikidataQid":  "Q202068",
-                "scientificName":  "Gaultheria hapalotricha A.C.Sm.",
-                "kingdom":  "Plantae",
-                "phylum":  "Tracheophyta",
-                "class":  "Magnoliopsida",
-                "order":  "Ericales",
-                "family":  "Ericaceae",
-                "genus":  "Gaultheria",
-                "specificEpithet":  "hapalotricha",
-                "taxonRank":  "species",
-                "taxonWikidataQid":  "Q15384304"
-            }
+  "id": "2d60b55e-98e8-46b6-98f9-eccd61e50343",
+  "perfil": "biologico",
+  "institucion": {
+    "nombre": "National Museum of Natural History, Smithsonian Institution",
+    "codigo": "US",
+    "wikidataQid": "Q148554"
+  },
+  "coleccion": {
+    "nombre": "Herbario Nacional de EE. UU. (Botánica)",
+    "codigo": "US"
+  },
+  "numeroCatalogo": "US 3746524",
+  "archivos": [
+    {
+      "id": "fa51f203-368d-48de-a9ec-e39788af4c06",
+      "rol": "especimen",
+      "nombreOriginal": "gbif-3897758211.jpg",
+      "mime": "image/jpeg",
+      "descripcion": "Pliego de herbario digitalizado de Gaultheria hapalotricha recolectado en Trujillo, Venezuela, montado con etiqueta de colecta y escala métrica del Herbario Nacional de EE. UU.",
+      "derechos": {
+        "jurisdiccion": "VE",
+        "tipoToma": "fotografia",
+        "autoriaToma": "tercero",
+        "autorToma": {
+          "nombre": "National Museum of Natural History, Smithsonian Institution"
+        },
+        "cesionToma": true,
+        "contenido": "natural"
+      },
+      "licencia": {
+        "id": "cc0-1.0",
+        "versionMotor": "0.1.0",
+        "confirmadaPor": "Jcosmic",
+        "fechaConfirmacion": "2026-11-28T01:20:00-04:00"
+      }
+    }
+  ],
+  "procedencia": {
+    "fuente": "importacion_gbif",
+    "metodo": "importacion",
+    "referenciaFuente": "https://www.gbif.org/occurrence/3897758211",
+    "archivoFuenteIds": [],
+    "transcritoPor": {
+      "nombre": "Jcosmic"
+    },
+    "fechaTranscripcion": "2026-11-28T01:20:00-04:00"
+  },
+  "ingreso": {
+    "forma": "colecta"
+  },
+  "revision": {
+    "estado": "aprobado",
+    "historial": [
+      {
+        "estado": "en_revision",
+        "fecha": "2026-11-28T01:20:00-04:00",
+        "persona": "Jcosmic"
+      },
+      {
+        "estado": "aprobado",
+        "fecha": "2026-11-28T01:20:00-04:00",
+        "persona": "Jcosmic",
+        "comentario": "Curado desde GBIF Venezuela con licencia libre verificada y QID de Wikidata."
+      }
+    ]
+  },
+  "notasInternas": "Registro real de GBIF Venezuela (occurrence 3897758211). Imagen: https://collections.nmnh.si.edu/media/?i=16141573&h=2000",
+  "creado": "2026-11-28T01:20:00-04:00",
+  "modificado": "2026-11-28T01:20:00-04:00",
+  "dwc": {
+    "basisOfRecord": "PreservedSpecimen",
+    "occurrenceID": "https://www.gbif.org/occurrence/3897758211",
+    "preparations": "pliego de herbario",
+    "recordedBy": [
+      {
+        "nombre": "S. M. Niño"
+      },
+      {
+        "nombre": "D. Canelón"
+      },
+      {
+        "nombre": "R. Caracas"
+      },
+      {
+        "nombre": "M. Hidalgo"
+      },
+      {
+        "nombre": "J. Mendez"
+      }
+    ],
+    "recordNumber": "6142",
+    "eventDate": "2019-09-17",
+    "verbatimEventDate": "Transcribed d/m/y: 17/9/2019",
+    "country": "Venezuela",
+    "countryCode": "VE",
+    "stateProvince": "Trujillo",
+    "county": "Boconó",
+    "locality": "Parque Nacional Guaramacal, Páramo El Pumar",
+    "decimalLatitude": 9.22367,
+    "decimalLongitude": -70.1895,
+    "geodeticDatum": "WGS84",
+    "localidadWikidataQid": "Q202068",
+    "scientificName": "Gaultheria hapalotricha A.C.Sm.",
+    "kingdom": "Plantae",
+    "phylum": "Tracheophyta",
+    "class": "Magnoliopsida",
+    "order": "Ericales",
+    "family": "Ericaceae",
+    "genus": "Gaultheria",
+    "specificEpithet": "hapalotricha",
+    "taxonRank": "species",
+    "taxonWikidataQid": "Q15384304"
+  }
 }

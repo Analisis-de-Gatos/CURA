@@ -1,103 +1,102 @@
 {
-    "id":  "b8992158-a5bf-4289-9666-e5d230b123fc",
-    "perfil":  "biologico",
-    "institucion":  {
-                        "nombre":  "Natural History Museum, London",
-                        "codigo":  "NHMUK"
-                    },
-    "coleccion":  {
-                      "nombre":  "Colección de Zoología",
-                      "codigo":  "ZOO"
-                  },
-    "numeroCatalogo":  "ZD 1990.347",
-    "archivos":  [
-                     {
-                         "id":  "83a89752-8241-45eb-b0a3-32d99f17cb93",
-                         "rol":  "especimen",
-                         "nombreOriginal":  "gbif-1919691651.jpg",
-                         "mime":  "image/jpeg",
-                         "descripcion":  "Imagen original obtenida de GBIF: https://data.nhm.ac.uk/media/f2299dc6-0b99-4fe4-884f-f4e25805937e",
-                         "derechos":  {
-                                          "jurisdiccion":  "VE",
-                                          "tipoToma":  "fotografia",
-                                          "autoriaToma":  "tercero",
-                                          "autorToma":  {
-                                                            "nombre":  "Natural History Museum, London"
-                                                        },
-                                          "cesionToma":  true,
-                                          "contenido":  "natural"
-                                      },
-                         "licencia":  {
-                                          "id":  "cc-by-4.0",
-                                          "versionMotor":  "0.1.0",
-                                          "confirmadaPor":  "Jcosmic",
-                                          "fechaConfirmacion":  "2026-11-28T01:20:00-04:00",
-                                          "titularDerechos":  "The Trustees of the Natural History Museum, London",
-                                          "atribucion":  "Foto: Natural History Museum, London (vía GBIF, 1919691651)"
-                                      }
-                     }
-                 ],
-    "procedencia":  {
-                        "fuente":  "importacion_gbif",
-                        "metodo":  "importacion",
-                        "referenciaFuente":  "https://www.gbif.org/occurrence/1919691651",
-                        "archivoFuenteIds":  [
-
-                                             ],
-                        "transcritoPor":  {
-                                              "nombre":  "Jcosmic"
-                                          },
-                        "fechaTranscripcion":  "2026-11-28T01:20:00-04:00"
-                    },
-    "ingreso":  {
-                    "forma":  "colecta"
-                },
-    "revision":  {
-                     "estado":  "aprobado",
-                     "historial":  [
-                                       {
-                                           "estado":  "en_revision",
-                                           "fecha":  "2026-11-28T01:20:00-04:00",
-                                           "persona":  "Jcosmic"
-                                       },
-                                       {
-                                           "estado":  "aprobado",
-                                           "fecha":  "2026-11-28T01:20:00-04:00",
-                                           "persona":  "Jcosmic",
-                                           "comentario":  "Curado desde GBIF Venezuela con licencia libre verificada y QID de Wikidata."
-                                       }
-                                   ]
-                 },
-    "notasInternas":  "Registro real de GBIF Venezuela (occurrence 1919691651). Imagen: https://data.nhm.ac.uk/media/f2299dc6-0b99-4fe4-884f-f4e25805937e",
-    "creado":  "2026-11-28T01:20:00-04:00",
-    "modificado":  "2026-11-28T01:20:00-04:00",
-    "dwc":  {
-                "basisOfRecord":  "PreservedSpecimen",
-                "occurrenceID":  "https://www.gbif.org/occurrence/1919691651",
-                "preparations":  "espécimen preservado",
-                "recordedBy":  [
-                                   {
-                                       "nombre":  "S Garrett"
-                                   }
-                               ],
-                "eventDate":  "1990-02-28",
-                "country":  "Venezuela",
-                "countryCode":  "VE",
-                "stateProvince":  "Aragua",
-                "locality":  "near 'La Trilia' on the road from Maracay to Ocumane de la Costa",
-                "decimalLatitude":  10.384444,
-                "decimalLongitude":  -67.738889,
-                "geodeticDatum":  "WGS84",
-                "localidadWikidataQid":  "Q190687",
-                "scientificName":  "Artibeus lituratus (Olfers, 1818)",
-                "kingdom":  "Animalia",
-                "phylum":  "Chordata",
-                "class":  "Mammalia",
-                "order":  "Chiroptera",
-                "family":  "Phyllostomidae",
-                "genus":  "Artibeus",
-                "specificEpithet":  "lituratus",
-                "taxonRank":  "species",
-                "taxonWikidataQid":  "Q306460"
-            }
+  "id": "b8992158-a5bf-4289-9666-e5d230b123fc",
+  "perfil": "biologico",
+  "institucion": {
+    "nombre": "Natural History Museum, London",
+    "codigo": "NHMUK",
+    "wikidataQid": "Q309388"
+  },
+  "coleccion": {
+    "nombre": "Colección de Zoología",
+    "codigo": "ZOO"
+  },
+  "numeroCatalogo": "ZD 1990.347",
+  "archivos": [
+    {
+      "id": "83a89752-8241-45eb-b0a3-32d99f17cb93",
+      "rol": "especimen",
+      "nombreOriginal": "gbif-1919691651.jpg",
+      "mime": "image/jpeg",
+      "descripcion": "Fotografía de espécimen preservado de murciélago frutero grande (Artibeus lituratus) recolectado en Aragua, Venezuela, con etiqueta de colección del Natural History Museum de Londres.",
+      "derechos": {
+        "jurisdiccion": "VE",
+        "tipoToma": "fotografia",
+        "autoriaToma": "tercero",
+        "autorToma": {
+          "nombre": "Natural History Museum, London"
+        },
+        "cesionToma": true,
+        "contenido": "natural"
+      },
+      "licencia": {
+        "id": "cc-by-4.0",
+        "versionMotor": "0.1.0",
+        "confirmadaPor": "Jcosmic",
+        "fechaConfirmacion": "2026-11-28T01:20:00-04:00",
+        "titularDerechos": "The Trustees of the Natural History Museum, London",
+        "atribucion": "Foto: Natural History Museum, London (vía GBIF, 1919691651)"
+      }
+    }
+  ],
+  "procedencia": {
+    "fuente": "importacion_gbif",
+    "metodo": "importacion",
+    "referenciaFuente": "https://www.gbif.org/occurrence/1919691651",
+    "archivoFuenteIds": [],
+    "transcritoPor": {
+      "nombre": "Jcosmic"
+    },
+    "fechaTranscripcion": "2026-11-28T01:20:00-04:00"
+  },
+  "ingreso": {
+    "forma": "colecta"
+  },
+  "revision": {
+    "estado": "aprobado",
+    "historial": [
+      {
+        "estado": "en_revision",
+        "fecha": "2026-11-28T01:20:00-04:00",
+        "persona": "Jcosmic"
+      },
+      {
+        "estado": "aprobado",
+        "fecha": "2026-11-28T01:20:00-04:00",
+        "persona": "Jcosmic",
+        "comentario": "Curado desde GBIF Venezuela con licencia libre verificada y QID de Wikidata."
+      }
+    ]
+  },
+  "notasInternas": "Registro real de GBIF Venezuela (occurrence 1919691651). Imagen: https://data.nhm.ac.uk/media/f2299dc6-0b99-4fe4-884f-f4e25805937e",
+  "creado": "2026-11-28T01:20:00-04:00",
+  "modificado": "2026-11-28T01:20:00-04:00",
+  "dwc": {
+    "basisOfRecord": "PreservedSpecimen",
+    "occurrenceID": "https://www.gbif.org/occurrence/1919691651",
+    "preparations": "espécimen preservado",
+    "recordedBy": [
+      {
+        "nombre": "S Garrett"
+      }
+    ],
+    "eventDate": "1990-02-28",
+    "country": "Venezuela",
+    "countryCode": "VE",
+    "stateProvince": "Aragua",
+    "locality": "near 'La Trilia' on the road from Maracay to Ocumane de la Costa",
+    "decimalLatitude": 10.384444,
+    "decimalLongitude": -67.738889,
+    "geodeticDatum": "WGS84",
+    "localidadWikidataQid": "Q190687",
+    "scientificName": "Artibeus lituratus (Olfers, 1818)",
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Mammalia",
+    "order": "Chiroptera",
+    "family": "Phyllostomidae",
+    "genus": "Artibeus",
+    "specificEpithet": "lituratus",
+    "taxonRank": "species",
+    "taxonWikidataQid": "Q306460"
+  }
 }

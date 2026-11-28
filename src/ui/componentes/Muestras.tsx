@@ -1,11 +1,11 @@
-/** Carga de conjuntos de demostración (ficticios y muestras reales curadas por el equipo). */
+/** Carga de conjuntos reales de demostración curados por el equipo. */
 import { useState } from 'react';
 import { precargarRegistrosJson } from '../../db/database.ts';
-import { MUESTRAS } from '../datos-demo.ts';
+import { MUESTRAS, urlImagenMuestraLocal } from '../datos-demo.ts';
 import { Boton } from './basicos.tsx';
 
 const ETIQUETA_MUESTRA: Record<string, { texto: string; clase: string }> = {
-  ejemplos: { texto: 'PRUEBA GUIADA', clase: 'border-ambar-borde bg-ambar-claro text-ambar-tinta' },
+  'muestra-rapida': { texto: '1 POR CATEGORÍA', clase: 'border-ambar-borde bg-ambar-claro text-ambar-tinta' },
   'gbif-ve': { texto: 'BIOLOGÍA · GBIF VE', clase: 'border-herbario-borde bg-herbario-claro text-herbario' },
   'cultural-ve': { texto: 'ARTE 2D · GAN VE', clase: 'border-terracota-borde bg-terracota-claro text-terracota' },
 };
@@ -19,11 +19,22 @@ export function CargarMuestras() {
     if (!m) return;
     setCargando(id);
     try {
-      const r = await precargarRegistrosJson(m.registros());
+      const r = await precargarRegistrosJson(m.registros(), async (archivoId) => {
+        const url = urlImagenMuestraLocal(archivoId);
+        if (!url) return undefined;
+        try {
+          const resp = await fetch(url);
+          if (!resp.ok) return undefined;
+          return await resp.blob();
+        } catch {
+          return undefined;
+        }
+      });
+      const textoFotos = r.imagenesCargadas > 0 ? ` y ${r.imagenesCargadas} fotos` : '';
       setResultado((x) => ({
         ...x,
         [id]:
-          `${r.importados} piezas cargadas` +
+          `${r.importados} piezas${textoFotos} cargadas` +
           (r.rechazados.length ? ` (${r.rechazados.length} no válidas omitidas)` : '') +
           '.',
       }));

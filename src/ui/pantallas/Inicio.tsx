@@ -1063,7 +1063,7 @@ function CargarDemostracion() {
   return (
     <div className="space-y-3">
       <Aviso tipo="info" titulo="¿Quieres probar la herramienta con piezas reales?">
-        Carga una muestra de especímenes biológicos de Venezuela (GBIF), pinturas de la Galería de Arte Nacional (GAN) o piezas ficticias guiadas. Más adelante podrás añadirlas o respaldarlas desde «Museo».
+        Carga una muestra rápida (1 pieza real por categoría), los especímenes biológicos y fósiles de Venezuela (GBIF) o las pinturas de la Galería de Arte Nacional (GAN). Más adelante podrás añadirlas o respaldarlas desde «Museo».
       </Aviso>
       <CargarMuestras />
     </div>

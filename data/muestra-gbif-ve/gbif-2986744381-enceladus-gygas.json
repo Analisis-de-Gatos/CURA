@@ -1,105 +1,104 @@
 {
-    "id":  "be6c84b8-38b0-4d32-97c3-b5c8afaeb80a",
-    "perfil":  "biologico",
-    "institucion":  {
-                        "nombre":  "National Museum of Natural History, Smithsonian Institution",
-                        "codigo":  "USNM"
-                    },
-    "coleccion":  {
-                      "nombre":  "Colección de Entomología",
-                      "codigo":  "ENT"
-                  },
-    "numeroCatalogo":  "USNMENT01452770",
-    "archivos":  [
-                     {
-                         "id":  "762a0da2-0a2e-4b0f-a6c5-e6ab7bc553d6",
-                         "rol":  "especimen",
-                         "nombreOriginal":  "gbif-2986744381.jpg",
-                         "mime":  "image/jpeg",
-                         "descripcion":  "Imagen original obtenida de GBIF: https://collections.nmnh.si.edu/media/?i=16462631&h=2000",
-                         "derechos":  {
-                                          "jurisdiccion":  "VE",
-                                          "tipoToma":  "fotografia",
-                                          "autoriaToma":  "tercero",
-                                          "autorToma":  {
-                                                            "nombre":  "CBG Photography Group"
-                                                        },
-                                          "cesionToma":  true,
-                                          "contenido":  "natural"
-                                      },
-                         "licencia":  {
-                                          "id":  "cc0-1.0",
-                                          "versionMotor":  "0.1.0",
-                                          "confirmadaPor":  "Jcosmic",
-                                          "fechaConfirmacion":  "2026-11-28T01:20:00-04:00"
-                                      }
-                     }
-                 ],
-    "procedencia":  {
-                        "fuente":  "importacion_gbif",
-                        "metodo":  "importacion",
-                        "referenciaFuente":  "https://www.gbif.org/occurrence/2986744381",
-                        "archivoFuenteIds":  [
-
-                                             ],
-                        "transcritoPor":  {
-                                              "nombre":  "Jcosmic"
-                                          },
-                        "fechaTranscripcion":  "2026-11-28T01:20:00-04:00"
-                    },
-    "ingreso":  {
-                    "forma":  "colecta"
-                },
-    "revision":  {
-                     "estado":  "aprobado",
-                     "historial":  [
-                                       {
-                                           "estado":  "en_revision",
-                                           "fecha":  "2026-11-28T01:20:00-04:00",
-                                           "persona":  "Jcosmic"
-                                       },
-                                       {
-                                           "estado":  "aprobado",
-                                           "fecha":  "2026-11-28T01:20:00-04:00",
-                                           "persona":  "Jcosmic",
-                                           "comentario":  "Curado desde GBIF Venezuela con licencia libre verificada y QID de Wikidata."
-                                       }
-                                   ]
-                 },
-    "notasInternas":  "Registro real de GBIF Venezuela (occurrence 2986744381). Imagen: https://collections.nmnh.si.edu/media/?i=16462631&h=2000",
-    "creado":  "2026-11-28T01:20:00-04:00",
-    "modificado":  "2026-11-28T01:20:00-04:00",
-    "dwc":  {
-                "basisOfRecord":  "PreservedSpecimen",
-                "occurrenceID":  "https://www.gbif.org/occurrence/2986744381",
-                "preparations":  "Pinned",
-                "recordedBy":  [
-                                   {
-                                       "nombre":  "T. Larsen"
-                                   },
-                                   {
-                                       "nombre":  "A. Lopera"
-                                   }
-                               ],
-                "eventDate":  "2001-06-01/2001-06-30",
-                "country":  "Venezuela",
-                "countryCode":  "VE",
-                "stateProvince":  "Bolívar",
-                "county":  "[Not Stated]",
-                "locality":  "Bolivar, Lago Guri Islands",
-                "decimalLatitude":  7.35,
-                "decimalLongitude":  -62.8667,
-                "geodeticDatum":  "WGS84",
-                "localidadWikidataQid":  "Q191164",
-                "scientificName":  "Enceladus gygas Bonelli, 1813",
-                "kingdom":  "Animalia",
-                "phylum":  "Arthropoda",
-                "class":  "Insecta",
-                "order":  "Coleoptera",
-                "family":  "Carabidae",
-                "genus":  "Enceladus",
-                "specificEpithet":  "gygas",
-                "taxonRank":  "species",
-                "taxonWikidataQid":  "Q59600257"
-            }
+  "id": "be6c84b8-38b0-4d32-97c3-b5c8afaeb80a",
+  "perfil": "biologico",
+  "institucion": {
+    "nombre": "National Museum of Natural History, Smithsonian Institution",
+    "codigo": "USNM",
+    "wikidataQid": "Q148554"
+  },
+  "coleccion": {
+    "nombre": "Colección de Entomología",
+    "codigo": "ENT"
+  },
+  "numeroCatalogo": "USNMENT01452770",
+  "archivos": [
+    {
+      "id": "762a0da2-0a2e-4b0f-a6c5-e6ab7bc553d6",
+      "rol": "especimen",
+      "nombreOriginal": "gbif-2986744381.jpg",
+      "mime": "image/jpeg",
+      "descripcion": "Fotografía de espécimen entomológico montado en alfiler del escarabajo Enceladus gygas recolectado en Bolívar, Venezuela, de la colección del Smithsonian NMNH.",
+      "derechos": {
+        "jurisdiccion": "VE",
+        "tipoToma": "fotografia",
+        "autoriaToma": "tercero",
+        "autorToma": {
+          "nombre": "CBG Photography Group"
+        },
+        "cesionToma": true,
+        "contenido": "natural"
+      },
+      "licencia": {
+        "id": "cc0-1.0",
+        "versionMotor": "0.1.0",
+        "confirmadaPor": "Jcosmic",
+        "fechaConfirmacion": "2026-11-28T01:20:00-04:00"
+      }
+    }
+  ],
+  "procedencia": {
+    "fuente": "importacion_gbif",
+    "metodo": "importacion",
+    "referenciaFuente": "https://www.gbif.org/occurrence/2986744381",
+    "archivoFuenteIds": [],
+    "transcritoPor": {
+      "nombre": "Jcosmic"
+    },
+    "fechaTranscripcion": "2026-11-28T01:20:00-04:00"
+  },
+  "ingreso": {
+    "forma": "colecta"
+  },
+  "revision": {
+    "estado": "aprobado",
+    "historial": [
+      {
+        "estado": "en_revision",
+        "fecha": "2026-11-28T01:20:00-04:00",
+        "persona": "Jcosmic"
+      },
+      {
+        "estado": "aprobado",
+        "fecha": "2026-11-28T01:20:00-04:00",
+        "persona": "Jcosmic",
+        "comentario": "Curado desde GBIF Venezuela con licencia libre verificada y QID de Wikidata."
+      }
+    ]
+  },
+  "notasInternas": "Registro real de GBIF Venezuela (occurrence 2986744381). Imagen: https://collections.nmnh.si.edu/media/?i=16462631&h=2000",
+  "creado": "2026-11-28T01:20:00-04:00",
+  "modificado": "2026-11-28T01:20:00-04:00",
+  "dwc": {
+    "basisOfRecord": "PreservedSpecimen",
+    "occurrenceID": "https://www.gbif.org/occurrence/2986744381",
+    "preparations": "Pinned",
+    "recordedBy": [
+      {
+        "nombre": "T. Larsen"
+      },
+      {
+        "nombre": "A. Lopera"
+      }
+    ],
+    "eventDate": "2001-06-01/2001-06-30",
+    "country": "Venezuela",
+    "countryCode": "VE",
+    "stateProvince": "Bolívar",
+    "county": "[Not Stated]",
+    "locality": "Bolivar, Lago Guri Islands",
+    "decimalLatitude": 7.35,
+    "decimalLongitude": -62.8667,
+    "geodeticDatum": "WGS84",
+    "localidadWikidataQid": "Q191164",
+    "scientificName": "Enceladus gygas Bonelli, 1813",
+    "kingdom": "Animalia",
+    "phylum": "Arthropoda",
+    "class": "Insecta",
+    "order": "Coleoptera",
+    "family": "Carabidae",
+    "genus": "Enceladus",
+    "specificEpithet": "gygas",
+    "taxonRank": "species",
+    "taxonWikidataQid": "Q59600257"
+  }
 }

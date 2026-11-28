@@ -195,10 +195,15 @@ export async function eliminarRegistro(id: string): Promise<void> {
 
 /**
  * Carga registros JSON (p. ej. las muestras de data/). Los inválidos no se guardan
- * y se devuelven con sus errores.
+ * y se devuelven con sus errores. Si se entrega `obtenerImagen`, también descarga y
+ * guarda los binarios faltantes en IndexedDB para uso offline y exportación ZIP.
  */
-export async function precargarRegistrosJson(datos: readonly unknown[]): Promise<{
+export async function precargarRegistrosJson(
+  datos: readonly unknown[],
+  obtenerImagen?: (archivoId: string) => Promise<Blob | undefined>,
+): Promise<{
   importados: number;
+  imagenesCargadas: number;
   rechazados: { indice: number; id?: string; errores: ErrorCampo[] }[];
 }> {
   const validos: RegistroAlmacenado[] = [];
@@ -208,8 +213,53 @@ export async function precargarRegistrosJson(datos: readonly unknown[]): Promise
     if (v.ok) validos.push(v.datos);
     else rechazados.push({ indice, id: String((d as { id?: unknown })?.id ?? ''), errores: v.errores });
   });
-  await db.registros.bulkPut(validos);
-  return { importados: validos.length, rechazados };
+
+  const binariosNuevos: BinarioArchivo[] = [];
+  const ahora = new Date().toISOString();
+
+  if (obtenerImagen && validos.length > 0) {
+    const tareas: Promise<void>[] = [];
+    for (const r of validos) {
+      for (const a of r.archivos) {
+        tareas.push(
+          (async () => {
+            const existente = await db.binarios.get(a.id);
+            if (existente) return;
+            const blob = await obtenerImagen(a.id).catch(() => undefined);
+            if (!blob || blob.size === 0) return;
+            try {
+              const p = await procesarArchivoCapturado(blob);
+              a.sha256 ??= p.sha256;
+              a.tamanoBytes ??= p.tamanoBytes;
+              binariosNuevos.push({
+                archivoId: a.id,
+                registroId: r.id,
+                original: p.original,
+                miniatura: p.miniatura,
+                actualizadoEn: ahora,
+              });
+            } catch {
+              a.tamanoBytes ??= blob.size;
+              binariosNuevos.push({
+                archivoId: a.id,
+                registroId: r.id,
+                original: blob,
+                miniatura: blob,
+                actualizadoEn: ahora,
+              });
+            }
+          })(),
+        );
+      }
+    }
+    await Promise.all(tareas);
+  }
+
+  await db.transaction('rw', db.registros, db.binarios, async () => {
+    await db.registros.bulkPut(validos);
+    if (binariosNuevos.length > 0) await db.binarios.bulkPut(binariosNuevos);
+  });
+  return { importados: validos.length, imagenesCargadas: binariosNuevos.length, rechazados };
 }
 
 /** Guarda la configuración del museo. Lanza `ErrorValidacion` si es inválida. */

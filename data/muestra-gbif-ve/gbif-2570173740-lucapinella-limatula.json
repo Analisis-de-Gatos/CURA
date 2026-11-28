@@ -1,99 +1,98 @@
 {
-    "id":  "90289a4a-5ab3-4e2c-8df0-08469a031dba",
-    "perfil":  "biologico",
-    "institucion":  {
-                        "nombre":  "Natural History Museum Rotterdam",
-                        "codigo":  "NMR"
-                    },
-    "coleccion":  {
-                      "nombre":  "Colección de Moluscos",
-                      "codigo":  "NMR_Collection"
-                  },
-    "numeroCatalogo":  "NMR993000100351",
-    "archivos":  [
-                     {
-                         "id":  "5b9dd131-7fc4-4a1b-ba84-f11059091f78",
-                         "rol":  "especimen",
-                         "nombreOriginal":  "gbif-2570173740.jpg",
-                         "mime":  "image/jpeg",
-                         "descripcion":  "Imagen original obtenida de GBIF: https://www.nmr-pics.nl/PICTURES/NMR993000100351A.jpg",
-                         "derechos":  {
-                                          "jurisdiccion":  "VE",
-                                          "tipoToma":  "fotografia",
-                                          "autoriaToma":  "tercero",
-                                          "autorToma":  {
-                                                            "nombre":  "Joop Trausel | Frans Slieker"
-                                                        },
-                                          "cesionToma":  true,
-                                          "contenido":  "natural"
-                                      },
-                         "licencia":  {
-                                          "id":  "cc-by-4.0",
-                                          "versionMotor":  "0.1.0",
-                                          "confirmadaPor":  "Jcosmic",
-                                          "fechaConfirmacion":  "2026-11-28T01:20:00-04:00",
-                                          "titularDerechos":  "Natural History Museum Rotterdam",
-                                          "atribucion":  "Foto: Joop Trausel | Frans Slieker / Natural History Museum Rotterdam (vía GBIF, 2570173740)"
-                                      }
-                     }
-                 ],
-    "procedencia":  {
-                        "fuente":  "importacion_gbif",
-                        "metodo":  "importacion",
-                        "referenciaFuente":  "https://www.gbif.org/occurrence/2570173740",
-                        "archivoFuenteIds":  [
-
-                                             ],
-                        "transcritoPor":  {
-                                              "nombre":  "Jcosmic"
-                                          },
-                        "fechaTranscripcion":  "2026-11-28T01:20:00-04:00"
-                    },
-    "ingreso":  {
-                    "forma":  "colecta"
-                },
-    "revision":  {
-                     "estado":  "aprobado",
-                     "historial":  [
-                                       {
-                                           "estado":  "en_revision",
-                                           "fecha":  "2026-11-28T01:20:00-04:00",
-                                           "persona":  "Jcosmic"
-                                       },
-                                       {
-                                           "estado":  "aprobado",
-                                           "fecha":  "2026-11-28T01:20:00-04:00",
-                                           "persona":  "Jcosmic",
-                                           "comentario":  "Curado desde GBIF Venezuela con licencia libre verificada y QID de Wikidata."
-                                       }
-                                   ]
-                 },
-    "notasInternas":  "Registro real de GBIF Venezuela (occurrence 2570173740). Imagen: https://www.nmr-pics.nl/PICTURES/NMR993000100351A.jpg",
-    "creado":  "2026-11-28T01:20:00-04:00",
-    "modificado":  "2026-11-28T01:20:00-04:00",
-    "dwc":  {
-                "basisOfRecord":  "PreservedSpecimen",
-                "occurrenceID":  "https://www.gbif.org/occurrence/2570173740",
-                "preparations":  "shell(s) air dried",
-                "eventDate":  "2013-04",
-                "country":  "Venezuela",
-                "countryCode":  "VE",
-                "stateProvince":  "Nueva Esparta",
-                "locality":  "Isla Margarita, Punta de Piedras",
-                "decimalLatitude":  10.898,
-                "decimalLongitude":  -64.094,
-                "geodeticDatum":  "WGS84",
-                "coordinateUncertaintyInMeters":  111,
-                "localidadWikidataQid":  "Q204876",
-                "scientificName":  "Lucapinella limatula (Reeve, 1850)",
-                "kingdom":  "Animalia",
-                "phylum":  "Mollusca",
-                "class":  "Gastropoda",
-                "order":  "Lepetellida",
-                "family":  "Fissurellidae",
-                "genus":  "Lucapinella",
-                "specificEpithet":  "limatula",
-                "taxonRank":  "species",
-                "taxonWikidataQid":  "Q3141907"
-            }
+  "id": "90289a4a-5ab3-4e2c-8df0-08469a031dba",
+  "perfil": "biologico",
+  "institucion": {
+    "nombre": "Natural History Museum Rotterdam",
+    "codigo": "NMR",
+    "wikidataQid": "Q3311591"
+  },
+  "coleccion": {
+    "nombre": "Colección de Moluscos",
+    "codigo": "NMR_Collection"
+  },
+  "numeroCatalogo": "NMR993000100351",
+  "archivos": [
+    {
+      "id": "5b9dd131-7fc4-4a1b-ba84-f11059091f78",
+      "rol": "especimen",
+      "nombreOriginal": "gbif-2570173740.jpg",
+      "mime": "image/jpeg",
+      "descripcion": "Fotografía de concha seca de molusco marino Lucapinella limatula recolectada en Nueva Esparta, Venezuela, de la colección de moluscos del Natural History Museum Rotterdam.",
+      "derechos": {
+        "jurisdiccion": "VE",
+        "tipoToma": "fotografia",
+        "autoriaToma": "tercero",
+        "autorToma": {
+          "nombre": "Joop Trausel | Frans Slieker"
+        },
+        "cesionToma": true,
+        "contenido": "natural"
+      },
+      "licencia": {
+        "id": "cc-by-4.0",
+        "versionMotor": "0.1.0",
+        "confirmadaPor": "Jcosmic",
+        "fechaConfirmacion": "2026-11-28T01:20:00-04:00",
+        "titularDerechos": "Natural History Museum Rotterdam",
+        "atribucion": "Foto: Joop Trausel | Frans Slieker / Natural History Museum Rotterdam (vía GBIF, 2570173740)"
+      }
+    }
+  ],
+  "procedencia": {
+    "fuente": "importacion_gbif",
+    "metodo": "importacion",
+    "referenciaFuente": "https://www.gbif.org/occurrence/2570173740",
+    "archivoFuenteIds": [],
+    "transcritoPor": {
+      "nombre": "Jcosmic"
+    },
+    "fechaTranscripcion": "2026-11-28T01:20:00-04:00"
+  },
+  "ingreso": {
+    "forma": "colecta"
+  },
+  "revision": {
+    "estado": "aprobado",
+    "historial": [
+      {
+        "estado": "en_revision",
+        "fecha": "2026-11-28T01:20:00-04:00",
+        "persona": "Jcosmic"
+      },
+      {
+        "estado": "aprobado",
+        "fecha": "2026-11-28T01:20:00-04:00",
+        "persona": "Jcosmic",
+        "comentario": "Curado desde GBIF Venezuela con licencia libre verificada y QID de Wikidata."
+      }
+    ]
+  },
+  "notasInternas": "Registro real de GBIF Venezuela (occurrence 2570173740). Imagen: https://www.nmr-pics.nl/PICTURES/NMR993000100351A.jpg",
+  "creado": "2026-11-28T01:20:00-04:00",
+  "modificado": "2026-11-28T01:20:00-04:00",
+  "dwc": {
+    "basisOfRecord": "PreservedSpecimen",
+    "occurrenceID": "https://www.gbif.org/occurrence/2570173740",
+    "preparations": "shell(s) air dried",
+    "eventDate": "2013-04",
+    "country": "Venezuela",
+    "countryCode": "VE",
+    "stateProvince": "Nueva Esparta",
+    "locality": "Isla Margarita, Punta de Piedras",
+    "decimalLatitude": 10.898,
+    "decimalLongitude": -64.094,
+    "geodeticDatum": "WGS84",
+    "coordinateUncertaintyInMeters": 111,
+    "localidadWikidataQid": "Q204876",
+    "scientificName": "Lucapinella limatula (Reeve, 1850)",
+    "kingdom": "Animalia",
+    "phylum": "Mollusca",
+    "class": "Gastropoda",
+    "order": "Lepetellida",
+    "family": "Fissurellidae",
+    "genus": "Lucapinella",
+    "specificEpithet": "limatula",
+    "taxonRank": "species",
+    "taxonWikidataQid": "Q3141907"
+  }
 }
