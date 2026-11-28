@@ -159,7 +159,7 @@ async function llamarWikidata(
   params: URLSearchParams,
   fetchFn: typeof fetch,
 ): Promise<unknown> {
-  const apiUrl = `${ENTORNOS_WIKIMEDIA[sesion.entorno].wikidataApiUrl}?origin=*`;
+  const apiUrl = `${ENTORNOS_WIKIMEDIA[sesion.entorno].wikidataApiUrl}?crossorigin=`;
   const resp = await fetchFn(apiUrl, {
     method: 'POST',
     headers: {

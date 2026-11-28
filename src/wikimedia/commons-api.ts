@@ -52,7 +52,7 @@ async function llamarCommonsForm(
   params: URLSearchParams,
   fetchFn: typeof fetch,
 ): Promise<unknown> {
-  const apiUrl = `${ENTORNOS_WIKIMEDIA[sesion.entorno].commonsApiUrl}?origin=*`;
+  const apiUrl = `${ENTORNOS_WIKIMEDIA[sesion.entorno].commonsApiUrl}?crossorigin=`;
   const resp = await fetchFn(apiUrl, {
     method: 'POST',
     headers: {
@@ -147,7 +147,7 @@ export async function subirArchivoACommons(
   form.append('token', csrf);
   form.append('file', entrada.blob, entrada.nombreArchivo);
 
-  const apiUrl = `${ENTORNOS_WIKIMEDIA[sesion.entorno].commonsApiUrl}?origin=*`;
+  const apiUrl = `${ENTORNOS_WIKIMEDIA[sesion.entorno].commonsApiUrl}?crossorigin=`;
   const resp = await fetchFn(apiUrl, {
     method: 'POST',
     headers: { Authorization: `Bearer ${sesion.accessToken}` },
