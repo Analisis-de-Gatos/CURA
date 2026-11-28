@@ -116,7 +116,7 @@ function NuevaPieza({ config }: { config: ConfiguracionMuseo }) {
     try {
       const registro = nuevoRegistro(config, coleccion ? { coleccion } : { perfil: 'biologico' });
       const id = await guardarRegistro(registro);
-      navegar({ pantalla: 'pieza', id });
+      navegar({ pantalla: 'pieza', id, paso: 'fotos' });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudo crear la pieza.');
     }

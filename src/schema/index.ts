@@ -10,6 +10,7 @@ configurarZodEnEspanol();
 export * from './comun/primitivos.ts';
 export * from './comun/vocabularios.ts';
 export * from './comun/errores.ts';
+export * from './comun/normalizacion.ts';
 
 export * from './derechos/licencias.ts';
 export * from './derechos/jurisdicciones.ts';
@@ -21,7 +22,7 @@ export * from './nucleo/procedencia.ts';
 export * from './nucleo/revision.ts';
 export * from './nucleo/museo.ts';
 export {
-  VERSION_ESQUEMA, institucion, coleccion, enlaces, camposBase, REQUISITOS_BASE, RECOMENDADOS_BASE,
+  VERSION_ESQUEMA, institucion, coleccion, enlaces, camposBase, REQUISITOS_BASE, RECOMENDADOS_BASE, requisitosIncumplidos,
   type Requisito,
 } from './nucleo/registro.ts';
 

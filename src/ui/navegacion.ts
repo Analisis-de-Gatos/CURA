@@ -4,22 +4,28 @@
  */
 import { useEffect, useState } from 'react';
 
+export const PASOS_PIEZA = ['fotos', 'ficha', 'datos', 'derechos', 'revisar'] as const;
+export type PasoPieza = (typeof PASOS_PIEZA)[number];
+
 export type Ruta =
   | { pantalla: 'inicio' }
-  | { pantalla: 'pieza'; id: string }
+  | { pantalla: 'pieza'; id: string; paso: PasoPieza }
   | { pantalla: 'configuracion' }
   | { pantalla: 'exportar' }
   | { pantalla: 'ayuda' };
 
 export function leerRuta(hash: string): Ruta {
-  const [, pantalla, id] = hash.replace(/^#/, '').split('/');
-  if (pantalla === 'pieza' && id) return { pantalla: 'pieza', id: decodeURIComponent(id) };
+  const [, pantalla, id, paso] = hash.replace(/^#/, '').split('/');
+  if (pantalla === 'pieza' && id) {
+    const p = (PASOS_PIEZA as readonly string[]).includes(paso ?? '') ? (paso as PasoPieza) : 'revisar';
+    return { pantalla: 'pieza', id: decodeURIComponent(id), paso: p };
+  }
   if (pantalla === 'configuracion' || pantalla === 'exportar' || pantalla === 'ayuda') return { pantalla };
   return { pantalla: 'inicio' };
 }
 
 export function rutaAHash(r: Ruta): string {
-  return r.pantalla === 'pieza' ? `#/pieza/${encodeURIComponent(r.id)}` : `#/${r.pantalla}`;
+  return r.pantalla === 'pieza' ? `#/pieza/${encodeURIComponent(r.id)}/${r.paso}` : `#/${r.pantalla}`;
 }
 
 export function navegar(r: Ruta): void {

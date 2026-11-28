@@ -89,7 +89,7 @@ function activa(ruta: Ruta, pantalla: Ruta['pantalla']): boolean {
 function Contenido({ ruta, config }: { ruta: Ruta; config: NonNullable<Awaited<ReturnType<typeof obtenerConfiguracionActiva>>> }) {
   switch (ruta.pantalla) {
     case 'pieza':
-      return <Pieza id={ruta.id} />;
+      return <Pieza id={ruta.id} paso={ruta.paso} config={config} />;
     case 'configuracion':
       return <PrimerUso configuracionActual={config} />;
     case 'exportar':

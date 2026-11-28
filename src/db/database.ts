@@ -151,6 +151,11 @@ export async function obtenerMiniatura(archivoId: string): Promise<Blob | undefi
   return bin?.miniatura;
 }
 
+/** Imagen original (para verla en grande, p. ej. la ficha mientras se transcribe). */
+export async function obtenerOriginal(archivoId: string): Promise<Blob | undefined> {
+  return (await db.binarios.get(archivoId))?.original;
+}
+
 /** Bytes originales de las imágenes, por id de archivo (para el paquete de exportación). */
 export async function obtenerImagenesOriginales(registroIds: readonly string[]): Promise<Map<string, Uint8Array>> {
   const binarios = await db.binarios.where('registroId').anyOf([...registroIds]).toArray();

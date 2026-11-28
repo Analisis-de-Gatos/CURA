@@ -71,6 +71,29 @@ function tituloDe(esquema: Esquema | undefined): string | undefined {
   return undefined;
 }
 
+/** Título y descripción (`.meta()`) del campo en esa ruta, para etiquetas y ayudas de formularios. */
+export function metaDeRuta(ruta: readonly PropertyKey[], esquemaRaiz: Esquema): { titulo?: string; ayuda?: string } {
+  let esquema: Esquema | undefined = esquemaRaiz;
+  for (const clave of ruta) esquema = subesquema(esquema, clave);
+  let actual: Esquema | undefined = esquema;
+  let titulo: string | undefined;
+  let ayuda: string | undefined;
+  for (let i = 0; i < 10 && actual; i++) {
+    const meta = actual.meta();
+    titulo ??= typeof meta?.title === 'string' ? meta.title : undefined;
+    ayuda ??= typeof meta?.description === 'string' ? meta.description : undefined;
+    if (
+      actual instanceof z.ZodOptional ||
+      actual instanceof z.ZodNullable ||
+      actual instanceof z.ZodDefault ||
+      actual instanceof z.ZodPrefault
+    ) {
+      actual = actual.unwrap() as Esquema;
+    } else break;
+  }
+  return { ...(titulo ? { titulo } : {}), ...(ayuda ? { ayuda } : {}) };
+}
+
 /**
  * Nombre legible de un campo a partir de su ruta. Muestra el nombre del campo y,
  * si está dentro de una lista, la lista y la posición:
