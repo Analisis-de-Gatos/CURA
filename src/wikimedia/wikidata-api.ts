@@ -207,16 +207,25 @@ export async function buscarExistenteWikidata(
 async function obtenerCsrfTokenWikidata(sesion: SesionWikimedia, fetchFn: typeof fetch): Promise<string> {
   const params = new URLSearchParams({
     action: 'query',
-    meta: 'tokens',
+    meta: 'tokens|userinfo',
     type: 'csrf',
     format: 'json',
     formatversion: '2',
   });
   const data = (await llamarWikidata(sesion, params, fetchFn)) as {
-    query?: { tokens?: { csrftoken?: string } };
+    query?: {
+      tokens?: { csrftoken?: string };
+      userinfo?: { anon?: boolean; name?: string };
+    };
     error?: { info?: string };
   };
+  const host = ENTORNOS_WIKIMEDIA[sesion.entorno].wikidataHost;
   const token = data.query?.tokens?.csrftoken;
+  if (data.query?.userinfo?.anon || token === '+\\') {
+    throw new Error(
+      `Tu cuenta (${sesion.usuario}) todavía no está activada en ${host}. Abre https://${host}/wiki/Special:UserLogin una sola vez con tu cuenta de Wikimedia y luego pulsa «Continuar subida».`,
+    );
+  }
   if (!token) throw new Error(data.error?.info || 'No se pudo obtener el token CSRF de Wikidata.');
   return token;
 }
@@ -230,11 +239,19 @@ export async function publicarEnWikidata(
   entrada: EntradaPublicacionWikidata,
   fetchFn: typeof fetch = fetch,
 ): Promise<ResultadoPublicacionWikidata> {
+  const esPruebas = sesion.entorno === 'pruebas';
   const qidPrevio =
-    entrada.qidExistente || (await buscarExistenteWikidata(sesion, entrada.numeroCatalogo, entrada.coleccionQid, fetchFn)) || undefined;
+    entrada.qidExistente ||
+    (esPruebas ? undefined : await buscarExistenteWikidata(sesion, entrada.numeroCatalogo, entrada.coleccionQid, fetchFn)) ||
+    undefined;
 
   const csrf = await obtenerCsrfTokenWikidata(sesion, fetchFn);
-  const payload = construirPayloadWbeditentity(entrada);
+  const payloadCompleto = construirPayloadWbeditentity(entrada);
+  // En test.wikidata.org los identificadores P/Q difieren de Wikidata real (p. ej. P18 es fecha, P31 es URL),
+  // por lo que en pruebas publicamos etiquetas y descripciones para validar el flujo real sin choques de esquema.
+  const payload = esPruebas
+    ? { labels: payloadCompleto.labels, descriptions: payloadCompleto.descriptions }
+    : payloadCompleto;
 
   const params = new URLSearchParams({
     action: 'wbeditentity',

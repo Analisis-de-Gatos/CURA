@@ -168,10 +168,11 @@ export default {
       const contentType = request.headers.get('Content-Type');
       if (contentType) headersReenvio.set('Content-Type', contentType);
 
+      const cuerpo = await request.arrayBuffer();
       const resp = await fetch(destino, {
         method: 'POST',
         headers: headersReenvio,
-        body: request.body,
+        body: cuerpo,
       });
 
       const texto = await resp.text();

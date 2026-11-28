@@ -97,6 +97,9 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
   const [ejecutando, setEjecutando] = useState(false);
   const [progresoLote, setProgresoLote] = useState<{ actual: number; total: number } | null>(null);
   const [errorAccion, setErrorAccion] = useState<string>();
+  const [wikisPendientesActivar, setWikisPendientesActivar] = useState<Array<{ host: string; urlLogin: string }>>([]);
+  const [verificandoPerfiles, setVerificandoPerfiles] = useState(false);
+  const [marcaVerificacion, setMarcaVerificacion] = useState(0);
 
   useEffect(() => {
     const actualizarRed = () => setEnLinea(navigator.onLine);
@@ -136,6 +139,60 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
   const infoEntorno = ENTORNOS_WIKIMEDIA[entorno];
   const sesionValida = Boolean(sesion) && sesion?.entorno === entorno;
   const requiereConfirmacionPublica = entorno === 'produccion';
+
+  // Comprobar si la cuenta global de Wikimedia ya tiene perfil local creado en los wikis destino (SUL CentralAuth).
+  useEffect(() => {
+    if (!sesionValida || !sesion || !enLinea || sesion.usuario === 'Usuario Wikimedia') {
+      setWikisPendientesActivar([]);
+      return;
+    }
+    let cancelado = false;
+    const comprobar = async () => {
+      setVerificandoPerfiles(true);
+      try {
+        const objetivos = [
+          {
+            host: infoEntorno.commonsHost,
+            apiUrl: infoEntorno.commonsApiUrl,
+            urlLogin: `${infoEntorno.commonsWikiUrl}Special:UserLogin`,
+          },
+          {
+            host: infoEntorno.wikidataHost,
+            apiUrl: infoEntorno.wikidataApiUrl,
+            urlLogin: `${infoEntorno.wikidataWikiUrl}Special:UserLogin`,
+          },
+        ];
+        const resultados = await Promise.all(
+          objetivos.map(async (obj) => {
+            try {
+              const u = `${obj.apiUrl}?action=query&list=users&ususers=${encodeURIComponent(sesion.usuario)}&format=json&formatversion=2&origin=*`;
+              const resp = await fetch(u);
+              if (!resp.ok) return null;
+              const data = (await resp.json()) as { query?: { users?: Array<{ missing?: boolean }> } };
+              const falta = Boolean(data.query?.users?.[0]?.missing);
+              return falta ? { host: obj.host, urlLogin: obj.urlLogin } : null;
+            } catch {
+              return null;
+            }
+          }),
+        );
+        if (!cancelado) {
+          setWikisPendientesActivar(resultados.filter((x): x is { host: string; urlLogin: string } => x !== null));
+        }
+      } finally {
+        if (!cancelado) setVerificandoPerfiles(false);
+      }
+    };
+    void comprobar();
+    const alVolver = () => {
+      void comprobar();
+    };
+    window.addEventListener('focus', alVolver);
+    return () => {
+      cancelado = true;
+      window.removeEventListener('focus', alVolver);
+    };
+  }, [sesionValida, sesion, enLinea, infoEntorno, marcaVerificacion]);
 
   const evaluaciones = useMemo(
     () =>
@@ -384,39 +441,75 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
         </div>
 
         {sesionValida && sesion ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-herbario-borde bg-herbario-claro/55 px-4 py-3.5">
-            <div className="space-y-0.5">
-              <p className="text-base font-bold text-tinta">
-                Conectado como <span className="font-mono text-herbario">{sesion.usuario}</span>
-              </p>
-              <p className="text-sm text-tinta-suave">
-                Destino: <strong>{infoEntorno.commonsHost}</strong> · Tu sesión se cierra al cerrar esta pestaña.{' '}
-                {urlSubidasUsuario && (
-                  <>
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-herbario-borde bg-herbario-claro/55 px-4 py-3.5">
+              <div className="space-y-0.5">
+                <p className="text-base font-bold text-tinta">
+                  Conectado como <span className="font-mono text-herbario">{sesion.usuario}</span>
+                </p>
+                <p className="text-sm text-tinta-suave">
+                  Destino: <strong>{infoEntorno.commonsHost}</strong> · Tu sesión se cierra al cerrar esta pestaña.{' '}
+                  {urlSubidasUsuario && (
+                    <>
+                      <a
+                        href={urlSubidasUsuario}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-semibold text-herbario underline decoration-herbario/45 underline-offset-4 hover:text-tinta"
+                      >
+                        Ver mis subidas en Commons ↗
+                      </a>
+                      {' · '}
+                    </>
+                  )}
+                  <a
+                    href={infoEntorno.revocarAccesoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-herbario underline decoration-herbario/45 underline-offset-4 hover:text-tinta"
+                  >
+                    Administrar permisos ↗
+                  </a>
+                </p>
+              </div>
+              <Boton variante="secundario" className="min-h-11 px-4" onClick={desconectar}>
+                Cerrar sesión
+              </Boton>
+            </div>
+
+            {wikisPendientesActivar.length > 0 && (
+              <Aviso
+                tipo="alerta"
+                titulo="Paso único de Wikimedia: activa tu cuenta en este wiki antes de subir"
+              >
+                <p className="text-sm leading-relaxed text-tinta">
+                  Tu cuenta global <strong className="font-mono">{sesion.usuario}</strong> todavía nunca ha entrado a{' '}
+                  {wikisPendientesActivar.map((w) => w.host).join(' ni a ')}. Wikimedia exige abrir cada wiki{' '}
+                  <strong>una sola vez</strong> con tu sesión iniciada para crear tu perfil local allí; al volver a esta pestaña se verificará solo.
+                </p>
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  {wikisPendientesActivar.map((w) => (
                     <a
-                      href={urlSubidasUsuario}
+                      key={w.host}
+                      href={w.urlLogin}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-semibold text-herbario underline decoration-herbario/45 underline-offset-4 hover:text-tinta"
+                      className="inline-flex min-h-9 items-center rounded-lg border border-ambar-borde bg-marfil px-3 text-xs font-semibold text-tinta transition-colors hover:border-herbario hover:text-herbario"
                     >
-                      Ver mis subidas en Commons ↗
+                      Activar perfil en {w.host} ↗
                     </a>
-                    {' · '}
-                  </>
-                )}
-                <a
-                  href={infoEntorno.revocarAccesoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-semibold text-herbario underline decoration-herbario/45 underline-offset-4 hover:text-tinta"
-                >
-                  Administrar permisos ↗
-                </a>
-              </p>
-            </div>
-            <Boton variante="secundario" className="min-h-11 px-4" onClick={desconectar}>
-              Cerrar sesión
-            </Boton>
+                  ))}
+                  <button
+                    type="button"
+                    disabled={verificandoPerfiles}
+                    onClick={() => setMarcaVerificacion((n) => n + 1)}
+                    className="inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-herbario-borde bg-herbario-claro px-3 text-xs font-semibold text-herbario hover:bg-herbario hover:text-marfil disabled:opacity-50"
+                  >
+                    {verificandoPerfiles ? 'Comprobando…' : 'Ya los abrí, comprobar'}
+                  </button>
+                </div>
+              </Aviso>
+            )}
           </div>
         ) : (
           <div className="space-y-4 rounded-xl border border-borde bg-papel/65 p-4">

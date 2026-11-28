@@ -25,7 +25,10 @@ interface RespuestaAllImages {
 }
 
 interface RespuestaTokens {
-  query?: { tokens?: { csrftoken?: string } };
+  query?: {
+    tokens?: { csrftoken?: string };
+    userinfo?: { anon?: boolean; name?: string };
+  };
   error?: { code?: string; info?: string };
 }
 
@@ -97,14 +100,20 @@ export async function buscarDuplicadoCommonsPorSha1(
 async function obtenerCsrfTokenCommons(sesion: SesionWikimedia, fetchFn: typeof fetch): Promise<string> {
   const params = new URLSearchParams({
     action: 'query',
-    meta: 'tokens',
+    meta: 'tokens|userinfo',
     type: 'csrf',
     format: 'json',
     formatversion: '2',
   });
   const data = (await llamarCommonsForm(sesion, params, fetchFn)) as RespuestaTokens;
+  const host = ENTORNOS_WIKIMEDIA[sesion.entorno].commonsHost;
   const token = data.query?.tokens?.csrftoken;
-  if (!token) throw new Error(data.error?.info || 'No se pudo obtener el token CSRF de Wikimedia Commons.');
+  if (data.query?.userinfo?.anon || token === '+\\') {
+    throw new Error(
+      `Tu cuenta (${sesion.usuario}) todavía no está activada en ${host}. Abre https://${host}/wiki/Special:UserLogin una sola vez con tu cuenta de Wikimedia y luego pulsa «Continuar subida».`,
+    );
+  }
+  if (!token) throw new Error(data.error?.info || 'No se pudo obtener el token CSRF de Wikimedia.');
   return token;
 }
 
