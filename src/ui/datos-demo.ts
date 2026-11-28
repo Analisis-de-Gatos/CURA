@@ -11,6 +11,18 @@ const diccionarios = import.meta.glob<unknown>('/data/wikidata/diccionario.json'
 const muestraGbif = import.meta.glob<unknown>('/data/muestra-gbif-ve/gbif-*.json', { eager: true, import: 'default' });
 const muestraCultural = import.meta.glob<unknown>('/data/muestra-cultural-ve/gan-*.json', { eager: true, import: 'default' });
 
+const IDS_IMAGENES_LOCALES = new Set<string>(
+  [...Object.values(muestraGbif), ...Object.values(muestraCultural)].flatMap((dato) => {
+    const archivos = (dato as { archivos?: Array<{ id?: string }> })?.archivos;
+    return Array.isArray(archivos) ? archivos.map((a) => a.id).filter((id): id is string => Boolean(id)) : [];
+  }),
+);
+
+/** Ruta estática en `public/muestras/` si el archivo pertenece a una muestra real con imagen empaquetada. */
+export function urlImagenMuestraLocal(archivoId: string): string | undefined {
+  return IDS_IMAGENES_LOCALES.has(archivoId) ? `./muestras/${archivoId}.jpg` : undefined;
+}
+
 const ordenados = (m: Record<string, unknown>, filtro: (ruta: string) => boolean = () => true) =>
   Object.entries(m)
     .filter(([ruta]) => filtro(ruta))

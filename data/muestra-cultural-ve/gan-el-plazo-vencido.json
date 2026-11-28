@@ -1,120 +1,127 @@
 {
-    "id":  "398210b9-1a97-40dc-8d28-d35daa516037",
-    "perfil":  "cultural",
-    "institucion":  {
-                        "nombre":  "Galería de Arte Nacional",
-                        "codigo":  "GAN",
-                        "wikidataQid":  "Q212281"
-                    },
-    "coleccion":  {
-                      "nombre":  "Colección de Pintura Venezolana del Siglo XIX",
-                      "codigo":  "PINT-XIX"
-                  },
-    "numeroCatalogo":  "GAN-CR-1887-01",
-    "archivos":  [
-                     {
-                         "id":  "cb685448-e4b7-4f79-9254-daeb08f13cc8",
-                         "rol":  "especimen",
-                         "nombreOriginal":  "Cristobal Rojas 2001 001.jpg",
-                         "mime":  "image/jpeg",
-                         "descripcion":  "Escena interior con claroscuro marcado en la que una familia humilde recibe la noticia de un cobro vencido en una habitación de paredes oscuras.",
-                         "derechos":  {
-                                          "jurisdiccion":  "VE",
-                                          "tipoToma":  "reproduccion_plana",
-                                          "autoriaToma":  "tercero",
-                                          "cesionToma":  true,
-                                          "contenido":  "obra_2d",
-                                          "autorContenido":  {
-                                                                 "tipo":  "persona",
-                                                                 "nombre":  "Cristóbal Rojas",
-                                                                 "anioFallecimiento":  1890,
-                                                                 "anioCreacion":  1887
-                                                             }
-                                      },
-                         "licencia":  {
-                                          "id":  "dominio-publico",
-                                          "versionMotor":  "0.1.0",
-                                          "confirmadaPor":  "Jcosmic",
-                                          "fechaConfirmacion":  "2026-11-28T02:20:00-04:00"
-                                      },
-                         "nombreCommons":  "Cristobal Rojas 2001 001.jpg",
-                         "urlCommons":  "https://commons.wikimedia.org/wiki/File:Cristobal_Rojas_2001_001.jpg"
-                     }
-                 ],
-    "procedencia":  {
-                        "fuente":  "otra",
-                        "metodo":  "transcripcion_manual",
-                        "referenciaFuente":  "https://www.wikidata.org/wiki/Q139795842",
-                        "archivoFuenteIds":  [
-
-                                             ],
-                        "transcritoPor":  {
-                                              "nombre":  "Jcosmic"
-                                          },
-                        "fechaTranscripcion":  "2026-11-28T02:20:00-04:00"
-                    },
-    "ingreso":  {
-                    "forma":  "transferencia"
-                },
-    "revision":  {
-                     "estado":  "aprobado",
-                     "historial":  [
-                                       {
-                                           "estado":  "en_revision",
-                                           "fecha":  "2026-11-28T02:20:00-04:00",
-                                           "persona":  "Jcosmic"
-                                       },
-                                       {
-                                           "estado":  "aprobado",
-                                           "fecha":  "2026-11-28T02:20:00-04:00",
-                                           "persona":  "Jcosmic",
-                                           "comentario":  "Obra venezolana en dominio público verificada en Wikidata y Wikimedia Commons (\u003e125 años post mortem)."
-                                       }
-                                   ]
-                 },
-    "enlaces":  {
-                    "wikidataQid":  "Q139795842"
-                },
-    "notasInternas":  "Muestra cultural real de pintura venezolana en dominio público (Wikidata Q139795842). Incluye descripción accesible (texto alternativo) en archivos[0].descripcion.",
-    "creado":  "2026-11-28T02:20:00-04:00",
-    "modificado":  "2026-11-28T02:20:00-04:00",
-    "dc":  {
-               "type":  "pintura",
-               "title":  "El plazo vencido",
-               "description":  "Pintura al óleo sobre lienzo de Cristóbal Rojas (1887) que representa una escena dramática de desalojo familiar en un interior humilde de finales del siglo XIX.",
-               "creator":  [
-                               {
-                                   "nombre":  "Cristóbal Rojas",
-                                   "wikidataQid":  "Q655986",
-                                   "rol":  "pintor",
-                                   "anioNacimiento":  1857,
-                                   "anioFallecimiento":  1890
-                               }
-                           ],
-               "created":  "1887",
-               "medium":  [
-                              {
-                                  "nombre":  "óleo",
-                                  "wikidataQid":  "Q296955"
-                              },
-                              {
-                                  "nombre":  "lienzo",
-                                  "wikidataQid":  "Q12321255"
-                              }
-                          ],
-               "extent":  [
-
-                          ],
-               "subject":  [
-                               "pintura venezolana",
-                               "realismo social",
-                               "siglo XIX",
-                               "Cristóbal Rojas",
-                               "Galería de Arte Nacional"
-                           ],
-               "tecnicas":  [
-                                "pintura al óleo"
-                            ],
-               "tipoWikidataQid":  "Q3305213"
-           }
+  "id": "398210b9-1a97-40dc-8d28-d35daa516037",
+  "perfil": "cultural",
+  "institucion": {
+    "nombre": "Galería de Arte Nacional",
+    "codigo": "GAN",
+    "wikidataQid": "Q212281"
+  },
+  "coleccion": {
+    "nombre": "Colección de Pintura Venezolana del Siglo XIX",
+    "codigo": "PINT-XIX"
+  },
+  "numeroCatalogo": "GAN-CR-1887-01",
+  "archivos": [
+    {
+      "id": "cb685448-e4b7-4f79-9254-daeb08f13cc8",
+      "rol": "especimen",
+      "nombreOriginal": "Cristobal Rojas 2001 001.jpg",
+      "mime": "image/jpeg",
+      "descripcion": "Escena interior con claroscuro marcado en la que una familia humilde recibe la noticia de un cobro vencido en una habitación de paredes oscuras.",
+      "derechos": {
+        "jurisdiccion": "VE",
+        "tipoToma": "reproduccion_plana",
+        "autoriaToma": "tercero",
+        "cesionToma": true,
+        "contenido": "obra_2d",
+        "autorContenido": {
+          "tipo": "persona",
+          "nombre": "Cristóbal Rojas",
+          "anioFallecimiento": 1890,
+          "anioCreacion": 1887
+        }
+      },
+      "licencia": {
+        "id": "dominio-publico",
+        "versionMotor": "0.1.0",
+        "confirmadaPor": "Jcosmic",
+        "fechaConfirmacion": "2026-11-28T02:20:00-04:00"
+      },
+      "nombreCommons": "Cristobal Rojas 2001 001.jpg",
+      "urlCommons": "https://commons.wikimedia.org/wiki/File:Cristobal_Rojas_2001_001.jpg"
+    }
+  ],
+  "procedencia": {
+    "fuente": "otra",
+    "metodo": "transcripcion_manual",
+    "referenciaFuente": "https://www.wikidata.org/wiki/Q139795842",
+    "archivoFuenteIds": [],
+    "transcritoPor": {
+      "nombre": "Jcosmic"
+    },
+    "fechaTranscripcion": "2026-11-28T02:20:00-04:00"
+  },
+  "ingreso": {
+    "forma": "transferencia"
+  },
+  "revision": {
+    "estado": "aprobado",
+    "historial": [
+      {
+        "estado": "en_revision",
+        "fecha": "2026-11-28T02:20:00-04:00",
+        "persona": "Jcosmic"
+      },
+      {
+        "estado": "aprobado",
+        "fecha": "2026-11-28T02:20:00-04:00",
+        "persona": "Jcosmic",
+        "comentario": "Obra venezolana en dominio público verificada en Wikidata y Wikimedia Commons (>125 años post mortem)."
+      }
+    ]
+  },
+  "enlaces": {
+    "wikidataQid": "Q139795842"
+  },
+  "notasInternas": "Muestra cultural real de pintura venezolana en dominio público (Wikidata Q139795842). Incluye descripción accesible (texto alternativo) en archivos[0].descripcion.",
+  "creado": "2026-11-28T02:20:00-04:00",
+  "modificado": "2026-11-28T02:20:00-04:00",
+  "dc": {
+    "type": "pintura",
+    "title": "El plazo vencido",
+    "description": "Pintura al óleo sobre lienzo de Cristóbal Rojas (1887) que representa una escena dramática de desalojo familiar en un interior humilde de finales del siglo XIX.",
+    "creator": [
+      {
+        "nombre": "Cristóbal Rojas",
+        "wikidataQid": "Q655986",
+        "rol": "pintor",
+        "anioNacimiento": 1857,
+        "anioFallecimiento": 1890
+      }
+    ],
+    "created": "1887",
+    "medium": [
+      {
+        "nombre": "óleo",
+        "wikidataQid": "Q296955"
+      },
+      {
+        "nombre": "lienzo",
+        "wikidataQid": "Q12321255"
+      }
+    ],
+    "extent": [
+      {
+        "tipo": "alto",
+        "valor": 200,
+        "unidad": "cm"
+      },
+      {
+        "tipo": "ancho",
+        "valor": 225,
+        "unidad": "cm"
+      }
+    ],
+    "subject": [
+      "pintura venezolana",
+      "realismo social",
+      "siglo XIX",
+      "Cristóbal Rojas",
+      "Galería de Arte Nacional"
+    ],
+    "tecnicas": [
+      "pintura al óleo"
+    ],
+    "tipoWikidataQid": "Q3305213"
+  }
 }
