@@ -78,7 +78,7 @@ export function PasoFotos() {
               </select>
               <div className="flex items-center justify-between gap-2 text-sm">
                 <span className="truncate text-tinta/60">{a.nombreOriginal}</span>
-                <Boton variante="enlace" className="text-coral" onClick={() => void quitar(a.id)}>Quitar</Boton>
+                <Boton variante="enlacePeligro" onClick={() => void quitar(a.id)}>Quitar</Boton>
               </div>
             </figcaption>
           </figure>

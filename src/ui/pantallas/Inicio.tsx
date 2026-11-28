@@ -5,9 +5,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { ESTADOS_REVISION, nuevoRegistro, type ConfiguracionMuseo, type EstadoRevision } from '../../schema/index.ts';
-import { contarPorEstado, guardarRegistro, listarRegistros, obtenerMiniatura, precargarRegistrosJson } from '../../db/database.ts';
+import { contarPorEstado, guardarRegistro, listarRegistros, obtenerMiniatura } from '../../db/database.ts';
 import { Aviso, Boton, CLASE_ENTRADA, Campo, Encabezado, EtiquetaEstado, Tarjeta } from '../componentes/basicos.tsx';
-import { registrosDeEjemplo } from '../datos-demo.ts';
+import { CargarMuestras } from '../componentes/Muestras.tsx';
 import { navegar } from '../navegacion.ts';
 import { ETIQUETAS_ESTADO, ICONO_PERFIL, fechaRelativa, subtituloRegistro, tituloRegistro } from '../utilidades.ts';
 
@@ -150,20 +150,10 @@ function NuevaPieza({ config }: { config: ConfiguracionMuseo }) {
 }
 
 function CargarDemostracion() {
-  const [estado, setEstado] = useState<string>();
-  async function cargar() {
-    const r = await precargarRegistrosJson(registrosDeEjemplo());
-    setEstado(
-      `Se cargaron ${r.importados} piezas de ejemplo` + (r.rechazados.length ? ` (${r.rechazados.length} no válidas se omitieron).` : '.'),
-    );
-  }
   return (
     <Aviso tipo="info" titulo="¿Quieres ver cómo funciona?">
-      <p>Carga unas piezas ficticias de ejemplo: un rabipelado, un oso frontino, un fósil, un cuarzo y un microscopio.</p>
-      <Boton variante="secundario" className="mt-3" onClick={() => void cargar()}>
-        Cargar piezas de ejemplo
-      </Boton>
-      {estado && <p className="mt-2 font-semibold">{estado}</p>}
+      <p className="mb-3">Carga piezas de demostración. Las muestras reales son de otras instituciones: sirven para probar, no son de tu museo. Después podrás cargar más desde «Museo».</p>
+      <CargarMuestras />
     </Aviso>
   );
 }

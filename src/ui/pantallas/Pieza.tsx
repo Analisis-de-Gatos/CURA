@@ -268,7 +268,7 @@ function ZonaPeligro({ registro: r }: { registro: Registro }) {
   return (
     <div className="pt-4 text-center">
       {!confirmar ? (
-        <Boton variante="enlace" className="text-coral" onClick={() => setConfirmar(true)}>Eliminar esta pieza</Boton>
+        <Boton variante="enlacePeligro" onClick={() => setConfirmar(true)}>Eliminar esta pieza</Boton>
       ) : (
         <Aviso tipo="alerta" titulo="¿Eliminar la pieza y sus fotos de este dispositivo?">
           <p>No se puede deshacer.</p>

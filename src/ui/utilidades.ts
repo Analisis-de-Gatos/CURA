@@ -12,7 +12,7 @@ export const ICONO_PERFIL: Record<Registro['perfil'], string> = {
   biologico: '🦋',
   paleontologico: '🦴',
   geologico: '💎',
-  cultural: '🔬',
+  cultural: '🏺',
 };
 
 /** Nombre corto para mostrar una pieza en listas y títulos. */

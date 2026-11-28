@@ -8,13 +8,14 @@ import { useId, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import type { EstadoRevision } from '../../schema/index.ts';
 import { ETIQUETAS_ESTADO } from '../utilidades.ts';
 
-type VarianteBoton = 'principal' | 'secundario' | 'peligro' | 'enlace';
+type VarianteBoton = 'principal' | 'secundario' | 'peligro' | 'enlace' | 'enlacePeligro';
 
 const ESTILO_BOTON: Record<VarianteBoton, string> = {
   principal: 'bg-tinta text-crema hover:bg-turquesa',
   secundario: 'bg-white text-tinta ring-2 ring-tinta/20 hover:ring-tinta/50',
   peligro: 'bg-white text-coral ring-2 ring-coral/40 hover:bg-coral hover:text-white',
   enlace: 'text-turquesa underline underline-offset-4 hover:text-tinta',
+  enlacePeligro: 'text-coral underline underline-offset-4 hover:text-tinta',
 };
 
 export function Boton({
@@ -22,7 +23,7 @@ export function Boton({
   className = '',
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variante?: VarianteBoton }) {
-  const base = variante === 'enlace' ? 'min-h-12 px-1 font-semibold' : 'min-h-12 rounded-xl px-5 font-semibold shadow-sm';
+  const base = variante === 'enlace' || variante === 'enlacePeligro' ? 'min-h-12 px-1 font-semibold' : 'min-h-12 rounded-xl px-5 font-semibold shadow-sm';
   return (
     <button
       type="button"

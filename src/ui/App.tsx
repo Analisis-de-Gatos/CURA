@@ -10,6 +10,7 @@ import { Ayuda } from './pantallas/Ayuda.tsx';
 import { Exportar } from './pantallas/Exportar.tsx';
 import { Inicio } from './pantallas/Inicio.tsx';
 import { Pieza } from './pantallas/Pieza.tsx';
+import { Museo } from './pantallas/Museo.tsx';
 import { PrimerUso } from './pantallas/PrimerUso.tsx';
 
 const MENU: { ruta: Ruta['pantalla']; texto: string; icono: string }[] = [
@@ -91,7 +92,7 @@ function Contenido({ ruta, config }: { ruta: Ruta; config: NonNullable<Awaited<R
     case 'pieza':
       return <Pieza id={ruta.id} paso={ruta.paso} config={config} />;
     case 'configuracion':
-      return <PrimerUso configuracionActual={config} />;
+      return <Museo config={config} />;
     case 'exportar':
       return <Exportar />;
     case 'ayuda':

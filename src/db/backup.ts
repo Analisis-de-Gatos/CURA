@@ -1,13 +1,15 @@
 // src/db/backup.ts
 import JSZip from 'jszip';
 import { validarBorrador, type ErrorCampo } from '../schema/index.ts';
-import { db, type BinarioArchivo, type RegistroAlmacenado } from './database.ts';
+import { db, guardarConfiguracionMuseo, type BinarioArchivo, type ConfiguracionAlmacenada, type RegistroAlmacenado } from './database.ts';
 
 interface ManifiestoRespaldo {
   version: string;
   fechaExportacion: string;
   totalRegistros: number;
   registros: RegistroAlmacenado[];
+  /** Configuración del museo (desde la versión 1.1.0 del respaldo). */
+  configuracion?: ConfiguracionAlmacenada;
   archivos: Array<{
     archivoId: string;
     registroId: string;
@@ -21,6 +23,7 @@ export async function exportarRespaldoCompleto(): Promise<Blob> {
   const zip = new JSZip();
   const registros = await db.registros.toArray();
   const binarios = await db.binarios.toArray();
+  const configuracion = await db.configuracion.toCollection().first();
 
   const carpetaBinarios = zip.folder('binarios');
   const indiceArchivos: ManifiestoRespaldo['archivos'] = [];
@@ -40,10 +43,11 @@ export async function exportarRespaldoCompleto(): Promise<Blob> {
   }
 
   const manifiesto: ManifiestoRespaldo = {
-    version: '1.0.0',
+    version: '1.1.0',
     fechaExportacion: new Date().toISOString(),
     totalRegistros: registros.length,
     registros,
+    ...(configuracion ? { configuracion } : {}),
     archivos: indiceArchivos,
   };
 
@@ -60,6 +64,8 @@ export async function importarRespaldoCompleto(
   archivosImportados: number;
   /** Registros del respaldo que no superan la validación (no se importan). */
   rechazados: { id: string; errores: ErrorCampo[] }[];
+  /** Si se restauró la configuración del museo. */
+  configuracionRestaurada: boolean;
 }> {
   const { generarMiniatura } = await import('./fileUtils.ts');
   const zip = await JSZip.loadAsync(archivoZip);
@@ -111,7 +117,15 @@ export async function importarRespaldoCompleto(
     await db.binarios.bulkPut(binariosARestaurar);
   });
 
+  // Configuración: se restaura si se reemplaza todo o si este dispositivo aún no tiene una.
+  let configuracionRestaurada = false;
+  if (manifiesto.configuracion && (sobrescribir || !(await db.configuracion.count()))) {
+    await guardarConfiguracionMuseo(manifiesto.configuracion);
+    configuracionRestaurada = true;
+  }
+
   return {
+    configuracionRestaurada,
     registrosImportados: registrosValidos.length,
     archivosImportados: binariosARestaurar.length,
     rechazados,

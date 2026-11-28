@@ -8,13 +8,48 @@ const ejemplos = import.meta.glob<unknown>('/data/ejemplos/*.json', { eager: tru
 const configuraciones = import.meta.glob<unknown>('/data/configuracion/*.json', { eager: true, import: 'default' });
 const diccionarios = import.meta.glob<unknown>('/data/wikidata/diccionario.json', { eager: true, import: 'default' });
 
-/** Registros de ejemplo válidos (se omite el que es inválido a propósito). */
-export function registrosDeEjemplo(): unknown[] {
-  return Object.entries(ejemplos)
-    .filter(([ruta]) => !ruta.includes('invalido'))
+const muestraGbif = import.meta.glob<unknown>('/data/muestra-gbif-ve/gbif-*.json', { eager: true, import: 'default' });
+const muestraCultural = import.meta.glob<unknown>('/data/muestra-cultural-ve/gan-*.json', { eager: true, import: 'default' });
+
+const ordenados = (m: Record<string, unknown>, filtro: (ruta: string) => boolean = () => true) =>
+  Object.entries(m)
+    .filter(([ruta]) => filtro(ruta))
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([, dato]) => dato);
+
+/** Registros de ejemplo válidos (se omite el que es inválido a propósito). */
+export function registrosDeEjemplo(): unknown[] {
+  return ordenados(ejemplos, (ruta) => !ruta.includes('invalido'));
 }
+
+export interface Muestra {
+  id: string;
+  titulo: string;
+  descripcion: string;
+  registros: () => unknown[];
+}
+
+/** Conjuntos de demostración que se pueden cargar en la app. */
+export const MUESTRAS: readonly Muestra[] = [
+  {
+    id: 'ejemplos',
+    titulo: 'Piezas ficticias de ejemplo',
+    descripcion: 'Un rabipelado, un oso frontino, un fósil, un cuarzo y un microscopio. Inventadas para probar cada tipo de pieza.',
+    registros: registrosDeEjemplo,
+  },
+  {
+    id: 'gbif-ve',
+    titulo: 'Especímenes reales de Venezuela (GBIF)',
+    descripcion: '12 especímenes publicados en GBIF por museos de otros países (Smithsonian, Museo de Historia Natural de Londres…): plantas, animales y fósiles.',
+    registros: () => ordenados(muestraGbif),
+  },
+  {
+    id: 'cultural-ve',
+    titulo: 'Pinturas de la Galería de Arte Nacional',
+    descripcion: '6 pinturas venezolanas del siglo XIX en dominio público (Michelena, Rojas), con sus imágenes en Wikimedia Commons.',
+    registros: () => ordenados(muestraCultural),
+  },
+];
 
 export function configuracionDeEjemplo(pais: 'venezuela' | 'mexico'): unknown {
   const dato = configuraciones[`/data/configuracion/museo-${pais}.json`];
