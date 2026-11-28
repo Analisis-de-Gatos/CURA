@@ -60,8 +60,8 @@ describe('dos niveles de validación', () => {
   });
 
   it('el perfil cultural exige nombre y descripción del objeto', () => {
-    const r = validarParaExportar({ ...cargarEjemplo('cultural-valido'), objeto: {} });
-    expect(r.errores.map((e) => e.ruta)).toEqual(expect.arrayContaining(['objeto.nombreObjeto', 'objeto.descripcion']));
+    const r = validarParaExportar({ ...cargarEjemplo('cultural-valido'), dc: {} });
+    expect(r.errores.map((e) => e.ruta)).toEqual(expect.arrayContaining(['dc.type', 'dc.description']));
   });
 
   it('una licencia BY sin crédito no es publicable', () => {

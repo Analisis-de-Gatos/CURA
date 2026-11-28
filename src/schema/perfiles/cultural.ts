@@ -2,14 +2,17 @@
  * Perfil CULTURAL: objetos hechos por personas (instrumentos científicos,
  * documentos, herramientas, arte…).
  *
- * Los campos son PROPIOS (en español), no un estándar. Para decidir qué preguntar
- * se tomaron como referencia:
- *  - LIDO: formato de intercambio de museos para objetos culturales (creación,
- *    materiales, técnica, medidas, inscripciones).
- *  - Spectrum: manual de procedimientos de gestión de colecciones (número de objeto,
- *    nombre del objeto, ingreso). No es un formato de datos.
- * El estándar de EXPORTACIÓN es Dublin Core (mapeos/dublin-core.ts), además de
- * Wikidata y Commons ({{Artwork}}). No va a GBIF ni se genera LIDO.
+ * Estándar: Dublin Core (DCMI Metadata Terms). Igual que el perfil biológico usa
+ * los términos Darwin Core en su bloque `dwc`, este usa los términos Dublin Core
+ * en su bloque `dc`. Regla de nombres:
+ *  - nombre en INGLÉS  = término Dublin Core exacto (type, title, description,
+ *    creator, created, spatial, medium, extent, subject).
+ *  - nombre en ESPAÑOL = campo propio que Dublin Core no tiene (fechaVerbatim,
+ *    tecnicas, inscripciones, estadoConservacion, tipoWikidataQid). Su contenido
+ *    se exporta dentro de algún término Dublin Core (ver mapeos/dublin-core.ts).
+ * La elección de los campos propios se inspira en LIDO (técnica, inscripciones)
+ * y en los procedimientos de Spectrum (estado de conservación).
+ * Se exporta en Dublin Core, Wikidata y Commons ({{Artwork}}). No va a GBIF.
  */
 import { z } from 'zod';
 import { agente, anio, dimension, fechaIso, qid, texto } from '../comun/primitivos.ts';
@@ -30,27 +33,39 @@ const conceptoEnlazado = z.object({
   wikidataQid: qid.optional().meta({ title: 'En Wikidata' }),
 });
 
-export const objetoCultural = z
+export const dcCultural = z
   .object({
-    nombreObjeto: texto().optional().meta({
-      title: 'Nombre del objeto',
-      description: 'Qué es, en palabras simples: "microscopio", "mapa", "vasija".',
+    type: texto().optional().meta({
+      title: 'Qué es el objeto',
+      description: 'dcterms:type. En palabras simples: "microscopio", "mapa", "vasija".',
     }),
-    titulo: z.string().trim().optional().meta({ title: 'Título', description: 'Solo si la pieza tiene un título propio.' }),
-    descripcion: z.string().trim().optional().meta({ title: 'Descripción' }),
-    tipoObjetoWikidataQid: qid.optional().meta({ title: 'Tipo de objeto en Wikidata', description: 'Se usa en "instancia de" (P31).' }),
-    creadores: z.array(creador).default([]).meta({ title: 'Creadores' }),
-    fechaProduccion: z
-      .object({
-        verbatim: z.string().trim().optional().meta({ title: 'Fecha (texto original)', description: 'P. ej. "ca. 1890".' }),
-        fecha: fechaIso.optional().meta({ title: 'Fecha normalizada', description: 'AAAA o intervalo AAAA/AAAA.' }),
-      })
-      .optional()
-      .meta({ title: 'Fecha de producción' }),
-    lugarProduccion: conceptoEnlazado.optional().meta({ title: 'Lugar de producción' }),
-    materiales: z.array(conceptoEnlazado).default([]).meta({ title: 'Materiales' }),
-    tecnicas: z.array(z.string().trim().min(1)).default([]).meta({ title: 'Técnicas' }),
-    dimensiones: z.array(dimension).default([]).meta({ title: 'Medidas' }),
+    title: z.string().trim().optional().meta({
+      title: 'Título',
+      description: 'dcterms:title. Solo si la pieza tiene un título propio; si no, se usa "qué es".',
+    }),
+    description: z.string().trim().optional().meta({ title: 'Descripción', description: 'dcterms:description.' }),
+    creator: z.array(creador).default([]).meta({ title: 'Creadores', description: 'dcterms:creator. Autor, fabricante, taller…' }),
+    created: fechaIso.optional().meta({
+      title: 'Fecha de creación',
+      description: 'dcterms:created. AAAA o intervalo AAAA/AAAA.',
+    }),
+    spatial: conceptoEnlazado.optional().meta({
+      title: 'Lugar de creación',
+      description: 'dcterms:spatial. Dónde se hizo el objeto.',
+    }),
+    medium: z.array(conceptoEnlazado).default([]).meta({ title: 'Materiales', description: 'dcterms:medium.' }),
+    extent: z.array(dimension).default([]).meta({ title: 'Medidas', description: 'dcterms:extent.' }),
+    subject: z.array(z.string().trim().min(1)).default([]).meta({ title: 'Palabras clave', description: 'dcterms:subject.' }),
+
+    // --- Campos propios (no son términos Dublin Core) ---
+    fechaVerbatim: z.string().trim().optional().meta({
+      title: 'Fecha (texto original)',
+      description: 'Tal como aparece en la ficha, p. ej. "ca. 1890". Se exporta en dcterms:created si no hay fecha normalizada.',
+    }),
+    tecnicas: z.array(z.string().trim().min(1)).default([]).meta({
+      title: 'Técnicas',
+      description: 'Se exporta en dcterms:medium junto a los materiales.',
+    }),
     inscripciones: z
       .array(
         z.object({
@@ -60,40 +75,46 @@ export const objetoCultural = z
         }),
       )
       .default([])
-      .meta({ title: 'Inscripciones y marcas' }),
-    estadoConservacion: z.string().trim().optional().meta({ title: 'Estado de conservación' }),
-    palabrasClave: z.array(z.string().trim().min(1)).default([]).meta({ title: 'Palabras clave' }),
+      .meta({ title: 'Inscripciones y marcas', description: 'Se exportan en dcterms:description.' }),
+    estadoConservacion: z.string().trim().optional().meta({
+      title: 'Estado de conservación',
+      description: 'Se exporta en dcterms:description.',
+    }),
+    tipoWikidataQid: qid.optional().meta({
+      title: 'Tipo de objeto en Wikidata',
+      description: 'Se usa en "instancia de" (P31).',
+    }),
   })
   .superRefine((o, ctx) => {
-    o.creadores.forEach((c, i) => {
+    o.creator.forEach((c, i) => {
       if (c.anioNacimiento && c.anioFallecimiento && c.anioNacimiento > c.anioFallecimiento) {
         ctx.addIssue({
           code: 'custom',
           message: 'El año de nacimiento no puede ser posterior al de fallecimiento.',
-          path: ['creadores', i, 'anioFallecimiento'],
+          path: ['creator', i, 'anioFallecimiento'],
           input: c,
         });
       }
     });
   })
-  .meta({ title: 'Objeto' });
+  .meta({ title: 'Datos Dublin Core' });
 
 export const REQUISITOS: readonly Requisito[] = [
-  { rutas: [['objeto', 'nombreObjeto']], mensaje: 'Indique qué es el objeto.' },
-  { rutas: [['objeto', 'descripcion']], mensaje: 'Escriba una descripción breve del objeto.' },
+  { rutas: [['dc', 'type']], mensaje: 'Indique qué es el objeto.' },
+  { rutas: [['dc', 'description']], mensaje: 'Escriba una descripción breve del objeto.' },
 ];
 
 export const RECOMENDADOS: readonly Requisito[] = [
   ...RECOMENDADOS_BASE,
-  { rutas: [['objeto', 'tipoObjetoWikidataQid']], mensaje: 'Recomendado: tipo de objeto en Wikidata.' },
-  { rutas: [['objeto', 'fechaProduccion']], mensaje: 'Recomendado: fecha de producción (aunque sea aproximada).' },
-  { rutas: [['objeto', 'creadores']], mensaje: 'Recomendado: autor o fabricante.' },
-  { rutas: [['objeto', 'materiales']], mensaje: 'Recomendado: materiales.' },
-  { rutas: [['objeto', 'dimensiones']], mensaje: 'Recomendado: medidas.' },
+  { rutas: [['dc', 'tipoWikidataQid']], mensaje: 'Recomendado: tipo de objeto en Wikidata.' },
+  { rutas: [['dc', 'created'], ['dc', 'fechaVerbatim']], mensaje: 'Recomendado: fecha de creación (aunque sea aproximada).' },
+  { rutas: [['dc', 'creator']], mensaje: 'Recomendado: autor o fabricante.' },
+  { rutas: [['dc', 'medium']], mensaje: 'Recomendado: materiales.' },
+  { rutas: [['dc', 'extent']], mensaje: 'Recomendado: medidas.' },
 ];
 
 export const borrador = z
-  .object({ ...camposBase, perfil: z.literal('cultural'), objeto: objetoCultural.prefault({}) })
+  .object({ ...camposBase, perfil: z.literal('cultural'), dc: dcCultural.prefault({}) })
   .meta({ title: 'Objeto cultural (borrador)' });
 
 export const publicable = borrador

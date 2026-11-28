@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  aDublinCore, aDublinCoreArchivo, aDublinCoreSimple, aFilaDublinCoreCsv, aXmlOaiDc, TERMINOS_DC,
+  aDublinCore, aDublinCoreArchivo, dcCultural, aDublinCoreSimple, aFilaDublinCoreCsv, aXmlOaiDc, TERMINOS_DC,
   validarParaExportar, type Registro,
 } from '../index.ts';
 import { cargarEjemplo, nombresEjemplos } from '../ejemplos.test-util.ts';
@@ -12,6 +12,13 @@ const cargar = (n: string): Registro => {
 };
 
 describe('Dublin Core', () => {
+  it('el bloque `dc` del perfil cultural: inglés = término DC, español = campo propio', () => {
+    const propios = ['fechaVerbatim', 'tecnicas', 'inscripciones', 'estadoConservacion', 'tipoWikidataQid'];
+    for (const clave of Object.keys(dcCultural.shape)) {
+      expect(clave in TERMINOS_DC || propios.includes(clave), clave).toBe(true);
+    }
+  });
+
   it.each(nombresEjemplos().filter((n) => !n.includes('invalido')))('%s: título, tipo, identificador y licencia', (n) => {
     const dc = aDublinCore(cargar(n));
     expect(dc.title?.length).toBeGreaterThan(0);

@@ -28,7 +28,7 @@ export * from './perfiles/registro-perfiles.ts';
 export { dwcBiologico, type RegistroBiologico } from './perfiles/biologico.ts';
 export { dwcPaleontologico, type RegistroPaleontologico } from './perfiles/paleontologico.ts';
 export { dwcGeologico, muestraGeologica, type RegistroGeologico } from './perfiles/geologico.ts';
-export { objetoCultural, creador, type RegistroCultural } from './perfiles/cultural.ts';
+export { dcCultural, creador, type RegistroCultural } from './perfiles/cultural.ts';
 
 export * from './mapeos/darwin-core.ts';
 export * from './mapeos/dublin-core.ts';

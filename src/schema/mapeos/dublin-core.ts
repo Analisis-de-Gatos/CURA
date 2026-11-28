@@ -175,17 +175,18 @@ export function aDublinCore(r: Registro, opciones: OpcionesDC = {}): Descripcion
       break;
     }
     case 'cultural': {
-      const o = r.objeto;
-      agregar(dc, 'title', o.titulo ?? o.nombreObjeto);
-      if (o.titulo) agregar(dc, 'alternative', o.nombreObjeto);
-      agregar(dc, 'type', o.nombreObjeto);
-      agregar(dc, 'description', o.descripcion, o.estadoConservacion && `Estado de conservación: ${o.estadoConservacion}`);
-      agregar(dc, 'creator', ...o.creadores.map((c) => (c.rol ? `${c.nombre} (${c.rol})` : c.nombre)));
-      agregar(dc, 'created', o.fechaProduccion?.fecha ?? o.fechaProduccion?.verbatim);
-      agregar(dc, 'spatial', o.lugarProduccion?.nombre);
-      agregar(dc, 'medium', ...o.materiales.map((m) => m.nombre), ...o.tecnicas);
-      agregar(dc, 'extent', ...o.dimensiones.map(textoDimension));
-      agregar(dc, 'subject', ...o.palabrasClave);
+      // El bloque `dc` ya usa los términos Dublin Core: el mapeo es casi directo.
+      const o = r.dc;
+      agregar(dc, 'title', o.title ?? o.type);
+      if (o.title) agregar(dc, 'alternative', o.type);
+      agregar(dc, 'type', o.type);
+      agregar(dc, 'description', o.description, o.estadoConservacion && `Estado de conservación: ${o.estadoConservacion}`);
+      agregar(dc, 'creator', ...o.creator.map((c) => (c.rol ? `${c.nombre} (${c.rol})` : c.nombre)));
+      agregar(dc, 'created', o.created ?? o.fechaVerbatim);
+      agregar(dc, 'spatial', o.spatial?.nombre);
+      agregar(dc, 'medium', ...o.medium.map((m) => m.nombre), ...o.tecnicas);
+      agregar(dc, 'extent', ...o.extent.map(textoDimension));
+      agregar(dc, 'subject', ...o.subject);
       for (const i of o.inscripciones) {
         agregar(dc, 'description', `Inscripción${i.ubicacion ? ` (${i.ubicacion})` : ''}: «${i.texto}»`);
       }

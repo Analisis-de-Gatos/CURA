@@ -122,7 +122,7 @@ function nombreVisible(r: Registro): string {
     case 'geologico':
       return r.muestra.nombre ?? 'Muestra geológica';
     case 'cultural':
-      return r.objeto.titulo ?? r.objeto.nombreObjeto ?? 'Objeto';
+      return r.dc.title ?? r.dc.type ?? 'Objeto';
   }
 }
 
@@ -166,8 +166,8 @@ export function aElementoWikidata(r: Registro): ElementoWikidata {
       descripcion = `muestra de ${nombre.toLowerCase()} en ${inst}`;
       break;
     case 'cultural':
-      tipo = item(r.objeto.tipoObjetoWikidataQid, `Busque en Wikidata el tipo de objeto "${r.objeto.nombreObjeto ?? ''}".`);
-      descripcion = `${r.objeto.nombreObjeto ?? 'objeto'} en ${inst}`;
+      tipo = item(r.dc.tipoWikidataQid, `Busque en Wikidata el tipo de objeto "${r.dc.type ?? ''}".`);
+      descripcion = `${r.dc.type ?? 'objeto'} en ${inst}`;
       break;
   }
   declaraciones.push({ propiedad: PROPIEDADES.instanciaDe, valor: tipo });
@@ -231,25 +231,25 @@ export function aElementoWikidata(r: Registro): ElementoWikidata {
   // Objetos culturales
   let dimensiones: Dimension[] = [];
   if (r.perfil === 'cultural') {
-    const o = r.objeto;
-    if (o.titulo) declaraciones.push({ propiedad: PROPIEDADES.titulo, valor: { tipo: 'monolingue', texto: o.titulo, idioma: 'es' } });
-    for (const c of o.creadores) {
+    const o = r.dc;
+    if (o.title) declaraciones.push({ propiedad: PROPIEDADES.titulo, valor: { tipo: 'monolingue', texto: o.title, idioma: 'es' } });
+    for (const c of o.creator) {
       declaraciones.push({ propiedad: PROPIEDADES.creador, valor: item(c.wikidataQid, `Persona: ${c.nombre}`) });
     }
-    if (o.fechaProduccion?.fecha) {
-      const f = valorFecha(o.fechaProduccion.fecha);
+    if (o.created) {
+      const f = valorFecha(o.created);
       if (f) declaraciones.push({ propiedad: PROPIEDADES.fechaCreacion, ...f });
     }
-    if (o.lugarProduccion) {
-      declaraciones.push({ propiedad: PROPIEDADES.lugarCreacion, valor: item(o.lugarProduccion.wikidataQid, `Lugar: ${o.lugarProduccion.nombre}`) });
+    if (o.spatial) {
+      declaraciones.push({ propiedad: PROPIEDADES.lugarCreacion, valor: item(o.spatial.wikidataQid, `Lugar: ${o.spatial.nombre}`) });
     }
-    for (const m of o.materiales) {
+    for (const m of o.medium) {
       declaraciones.push({ propiedad: PROPIEDADES.material, valor: item(m.wikidataQid, `Material: ${m.nombre}`) });
     }
     for (const i of o.inscripciones) {
       declaraciones.push({ propiedad: PROPIEDADES.inscripcion, valor: { tipo: 'monolingue', texto: i.texto, idioma: i.idioma ?? 'es' } });
     }
-    dimensiones = o.dimensiones;
+    dimensiones = o.extent;
   } else if (r.perfil === 'geologico') {
     dimensiones = r.muestra.dimensiones;
   }

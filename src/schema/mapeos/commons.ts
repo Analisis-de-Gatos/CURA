@@ -40,7 +40,7 @@ function tituloPieza(r: Registro): string {
     case 'geologico':
       return r.muestra.nombre ?? 'Muestra geológica';
     case 'cultural':
-      return r.objeto.titulo ?? r.objeto.nombreObjeto ?? 'Objeto';
+      return r.dc.title ?? r.dc.type ?? 'Objeto';
   }
 }
 
@@ -107,18 +107,18 @@ export function aPaginaCommons(r: Registro, a: Archivo): PaginaCommons {
 
   if (r.perfil === 'cultural') {
     plantilla = 'Artwork';
-    const o = r.objeto;
+    const o = r.dc;
     Object.assign(parametros, {
-      artist: o.creadores.map((c) => c.nombre).join('; '),
-      title: o.titulo ? `{{es|1=${o.titulo}}}` : '',
-      'object type': o.nombreObjeto ?? '',
-      description: o.descripcion ? `{{es|1=${o.descripcion}}}` : desc,
-      date: o.fechaProduccion?.verbatim ?? o.fechaProduccion?.fecha ?? '',
-      medium: o.materiales.map((m) => m.nombre).join(', '),
-      dimensions: o.dimensiones.map((d) => `${d.tipo}: ${d.valor} ${d.unidad}`).join('; '),
+      artist: o.creator.map((c) => c.nombre).join('; '),
+      title: o.title ? `{{es|1=${o.title}}}` : '',
+      'object type': o.type ?? '',
+      description: o.description ? `{{es|1=${o.description}}}` : desc,
+      date: o.fechaVerbatim ?? o.created ?? '',
+      medium: [...o.medium.map((m) => m.nombre), ...o.tecnicas].join(', '),
+      dimensions: o.extent.map((d) => `${d.tipo}: ${d.valor} ${d.unidad}`).join('; '),
       institution: r.institucion?.nombre ?? '',
       'accession number': r.numeroCatalogo ?? '',
-      'place of creation': o.lugarProduccion?.nombre ?? '',
+      'place of creation': o.spatial?.nombre ?? '',
       inscriptions: o.inscripciones.map((i) => i.texto).join('; '),
       'object history': r.ingreso ? `Ingreso: ${r.ingreso.forma}${r.ingreso.fecha ? ` (${r.ingreso.fecha})` : ''}` : '',
       source: fuente,

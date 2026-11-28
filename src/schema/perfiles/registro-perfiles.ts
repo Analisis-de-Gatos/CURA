@@ -62,7 +62,7 @@ export const PERFILES_INFO: Record<Perfil, InfoPerfil> = {
   cultural: {
     perfil: 'cultural',
     etiqueta: ETIQUETAS_PERFIL.cultural,
-    captura: 'Campos propios (selección inspirada en LIDO y Spectrum)',
+    captura: 'Términos Dublin Core + campos propios (inspirados en LIDO y Spectrum)',
     exportacion: ['Dublin Core'],
     destinos: ['wikidata', 'commons'],
     requisitos: cultural.REQUISITOS,

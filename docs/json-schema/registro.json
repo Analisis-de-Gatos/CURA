@@ -4130,34 +4130,30 @@
           "type": "string",
           "const": "cultural"
         },
-        "objeto": {
+        "dc": {
           "default": {},
           "type": "object",
           "properties": {
-            "nombreObjeto": {
-              "title": "Nombre del objeto",
-              "description": "Qué es, en palabras simples: \"microscopio\", \"mapa\", \"vasija\".",
+            "type": {
+              "title": "Qué es el objeto",
+              "description": "dcterms:type. En palabras simples: \"microscopio\", \"mapa\", \"vasija\".",
               "type": "string",
               "minLength": 1
             },
-            "titulo": {
+            "title": {
               "title": "Título",
-              "description": "Solo si la pieza tiene un título propio.",
+              "description": "dcterms:title. Solo si la pieza tiene un título propio; si no, se usa \"qué es\".",
               "type": "string"
             },
-            "descripcion": {
+            "description": {
               "title": "Descripción",
+              "description": "dcterms:description.",
               "type": "string"
             },
-            "tipoObjetoWikidataQid": {
-              "title": "Tipo de objeto en Wikidata",
-              "description": "Se usa en \"instancia de\" (P31).",
-              "type": "string",
-              "pattern": "^Q[1-9]\\d*$"
-            },
-            "creadores": {
+            "creator": {
               "default": [],
               "title": "Creadores",
+              "description": "dcterms:creator. Autor, fabricante, taller…",
               "type": "array",
               "items": {
                 "type": "object",
@@ -4201,24 +4197,14 @@
                 "title": "Creador"
               }
             },
-            "fechaProduccion": {
-              "title": "Fecha de producción",
-              "type": "object",
-              "properties": {
-                "verbatim": {
-                  "title": "Fecha (texto original)",
-                  "description": "P. ej. \"ca. 1890\".",
-                  "type": "string"
-                },
-                "fecha": {
-                  "title": "Fecha normalizada",
-                  "description": "AAAA o intervalo AAAA/AAAA.",
-                  "type": "string"
-                }
-              }
+            "created": {
+              "title": "Fecha de creación",
+              "description": "dcterms:created. AAAA o intervalo AAAA/AAAA.",
+              "type": "string"
             },
-            "lugarProduccion": {
-              "title": "Lugar de producción",
+            "spatial": {
+              "title": "Lugar de creación",
+              "description": "dcterms:spatial. Dónde se hizo el objeto.",
               "type": "object",
               "properties": {
                 "nombre": {
@@ -4236,9 +4222,10 @@
                 "nombre"
               ]
             },
-            "materiales": {
+            "medium": {
               "default": [],
               "title": "Materiales",
+              "description": "dcterms:medium.",
               "type": "array",
               "items": {
                 "type": "object",
@@ -4259,18 +4246,10 @@
                 ]
               }
             },
-            "tecnicas": {
-              "default": [],
-              "title": "Técnicas",
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "dimensiones": {
+            "extent": {
               "default": [],
               "title": "Medidas",
+              "description": "dcterms:extent.",
               "type": "array",
               "items": {
                 "type": "object",
@@ -4309,9 +4288,35 @@
                 ]
               }
             },
+            "subject": {
+              "default": [],
+              "title": "Palabras clave",
+              "description": "dcterms:subject.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "fechaVerbatim": {
+              "title": "Fecha (texto original)",
+              "description": "Tal como aparece en la ficha, p. ej. \"ca. 1890\". Se exporta en dcterms:created si no hay fecha normalizada.",
+              "type": "string"
+            },
+            "tecnicas": {
+              "default": [],
+              "title": "Técnicas",
+              "description": "Se exporta en dcterms:medium junto a los materiales.",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
             "inscripciones": {
               "default": [],
               "title": "Inscripciones y marcas",
+              "description": "Se exportan en dcterms:description.",
               "type": "array",
               "items": {
                 "type": "object",
@@ -4337,19 +4342,17 @@
             },
             "estadoConservacion": {
               "title": "Estado de conservación",
+              "description": "Se exporta en dcterms:description.",
               "type": "string"
             },
-            "palabrasClave": {
-              "default": [],
-              "title": "Palabras clave",
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
+            "tipoWikidataQid": {
+              "title": "Tipo de objeto en Wikidata",
+              "description": "Se usa en \"instancia de\" (P31).",
+              "type": "string",
+              "pattern": "^Q[1-9]\\d*$"
             }
           },
-          "title": "Objeto"
+          "title": "Datos Dublin Core"
         }
       },
       "required": [

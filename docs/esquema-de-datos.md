@@ -24,11 +24,17 @@ Registro = campos comunes (núcleo) + bloque propio del perfil
 | `biologico` | Términos Darwin Core (Occurrence, Event, Location, Taxon, Identification) | `dwc` | Darwin Core (GBIF), Dublin Core, Wikidata, Commons |
 | `paleontologico` | Términos Darwin Core (`FossilSpecimen` + GeologicalContext) | `dwc` | Darwin Core (GBIF), Dublin Core, Wikidata, Commons |
 | `geologico` | Términos DwC de lugar, colecta y contexto geológico + campos propios (Mindat) | `muestra`, `dwc` | Dublin Core, Wikidata, Commons |
-| `cultural` | Campos propios (selección inspirada en LIDO y Spectrum) | `objeto` | Dublin Core, Wikidata, Commons |
+| `cultural` | Términos Dublin Core + campos propios (inspirados en LIDO y Spectrum) | `dc` | Dublin Core, Wikidata, Commons |
 
 En resumen: **Darwin Core** es el estándar de los seres vivos y los fósiles, y **Dublin Core** el de todas las piezas (y el único para minerales y objetos culturales). Esta información también está en `PERFILES_INFO[perfil].captura` y `.exportacion`.
 
 Dentro de `dwc` las claves son **exactamente** los términos Darwin Core (`scientificName`, `eventDate`…), así que el mapeo a GBIF es directo. Hay tres excepciones: `recordedBy` e `identifiedBy` son listas de personas (al exportar se unen con ` | `), y los campos `*WikidataQid` son enlaces propios.
+
+Lo mismo pasa con el bloque `dc` del perfil cultural:
+- **Claves en inglés:** son términos Dublin Core exactos (`type`, `title`, `description`, `creator`, `created`, `spatial`, `medium`, `extent`, `subject`).
+- **Claves en español:** son campos propios que Dublin Core no tiene (`fechaVerbatim`, `tecnicas`, `inscripciones`, `estadoConservacion`, `tipoWikidataQid`). Al exportar, su contenido va dentro de algún término Dublin Core; por ejemplo, las inscripciones van en `description`.
+
+Una prueba automática comprueba que se cumpla esta regla.
 
 **Para añadir un perfil**: crear `perfiles/<nuevo>.ts` con `borrador`, `publicable`, `REQUISITOS` y `RECOMENDADOS` (copiar la estructura de `geologico.ts`), añadir la clave a `PERFILES` en `comun/vocabularios.ts` y registrarlo en `perfiles/registro-perfiles.ts`.
 
@@ -49,7 +55,7 @@ Las dos devuelven `{ ok, datos, errores, advertencias }`:
 - **Biológico**: `scientificName`, `kingdom`, `countryCode`.
 - **Paleontológico**: `scientificName`, `countryCode`.
 - **Geológico**: `muestra.tipo`, `muestra.nombre`.
-- **Cultural**: `objeto.nombreObjeto`, `objeto.descripcion`.
+- **Cultural**: `dc.type` (qué es el objeto), `dc.description`.
 
 La lista viva está en `PERFILES_INFO[perfil].requisitos` y `.recomendados`, que la UI puede usar para marcar los campos mínimos.
 
@@ -92,9 +98,9 @@ Los **restos humanos** y el **patrimonio indígena o comunitario** sin consentim
 
 ### ¿Y Spectrum y LIDO?
 
-No son estándares que la app use; solo sirvieron de referencia para decidir qué preguntar sobre los objetos culturales:
+No son estándares que la app use; solo sirvieron de referencia para decidir qué campos propios añadir al perfil cultural:
 
-- **LIDO** es el formato de intercambio de los museos para objetos culturales. Sería el equivalente especializado de Darwin Core para esas piezas, y es mucho más detallado que Dublin Core. La app **no** genera LIDO; tendría sentido añadirlo solo si se quiere publicar en Europeana o en redes de museos que lo exijan.
+- **LIDO** es el formato de intercambio de los museos para objetos culturales. Sería el equivalente especializado de Darwin Core para esas piezas, y es mucho más detallado que Dublin Core. De LIDO se tomó la idea de registrar técnicas e inscripciones, pero la app **no** genera LIDO; tendría sentido añadirlo solo si se quiere publicar en Europeana o en redes de museos que lo exijan.
 - **Spectrum** no es un formato de datos: es un manual de procedimientos para gestionar colecciones (cómo registrar un ingreso, un préstamo, un inventario). De ahí salen ideas como el número de objeto o la forma de ingreso.
 
 Dublin Core se aplica como **mapeo de salida**, no como un perfil más. Los perfiles definen *qué se captura* según el tipo de pieza; Dublin Core es una de las formas de *publicarlo*. Así, ningún dato se captura dos veces.

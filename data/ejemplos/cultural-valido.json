@@ -74,14 +74,12 @@
   "notasInternas": "EJEMPLO FICTICIO para pruebas; no corresponde a una pieza real.",
   "creado": "2026-11-20T15:00:00-04:00",
   "modificado": "2026-11-20T15:00:00-04:00",
-  "objeto": {
-    "nombreObjeto": "microscopio",
-    "descripcion": "Microscopio óptico monocular de latón con estuche de madera.",
-    "fechaProduccion": {
-      "verbatim": "ca. 1890",
-      "fecha": "1885/1895"
-    },
-    "materiales": [
+  "dc": {
+    "type": "microscopio",
+    "description": "Microscopio óptico monocular de latón con estuche de madera.",
+    "created": "1885/1895",
+    "fechaVerbatim": "ca. 1890",
+    "medium": [
       {
         "nombre": "latón"
       },
@@ -89,7 +87,7 @@
         "nombre": "vidrio"
       }
     ],
-    "dimensiones": [
+    "extent": [
       {
         "tipo": "alto",
         "valor": 32,
