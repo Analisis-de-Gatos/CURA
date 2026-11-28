@@ -56,10 +56,10 @@ const MESES: Readonly<Record<string, number>> = {
 };
 
 const MATERIALES_COMUNES: ReadonlyArray<{ patron: RegExp; material: string; tecnica?: string; tipoObjeto?: string }> = [
-  { patron: /\b[oó]leo\s+sobre\s+(?:tela|lienzo)\b/i, material: 'tela', tecnica: 'óleo sobre tela', tipoObjeto: 'pintura' },
-  { patron: /\b[oó]leo\s+sobre\s+(?:madera|tabla)\b/i, material: 'madera', tecnica: 'óleo sobre madera', tipoObjeto: 'pintura' },
-  { patron: /\b[oó]leo\s+sobre\s+cart[oó]n\b/i, material: 'cartón', tecnica: 'óleo sobre cartón', tipoObjeto: 'pintura' },
-  { patron: /\bacr[ií]lico\s+sobre\s+(?:tela|lienzo)\b/i, material: 'tela', tecnica: 'acrílico sobre tela', tipoObjeto: 'pintura' },
+  { patron: /(?:^|[^\p{L}])[oó]leo\s+sobre\s+(?:tela|lienzo)(?:$|[^\p{L}])/iu, material: 'tela', tecnica: 'óleo sobre tela', tipoObjeto: 'pintura' },
+  { patron: /(?:^|[^\p{L}])[oó]leo\s+sobre\s+(?:madera|tabla)(?:$|[^\p{L}])/iu, material: 'madera', tecnica: 'óleo sobre madera', tipoObjeto: 'pintura' },
+  { patron: /(?:^|[^\p{L}])[oó]leo\s+sobre\s+cart[oó]n(?:$|[^\p{L}])/iu, material: 'cartón', tecnica: 'óleo sobre cartón', tipoObjeto: 'pintura' },
+  { patron: /(?:^|[^\p{L}])acr[ií]lico\s+sobre\s+(?:tela|lienzo)(?:$|[^\p{L}])/iu, material: 'tela', tecnica: 'acrílico sobre tela', tipoObjeto: 'pintura' },
   { patron: /\bacuarela(?:\s+sobre\s+papel)?\b/i, material: 'papel', tecnica: 'acuarela', tipoObjeto: 'pintura' },
   { patron: /\bgrabado\b|\bxilograf[ií]a\b|\blitograf[ií]a\b/i, material: 'papel', tecnica: 'grabado', tipoObjeto: 'grabado' },
   { patron: /\bbronce\b/i, material: 'bronce' },

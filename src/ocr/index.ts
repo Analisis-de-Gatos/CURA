@@ -20,3 +20,22 @@ export {
   parsearCoordenadas,
   parsearDimensiones,
 } from './extractor.ts';
+export {
+  preprocesarImagenOcr,
+  type OpcionesPreprocesoOcr,
+  type ResultadoPreprocesoOcr,
+  type RotacionGrados,
+} from './preproceso.ts';
+export {
+  crearMotorTesseract,
+  leerImagenConTesseract,
+  esErrorCancelacion,
+  humanizarErrorOcr,
+} from './motor.ts';
+export {
+  construirSugerenciasOcr,
+  construirCambiosOcr,
+  formatearValorOcr,
+  type SugerenciaCampoOcr,
+  type OpcionesAplicarOcr,
+} from './sugerencias.ts';

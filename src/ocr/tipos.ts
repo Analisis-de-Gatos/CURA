@@ -88,9 +88,17 @@ export interface OpcionesExtractor {
   paisPorDefecto?: { nombre: string; codigo: string };
 }
 
+export type DwcSugerido = Partial<
+  Omit<RegistroBiologico['dwc'], 'basisOfRecord'> &
+    Omit<RegistroPaleontologico['dwc'], 'basisOfRecord'> &
+    Omit<RegistroGeologico['dwc'], 'basisOfRecord'>
+> & {
+  basisOfRecord?: RegistroBiologico['dwc']['basisOfRecord'];
+};
+
 export interface CamposSugeridos {
   numeroCatalogo?: string;
-  dwc?: Partial<RegistroBiologico['dwc'] & RegistroPaleontologico['dwc'] & RegistroGeologico['dwc']>;
+  dwc?: DwcSugerido;
   dc?: Partial<RegistroCultural['dc']>;
   muestra?: Partial<RegistroGeologico['muestra']>;
 }
