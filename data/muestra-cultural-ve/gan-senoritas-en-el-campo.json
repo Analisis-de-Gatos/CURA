@@ -1,0 +1,120 @@
+{
+    "id":  "d4cde963-bbb9-49db-995c-4c700b2a669f",
+    "perfil":  "cultural",
+    "institucion":  {
+                        "nombre":  "Galería de Arte Nacional",
+                        "codigo":  "GAN",
+                        "wikidataQid":  "Q212281"
+                    },
+    "coleccion":  {
+                      "nombre":  "Colección de Pintura Venezolana del Siglo XIX",
+                      "codigo":  "PINT-XIX"
+                  },
+    "numeroCatalogo":  "GAN-AM-1895-01",
+    "archivos":  [
+                     {
+                         "id":  "4ba6602c-f2f5-4671-8464-aa98b45919aa",
+                         "rol":  "especimen",
+                         "nombreOriginal":  "Arturo Michelena 06.JPG",
+                         "mime":  "image/jpeg",
+                         "descripcion":  "Escena luminosa de paisaje campestre donde jóvenes con vestidos largos claros descansan y conversan entre vegetación abundante bajo luz natural.",
+                         "derechos":  {
+                                          "jurisdiccion":  "VE",
+                                          "tipoToma":  "reproduccion_plana",
+                                          "autoriaToma":  "tercero",
+                                          "cesionToma":  true,
+                                          "contenido":  "obra_2d",
+                                          "autorContenido":  {
+                                                                 "tipo":  "persona",
+                                                                 "nombre":  "Arturo Michelena",
+                                                                 "anioFallecimiento":  1898,
+                                                                 "anioCreacion":  1895
+                                                             }
+                                      },
+                         "licencia":  {
+                                          "id":  "dominio-publico",
+                                          "versionMotor":  "0.1.0",
+                                          "confirmadaPor":  "Jcosmic",
+                                          "fechaConfirmacion":  "2026-11-28T02:20:00-04:00"
+                                      },
+                         "nombreCommons":  "Arturo Michelena 06.JPG",
+                         "urlCommons":  "https://commons.wikimedia.org/wiki/File:Arturo_Michelena_06.JPG"
+                     }
+                 ],
+    "procedencia":  {
+                        "fuente":  "otra",
+                        "metodo":  "transcripcion_manual",
+                        "referenciaFuente":  "https://www.wikidata.org/wiki/Q130569498",
+                        "archivoFuenteIds":  [
+
+                                             ],
+                        "transcritoPor":  {
+                                              "nombre":  "Jcosmic"
+                                          },
+                        "fechaTranscripcion":  "2026-11-28T02:20:00-04:00"
+                    },
+    "ingreso":  {
+                    "forma":  "transferencia"
+                },
+    "revision":  {
+                     "estado":  "aprobado",
+                     "historial":  [
+                                       {
+                                           "estado":  "en_revision",
+                                           "fecha":  "2026-11-28T02:20:00-04:00",
+                                           "persona":  "Jcosmic"
+                                       },
+                                       {
+                                           "estado":  "aprobado",
+                                           "fecha":  "2026-11-28T02:20:00-04:00",
+                                           "persona":  "Jcosmic",
+                                           "comentario":  "Obra venezolana en dominio público verificada en Wikidata y Wikimedia Commons (\u003e125 años post mortem)."
+                                       }
+                                   ]
+                 },
+    "enlaces":  {
+                    "wikidataQid":  "Q130569498"
+                },
+    "notasInternas":  "Muestra cultural real de pintura venezolana en dominio público (Wikidata Q130569498). Incluye descripción accesible (texto alternativo) en archivos[0].descripcion.",
+    "creado":  "2026-11-28T02:20:00-04:00",
+    "modificado":  "2026-11-28T02:20:00-04:00",
+    "dc":  {
+               "type":  "pintura",
+               "title":  "Señoritas en el campo",
+               "description":  "Pintura al óleo sobre lienzo de Arturo Michelena (1895) que muestra una escena luminosa al aire libre con jóvenes vestidas con trajes claros en un paisaje campestre.",
+               "creator":  [
+                               {
+                                   "nombre":  "Arturo Michelena",
+                                   "wikidataQid":  "Q715363",
+                                   "rol":  "pintor",
+                                   "anioNacimiento":  1863,
+                                   "anioFallecimiento":  1898
+                               }
+                           ],
+               "created":  "1895",
+               "medium":  [
+                              {
+                                  "nombre":  "óleo",
+                                  "wikidataQid":  "Q296955"
+                              },
+                              {
+                                  "nombre":  "lienzo",
+                                  "wikidataQid":  "Q12321255"
+                              }
+                          ],
+               "extent":  [
+
+                          ],
+               "subject":  [
+                               "pintura venezolana",
+                               "paisaje",
+                               "siglo XIX",
+                               "costumbrismo",
+                               "Galería de Arte Nacional"
+                           ],
+               "tecnicas":  [
+                                "pintura al óleo"
+                            ],
+               "tipoWikidataQid":  "Q3305213"
+           }
+}

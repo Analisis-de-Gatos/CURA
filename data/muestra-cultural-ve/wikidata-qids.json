@@ -1,0 +1,41 @@
+{
+    "descripcion":  "Entradas verificadas en Wikidata para la muestra cultural venezolana (Galería de Arte Nacional, curado por Jcosmic).",
+    "entradas":  [
+                     {
+                         "tipo":  "concepto",
+                         "etiqueta":  "pintura",
+                         "qid":  "Q3305213",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "concepto",
+                         "etiqueta":  "óleo",
+                         "qid":  "Q296955",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "concepto",
+                         "etiqueta":  "lienzo",
+                         "qid":  "Q12321255",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "institucion",
+                         "etiqueta":  "Galería de Arte Nacional",
+                         "qid":  "Q212281",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "persona",
+                         "etiqueta":  "Arturo Michelena",
+                         "qid":  "Q715363",
+                         "verificado":  "2026-11-28"
+                     },
+                     {
+                         "tipo":  "persona",
+                         "etiqueta":  "Cristóbal Rojas",
+                         "qid":  "Q655986",
+                         "verificado":  "2026-11-28"
+                     }
+                 ]
+}

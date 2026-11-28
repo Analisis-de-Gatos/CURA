@@ -1,0 +1,129 @@
+{
+    "id":  "aca913b6-5d45-4c83-a85b-96dc2d2c2afb",
+    "perfil":  "cultural",
+    "institucion":  {
+                        "nombre":  "Galería de Arte Nacional",
+                        "codigo":  "GAN",
+                        "wikidataQid":  "Q212281"
+                    },
+    "coleccion":  {
+                      "nombre":  "Colección de Pintura Venezolana del Siglo XIX",
+                      "codigo":  "PINT-XIX"
+                  },
+    "numeroCatalogo":  "GAN-CR-1888-01",
+    "archivos":  [
+                     {
+                         "id":  "1c016ca2-e194-4f4b-9352-6277ffedffb6",
+                         "rol":  "especimen",
+                         "nombreOriginal":  "Cristobal Rojas 08a.JPG",
+                         "mime":  "image/jpeg",
+                         "descripcion":  "Escena íntima de interior iluminada por velas: una niña vestida de blanco en cama recibe la comunión de un sacerdote mientras sus familiares la acompañan con recogimiento.",
+                         "derechos":  {
+                                          "jurisdiccion":  "VE",
+                                          "tipoToma":  "reproduccion_plana",
+                                          "autoriaToma":  "tercero",
+                                          "cesionToma":  true,
+                                          "contenido":  "obra_2d",
+                                          "autorContenido":  {
+                                                                 "tipo":  "persona",
+                                                                 "nombre":  "Cristóbal Rojas",
+                                                                 "anioFallecimiento":  1890,
+                                                                 "anioCreacion":  1888
+                                                             }
+                                      },
+                         "licencia":  {
+                                          "id":  "dominio-publico",
+                                          "versionMotor":  "0.1.0",
+                                          "confirmadaPor":  "Jcosmic",
+                                          "fechaConfirmacion":  "2026-11-28T02:20:00-04:00"
+                                      },
+                         "nombreCommons":  "Cristobal Rojas 08a.JPG",
+                         "urlCommons":  "https://commons.wikimedia.org/wiki/File:Cristobal_Rojas_08a.JPG"
+                     }
+                 ],
+    "procedencia":  {
+                        "fuente":  "otra",
+                        "metodo":  "transcripcion_manual",
+                        "referenciaFuente":  "https://www.wikidata.org/wiki/Q5967895",
+                        "archivoFuenteIds":  [
+
+                                             ],
+                        "transcritoPor":  {
+                                              "nombre":  "Jcosmic"
+                                          },
+                        "fechaTranscripcion":  "2026-11-28T02:20:00-04:00"
+                    },
+    "ingreso":  {
+                    "forma":  "transferencia"
+                },
+    "revision":  {
+                     "estado":  "aprobado",
+                     "historial":  [
+                                       {
+                                           "estado":  "en_revision",
+                                           "fecha":  "2026-11-28T02:20:00-04:00",
+                                           "persona":  "Jcosmic"
+                                       },
+                                       {
+                                           "estado":  "aprobado",
+                                           "fecha":  "2026-11-28T02:20:00-04:00",
+                                           "persona":  "Jcosmic",
+                                           "comentario":  "Obra venezolana en dominio público verificada en Wikidata y Wikimedia Commons (\u003e125 años post mortem)."
+                                       }
+                                   ]
+                 },
+    "enlaces":  {
+                    "wikidataQid":  "Q5967895"
+                },
+    "notasInternas":  "Muestra cultural real de pintura venezolana en dominio público (Wikidata Q5967895). Incluye descripción accesible (texto alternativo) en archivos[0].descripcion.",
+    "creado":  "2026-11-28T02:20:00-04:00",
+    "modificado":  "2026-11-28T02:20:00-04:00",
+    "dc":  {
+               "type":  "pintura",
+               "title":  "La primera y última comunión",
+               "description":  "Pintura al óleo sobre lienzo de Cristóbal Rojas (1888) que retrata a una niña enferma recibiendo la comunión rodeada por su familia y un sacerdote en un cuarto tenuemente iluminado.",
+               "creator":  [
+                               {
+                                   "nombre":  "Cristóbal Rojas",
+                                   "wikidataQid":  "Q655986",
+                                   "rol":  "pintor",
+                                   "anioNacimiento":  1857,
+                                   "anioFallecimiento":  1890
+                               }
+                           ],
+               "created":  "1888",
+               "medium":  [
+                              {
+                                  "nombre":  "óleo",
+                                  "wikidataQid":  "Q296955"
+                              },
+                              {
+                                  "nombre":  "lienzo",
+                                  "wikidataQid":  "Q12321255"
+                              }
+                          ],
+               "extent":  [
+                              {
+                                  "tipo":  "alto",
+                                  "valor":  200,
+                                  "unidad":  "cm"
+                              },
+                              {
+                                  "tipo":  "ancho",
+                                  "valor":  250,
+                                  "unidad":  "cm"
+                              }
+                          ],
+               "subject":  [
+                               "pintura venezolana",
+                               "realismo",
+                               "siglo XIX",
+                               "Cristóbal Rojas",
+                               "Galería de Arte Nacional"
+                           ],
+               "tecnicas":  [
+                                "pintura al óleo"
+                            ],
+               "tipoWikidataQid":  "Q3305213"
+           }
+}

@@ -1,0 +1,129 @@
+{
+    "id":  "11902be2-41ba-4970-af98-21959431886a",
+    "perfil":  "cultural",
+    "institucion":  {
+                        "nombre":  "Galería de Arte Nacional",
+                        "codigo":  "GAN",
+                        "wikidataQid":  "Q212281"
+                    },
+    "coleccion":  {
+                      "nombre":  "Colección de Pintura Venezolana del Siglo XIX",
+                      "codigo":  "PINT-XIX"
+                  },
+    "numeroCatalogo":  "GAN-AM-1889-01",
+    "archivos":  [
+                     {
+                         "id":  "71400409-a223-442d-babe-b2a923bb3095",
+                         "rol":  "especimen",
+                         "nombreOriginal":  "Arturo Michelena 03.JPG",
+                         "mime":  "image/jpeg",
+                         "descripcion":  "Composición dramática de gran formato con Charlotte Corday vestida de blanco en el centro de una prisión, rodeada por un pintor que realiza su retrato final y guardias en penumbra.",
+                         "derechos":  {
+                                          "jurisdiccion":  "VE",
+                                          "tipoToma":  "reproduccion_plana",
+                                          "autoriaToma":  "tercero",
+                                          "cesionToma":  true,
+                                          "contenido":  "obra_2d",
+                                          "autorContenido":  {
+                                                                 "tipo":  "persona",
+                                                                 "nombre":  "Arturo Michelena",
+                                                                 "anioFallecimiento":  1898,
+                                                                 "anioCreacion":  1889
+                                                             }
+                                      },
+                         "licencia":  {
+                                          "id":  "dominio-publico",
+                                          "versionMotor":  "0.1.0",
+                                          "confirmadaPor":  "Jcosmic",
+                                          "fechaConfirmacion":  "2026-11-28T02:20:00-04:00"
+                                      },
+                         "nombreCommons":  "Arturo Michelena 03.JPG",
+                         "urlCommons":  "https://commons.wikimedia.org/wiki/File:Arturo_Michelena_03.JPG"
+                     }
+                 ],
+    "procedencia":  {
+                        "fuente":  "otra",
+                        "metodo":  "transcripcion_manual",
+                        "referenciaFuente":  "https://www.wikidata.org/wiki/Q130564397",
+                        "archivoFuenteIds":  [
+
+                                             ],
+                        "transcritoPor":  {
+                                              "nombre":  "Jcosmic"
+                                          },
+                        "fechaTranscripcion":  "2026-11-28T02:20:00-04:00"
+                    },
+    "ingreso":  {
+                    "forma":  "transferencia"
+                },
+    "revision":  {
+                     "estado":  "aprobado",
+                     "historial":  [
+                                       {
+                                           "estado":  "en_revision",
+                                           "fecha":  "2026-11-28T02:20:00-04:00",
+                                           "persona":  "Jcosmic"
+                                       },
+                                       {
+                                           "estado":  "aprobado",
+                                           "fecha":  "2026-11-28T02:20:00-04:00",
+                                           "persona":  "Jcosmic",
+                                           "comentario":  "Obra venezolana en dominio público verificada en Wikidata y Wikimedia Commons (\u003e125 años post mortem)."
+                                       }
+                                   ]
+                 },
+    "enlaces":  {
+                    "wikidataQid":  "Q130564397"
+                },
+    "notasInternas":  "Muestra cultural real de pintura venezolana en dominio público (Wikidata Q130564397). Incluye descripción accesible (texto alternativo) en archivos[0].descripcion.",
+    "creado":  "2026-11-28T02:20:00-04:00",
+    "modificado":  "2026-11-28T02:20:00-04:00",
+    "dc":  {
+               "type":  "pintura",
+               "title":  "Carlota Corday",
+               "description":  "Pintura histórica al óleo sobre lienzo de Arturo Michelena (1889), también conocida como Carlota Corday camino al cadalso, que retrata a Charlotte Corday en una celda antes de su ejecución durante la Revolución Francesa.",
+               "creator":  [
+                               {
+                                   "nombre":  "Arturo Michelena",
+                                   "wikidataQid":  "Q715363",
+                                   "rol":  "pintor",
+                                   "anioNacimiento":  1863,
+                                   "anioFallecimiento":  1898
+                               }
+                           ],
+               "created":  "1889",
+               "medium":  [
+                              {
+                                  "nombre":  "óleo",
+                                  "wikidataQid":  "Q296955"
+                              },
+                              {
+                                  "nombre":  "lienzo",
+                                  "wikidataQid":  "Q12321255"
+                              }
+                          ],
+               "extent":  [
+                              {
+                                  "tipo":  "alto",
+                                  "valor":  234,
+                                  "unidad":  "cm"
+                              },
+                              {
+                                  "tipo":  "ancho",
+                                  "valor":  315.5,
+                                  "unidad":  "cm"
+                              }
+                          ],
+               "subject":  [
+                               "pintura histórica",
+                               "pintura venezolana",
+                               "siglo XIX",
+                               "Charlotte Corday",
+                               "Galería de Arte Nacional"
+                           ],
+               "tecnicas":  [
+                                "pintura al óleo"
+                            ],
+               "tipoWikidataQid":  "Q3305213"
+           }
+}
