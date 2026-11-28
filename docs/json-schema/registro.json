@@ -1,0 +1,4364 @@
+{
+  "$id": "clisi/registro/0.1.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "title": "Identificador interno"
+        },
+        "esquema": {
+          "default": "0.1.0",
+          "title": "Versión del esquema",
+          "type": "string"
+        },
+        "institucion": {
+          "type": "object",
+          "properties": {
+            "nombre": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Nombre de la institución"
+            },
+            "codigo": {
+              "title": "Código de la institución",
+              "description": "Siglas usadas en GBIF (dwc:institutionCode), p. ej. \"MHNLS\".",
+              "type": "string"
+            },
+            "wikidataQid": {
+              "title": "Institución en Wikidata",
+              "type": "string",
+              "pattern": "^Q[1-9]\\d*$"
+            }
+          },
+          "required": [
+            "nombre"
+          ],
+          "title": "Institución"
+        },
+        "coleccion": {
+          "type": "object",
+          "properties": {
+            "nombre": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Nombre de la colección"
+            },
+            "codigo": {
+              "title": "Código de la colección (dwc:collectionCode)",
+              "type": "string"
+            },
+            "wikidataQid": {
+              "title": "Colección en Wikidata",
+              "type": "string",
+              "pattern": "^Q[1-9]\\d*$"
+            }
+          },
+          "required": [
+            "nombre"
+          ],
+          "title": "Colección"
+        },
+        "numeroCatalogo": {
+          "title": "Número de catálogo",
+          "description": "Número que identifica la pieza en el museo (dwc:catalogNumber, Wikidata P217).",
+          "type": "string",
+          "minLength": 1
+        },
+        "otrosNumeros": {
+          "default": [],
+          "title": "Otros números",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "numero": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Número"
+              },
+              "tipo": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Tipo de número"
+              }
+            },
+            "required": [
+              "numero",
+              "tipo"
+            ]
+          }
+        },
+        "archivos": {
+          "default": [],
+          "title": "Fotos y escaneos",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "rol": {
+                "type": "string",
+                "enum": [
+                  "especimen",
+                  "ficha",
+                  "etiqueta",
+                  "libro_catalogo",
+                  "detalle",
+                  "contexto"
+                ],
+                "title": "Qué muestra"
+              },
+              "nombreOriginal": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Nombre del archivo"
+              },
+              "mime": {
+                "type": "string",
+                "enum": [
+                  "image/jpeg",
+                  "image/png",
+                  "image/webp",
+                  "image/tiff",
+                  "application/pdf"
+                ],
+                "title": "Formato"
+              },
+              "tamanoBytes": {
+                "title": "Tamaño (bytes)",
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sha256": {
+                "title": "Huella SHA-256",
+                "description": "Detecta duplicados y cambios.",
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "ancho": {
+                "title": "Ancho (px)",
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "alto": {
+                "title": "Alto (px)",
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "fechaCaptura": {
+                "title": "Fecha de la foto o escaneo",
+                "type": "string"
+              },
+              "descripcion": {
+                "title": "Descripción de la imagen",
+                "type": "string"
+              },
+              "derechos": {
+                "title": "Asistente de derechos",
+                "type": "object",
+                "properties": {
+                  "jurisdiccion": {
+                    "default": "VE",
+                    "title": "País cuya ley aplica",
+                    "type": "string",
+                    "enum": [
+                      "VE",
+                      "MX"
+                    ]
+                  },
+                  "tipoToma": {
+                    "type": "string",
+                    "enum": [
+                      "fotografia",
+                      "reproduccion_plana"
+                    ],
+                    "title": "Tipo de imagen",
+                    "description": "\"Reproducción plana\" = escaneo o foto frontal fiel de algo plano (ficha, etiqueta, ilustración). Cualquier foto de un objeto con volumen es \"fotografía\"."
+                  },
+                  "autoriaToma": {
+                    "type": "string",
+                    "enum": [
+                      "personal_museo",
+                      "voluntario",
+                      "tercero",
+                      "desconocida"
+                    ],
+                    "title": "¿Quién tomó la foto o el escaneo?"
+                  },
+                  "autorToma": {
+                    "title": "Autor de la foto o escaneo",
+                    "type": "object",
+                    "properties": {
+                      "nombre": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Nombre"
+                      },
+                      "wikidataQid": {
+                        "title": "Elemento en Wikidata",
+                        "type": "string",
+                        "pattern": "^Q[1-9]\\d*$"
+                      },
+                      "orcid": {
+                        "title": "ORCID",
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+                      }
+                    },
+                    "required": [
+                      "nombre"
+                    ]
+                  },
+                  "cesionToma": {
+                    "default": false,
+                    "title": "Autorización del autor de la foto",
+                    "description": "El autor aceptó por escrito publicarla con licencia libre (o es personal con cesión institucional).",
+                    "type": "boolean"
+                  },
+                  "contenido": {
+                    "type": "string",
+                    "enum": [
+                      "natural",
+                      "documento",
+                      "obra_2d",
+                      "objeto_3d"
+                    ],
+                    "title": "Qué se ve en la imagen",
+                    "description": "natural: espécimen, fósil o mineral. documento: ficha, etiqueta, libro. obra_2d: ilustración, pintura, foto antigua. objeto_3d: objeto hecho por personas."
+                  },
+                  "autorContenido": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": [
+                          "persona",
+                          "institucional",
+                          "gobierno",
+                          "desconocido"
+                        ],
+                        "title": "Autoría del contenido",
+                        "description": "persona: autor conocido. institucional: entidad privada (p. ej. el propio museo). gobierno: organismo público. desconocido: anónimo."
+                      },
+                      "nombre": {
+                        "title": "Nombre del autor",
+                        "type": "string"
+                      },
+                      "anioFallecimiento": {
+                        "title": "Año de fallecimiento del autor",
+                        "type": "integer",
+                        "minimum": 1000,
+                        "maximum": 9007199254740991
+                      },
+                      "anioCreacion": {
+                        "title": "Año de creación",
+                        "type": "integer",
+                        "minimum": 1000,
+                        "maximum": 9007199254740991
+                      },
+                      "anioPublicacion": {
+                        "title": "Año de publicación",
+                        "type": "integer",
+                        "minimum": 1000,
+                        "maximum": 9007199254740991
+                      },
+                      "esFotografia": {
+                        "default": false,
+                        "title": "El contenido es una fotografía antigua",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "tipo"
+                    ],
+                    "title": "Autor del contenido"
+                  },
+                  "autorizacionContenido": {
+                    "default": false,
+                    "title": "Autorización del titular del contenido",
+                    "description": "Solo si lo que aparece (ficha, ilustración, objeto) aún tiene derechos y su titular autorizó.",
+                    "type": "boolean"
+                  },
+                  "personasIdentificables": {
+                    "default": false,
+                    "title": "Aparecen personas reconocibles",
+                    "type": "boolean"
+                  },
+                  "consentimientoPersonas": {
+                    "default": false,
+                    "title": "Las personas dieron su consentimiento",
+                    "type": "boolean"
+                  },
+                  "licenciaPreferida": {
+                    "title": "Licencia que prefiere el autor o el museo",
+                    "type": "string",
+                    "enum": [
+                      "cc0-1.0",
+                      "cc-by-4.0",
+                      "cc-by-sa-4.0",
+                      "cc-by-nc-4.0",
+                      "dominio-publico",
+                      "restringido"
+                    ]
+                  }
+                },
+                "required": [
+                  "tipoToma",
+                  "autoriaToma",
+                  "contenido"
+                ]
+              },
+              "licencia": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "enum": [
+                      "cc0-1.0",
+                      "cc-by-4.0",
+                      "cc-by-sa-4.0",
+                      "cc-by-nc-4.0",
+                      "dominio-publico",
+                      "restringido"
+                    ],
+                    "title": "Licencia"
+                  },
+                  "titularDerechos": {
+                    "title": "Titular de los derechos",
+                    "description": "Persona o institución dueña de los derechos (dcterms:rightsHolder).",
+                    "type": "string"
+                  },
+                  "atribucion": {
+                    "title": "Crédito",
+                    "description": "Cómo citar, p. ej. \"Foto: Ana Pérez / Museo de Ciencias\".",
+                    "type": "string"
+                  },
+                  "versionMotor": {
+                    "title": "Versión del motor de derechos usada",
+                    "type": "string"
+                  },
+                  "confirmadaPor": {
+                    "type": "string",
+                    "minLength": 1,
+                    "title": "Confirmada por"
+                  },
+                  "fechaConfirmacion": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                    "title": "Fecha de confirmación"
+                  }
+                },
+                "required": [
+                  "id",
+                  "confirmadaPor",
+                  "fechaConfirmacion"
+                ],
+                "title": "Licencia asignada"
+              },
+              "nombreCommons": {
+                "title": "Nombre del archivo en Commons",
+                "type": "string"
+              },
+              "urlCommons": {
+                "title": "Página en Commons",
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "id",
+              "rol",
+              "nombreOriginal",
+              "mime"
+            ],
+            "title": "Archivo"
+          }
+        },
+        "procedencia": {
+          "type": "object",
+          "properties": {
+            "fuente": {
+              "type": "string",
+              "enum": [
+                "ficha_papel",
+                "etiqueta_pieza",
+                "libro_catalogo",
+                "planilla",
+                "importacion_gbif",
+                "examen_directo",
+                "otra"
+              ],
+              "title": "Fuente principal de los datos"
+            },
+            "metodo": {
+              "type": "string",
+              "enum": [
+                "transcripcion_manual",
+                "ocr",
+                "ocr_revisado",
+                "importacion"
+              ],
+              "title": "Cómo se capturaron"
+            },
+            "referenciaFuente": {
+              "title": "Referencia de la fuente",
+              "description": "P. ej. \"Libro de catálogo 3, p. 45\" o \"Gaveta 12, ficha 104\".",
+              "type": "string"
+            },
+            "archivoFuenteIds": {
+              "default": [],
+              "title": "Imágenes de la ficha o etiqueta",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "transcritoPor": {
+              "title": "Transcrito por",
+              "type": "object",
+              "properties": {
+                "nombre": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Nombre"
+                },
+                "wikidataQid": {
+                  "title": "Elemento en Wikidata",
+                  "type": "string",
+                  "pattern": "^Q[1-9]\\d*$"
+                },
+                "orcid": {
+                  "title": "ORCID",
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+                }
+              },
+              "required": [
+                "nombre"
+              ]
+            },
+            "fechaTranscripcion": {
+              "title": "Fecha de transcripción",
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            },
+            "porCampo": {
+              "default": {},
+              "title": "Procedencia por campo",
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "valorVerbatim": {
+                    "type": "string",
+                    "title": "Texto original",
+                    "description": "Tal cual aparece en la ficha, incluso con errores o abreviaturas."
+                  },
+                  "archivoFuenteId": {
+                    "title": "Imagen de la que se transcribió",
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "metodo": {
+                    "title": "Método",
+                    "type": "string",
+                    "enum": [
+                      "transcripcion_manual",
+                      "ocr",
+                      "ocr_revisado",
+                      "importacion"
+                    ]
+                  },
+                  "confianza": {
+                    "title": "Confianza en la lectura",
+                    "type": "string",
+                    "enum": [
+                      "alta",
+                      "media",
+                      "baja"
+                    ]
+                  },
+                  "nota": {
+                    "title": "Nota",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "valorVerbatim"
+                ]
+              }
+            },
+            "notas": {
+              "title": "Notas",
+              "type": "string"
+            }
+          },
+          "required": [
+            "fuente",
+            "metodo"
+          ],
+          "title": "Procedencia de los datos"
+        },
+        "ingreso": {
+          "type": "object",
+          "properties": {
+            "forma": {
+              "type": "string",
+              "enum": [
+                "colecta",
+                "donacion",
+                "compra",
+                "intercambio",
+                "transferencia",
+                "legado",
+                "desconocida"
+              ],
+              "title": "Forma de ingreso"
+            },
+            "fecha": {
+              "title": "Fecha de ingreso",
+              "type": "string"
+            },
+            "fechaVerbatim": {
+              "title": "Fecha de ingreso (texto original)",
+              "type": "string"
+            },
+            "procedenteDe": {
+              "title": "Procedente de (donante, vendedor, institución)",
+              "type": "object",
+              "properties": {
+                "nombre": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Nombre"
+                },
+                "wikidataQid": {
+                  "title": "Elemento en Wikidata",
+                  "type": "string",
+                  "pattern": "^Q[1-9]\\d*$"
+                },
+                "orcid": {
+                  "title": "ORCID",
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+                }
+              },
+              "required": [
+                "nombre"
+              ]
+            },
+            "numeroIngreso": {
+              "title": "Número de ingreso o acta",
+              "type": "string"
+            },
+            "notas": {
+              "title": "Notas",
+              "type": "string"
+            }
+          },
+          "required": [
+            "forma"
+          ],
+          "title": "Ingreso al museo"
+        },
+        "sensibilidad": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "especieAmenazada": {
+              "default": false,
+              "title": "Especie amenazada o de interés para el tráfico",
+              "description": "Si se marca, la localidad exacta no se publica y se quitan coordenadas de las fotos.",
+              "type": "boolean"
+            },
+            "categoriaAmenaza": {
+              "title": "Categoría de amenaza (UICN / Libro Rojo)",
+              "type": "string",
+              "enum": [
+                "EX",
+                "EW",
+                "CR",
+                "EN",
+                "VU",
+                "NT",
+                "LC",
+                "DD",
+                "NE"
+              ]
+            },
+            "generalizarCoordenadasA": {
+              "title": "Generalizar coordenadas a",
+              "description": "0.1° ≈ 11 km; 0.5° ≈ 55 km; 1° ≈ 110 km.",
+              "anyOf": [
+                {
+                  "type": "number",
+                  "const": 0.1
+                },
+                {
+                  "type": "number",
+                  "const": 0.5
+                },
+                {
+                  "type": "number",
+                  "const": 1
+                }
+              ]
+            },
+            "restosHumanos": {
+              "default": false,
+              "title": "Contiene restos humanos",
+              "type": "boolean"
+            },
+            "patrimonioIndigenaOComunitario": {
+              "default": false,
+              "title": "Patrimonio indígena, sagrado o comunitario",
+              "description": "Requiere consentimiento de la comunidad antes de publicar.",
+              "type": "boolean"
+            },
+            "consentimientoComunitario": {
+              "default": false,
+              "title": "Consentimiento de la comunidad documentado",
+              "type": "boolean"
+            },
+            "notas": {
+              "title": "Notas sobre sensibilidad",
+              "type": "string"
+            }
+          },
+          "title": "Sensibilidad"
+        },
+        "revision": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "estado": {
+              "default": "borrador",
+              "title": "Estado de revisión",
+              "type": "string",
+              "enum": [
+                "borrador",
+                "en_revision",
+                "devuelto",
+                "aprobado",
+                "exportado"
+              ]
+            },
+            "historial": {
+              "default": [],
+              "title": "Historial",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "borrador",
+                      "en_revision",
+                      "devuelto",
+                      "aprobado",
+                      "exportado"
+                    ],
+                    "title": "Estado"
+                  },
+                  "fecha": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                    "title": "Fecha"
+                  },
+                  "persona": {
+                    "type": "string",
+                    "minLength": 1,
+                    "title": "Persona"
+                  },
+                  "comentario": {
+                    "title": "Comentario",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "estado",
+                  "fecha",
+                  "persona"
+                ]
+              }
+            }
+          },
+          "title": "Revisión"
+        },
+        "enlaces": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "wikidataQid": {
+              "title": "Elemento de esta pieza en Wikidata",
+              "type": "string",
+              "pattern": "^Q[1-9]\\d*$"
+            },
+            "commonsCategoria": {
+              "title": "Categoría en Commons",
+              "type": "string"
+            },
+            "gbifOccurrenceKey": {
+              "title": "Registro en GBIF",
+              "type": "string"
+            },
+            "otros": {
+              "default": [],
+              "title": "Otros enlaces",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uri"
+              }
+            }
+          },
+          "title": "Enlaces externos"
+        },
+        "notasInternas": {
+          "title": "Notas internas (no se publican)",
+          "type": "string"
+        },
+        "creado": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+          "title": "Creado"
+        },
+        "modificado": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+          "title": "Modificado"
+        },
+        "perfil": {
+          "type": "string",
+          "const": "biologico"
+        },
+        "dwc": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "basisOfRecord": {
+              "default": "PreservedSpecimen",
+              "title": "Tipo de registro",
+              "description": "PreservedSpecimen = espécimen conservado en colección.",
+              "type": "string",
+              "enum": [
+                "PreservedSpecimen",
+                "LivingSpecimen",
+                "MaterialSample"
+              ]
+            },
+            "occurrenceID": {
+              "title": "Identificador global (occurrenceID)",
+              "description": "Si se deja vacío se genera como urn:catalog:institución:colección:número.",
+              "type": "string",
+              "minLength": 1
+            },
+            "preparations": {
+              "title": "Preparación",
+              "description": "Piel, esqueleto, alcohol 70 %, pliego de herbario…",
+              "type": "string",
+              "minLength": 1
+            },
+            "sex": {
+              "title": "Sexo",
+              "type": "string",
+              "enum": [
+                "female",
+                "male",
+                "hermaphrodite"
+              ]
+            },
+            "lifeStage": {
+              "title": "Etapa de vida",
+              "type": "string",
+              "minLength": 1
+            },
+            "individualCount": {
+              "title": "Número de individuos",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "disposition": {
+              "title": "Situación",
+              "description": "in collection, missing, on loan…",
+              "type": "string",
+              "minLength": 1
+            },
+            "occurrenceRemarks": {
+              "title": "Observaciones",
+              "type": "string",
+              "minLength": 1
+            },
+            "eventDate": {
+              "title": "Fecha de colecta",
+              "description": "AAAA-MM-DD, AAAA-MM, AAAA o intervalo.",
+              "type": "string"
+            },
+            "verbatimEventDate": {
+              "title": "Fecha de colecta (texto original)",
+              "type": "string",
+              "minLength": 1
+            },
+            "recordedBy": {
+              "default": [],
+              "title": "Recolectores",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "title": "Nombre"
+                  },
+                  "wikidataQid": {
+                    "title": "Elemento en Wikidata",
+                    "type": "string",
+                    "pattern": "^Q[1-9]\\d*$"
+                  },
+                  "orcid": {
+                    "title": "ORCID",
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+                  }
+                },
+                "required": [
+                  "nombre"
+                ]
+              }
+            },
+            "recordNumber": {
+              "title": "Número de colector",
+              "type": "string",
+              "minLength": 1
+            },
+            "fieldNumber": {
+              "title": "Número de campo",
+              "type": "string",
+              "minLength": 1
+            },
+            "habitat": {
+              "title": "Hábitat",
+              "type": "string",
+              "minLength": 1
+            },
+            "eventRemarks": {
+              "title": "Notas de la colecta",
+              "type": "string",
+              "minLength": 1
+            },
+            "country": {
+              "title": "País",
+              "type": "string",
+              "minLength": 1
+            },
+            "countryCode": {
+              "title": "Código de país",
+              "description": "Dos letras: VE, CO, BR…",
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "stateProvince": {
+              "title": "Estado",
+              "type": "string",
+              "minLength": 1
+            },
+            "county": {
+              "title": "Municipio",
+              "type": "string",
+              "minLength": 1
+            },
+            "municipality": {
+              "title": "Parroquia o localidad administrativa",
+              "type": "string",
+              "minLength": 1
+            },
+            "locality": {
+              "title": "Localidad",
+              "description": "Descripción normalizada del lugar.",
+              "type": "string",
+              "minLength": 1
+            },
+            "verbatimLocality": {
+              "title": "Localidad (texto original)",
+              "description": "Tal como aparece en la ficha.",
+              "type": "string",
+              "minLength": 1
+            },
+            "decimalLatitude": {
+              "title": "Latitud (decimal)",
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "decimalLongitude": {
+              "title": "Longitud (decimal)",
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "geodeticDatum": {
+              "title": "Datum",
+              "description": "Normalmente WGS84 (coordenadas de GPS o Google Maps).",
+              "type": "string",
+              "minLength": 1
+            },
+            "coordinateUncertaintyInMeters": {
+              "title": "Incertidumbre (metros)",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "verbatimCoordinates": {
+              "title": "Coordenadas (texto original)",
+              "type": "string",
+              "minLength": 1
+            },
+            "georeferenceRemarks": {
+              "title": "Notas de georreferenciación",
+              "type": "string",
+              "minLength": 1
+            },
+            "minimumElevationInMeters": {
+              "title": "Altitud mínima (m)",
+              "type": "number"
+            },
+            "maximumElevationInMeters": {
+              "title": "Altitud máxima (m)",
+              "type": "number"
+            },
+            "localidadWikidataQid": {
+              "title": "Lugar en Wikidata",
+              "type": "string",
+              "pattern": "^Q[1-9]\\d*$"
+            },
+            "scientificName": {
+              "title": "Nombre científico",
+              "description": "El nombre más preciso posible; si solo se sabe la familia, escriba la familia.",
+              "type": "string",
+              "minLength": 1
+            },
+            "scientificNameAuthorship": {
+              "title": "Autor del nombre",
+              "type": "string",
+              "minLength": 1
+            },
+            "kingdom": {
+              "title": "Reino",
+              "type": "string",
+              "enum": [
+                "Animalia",
+                "Plantae",
+                "Fungi",
+                "Chromista",
+                "Protozoa",
+                "Bacteria",
+                "Archaea"
+              ]
+            },
+            "phylum": {
+              "title": "Filo",
+              "type": "string",
+              "minLength": 1
+            },
+            "class": {
+              "title": "Clase",
+              "type": "string",
+              "minLength": 1
+            },
+            "order": {
+              "title": "Orden",
+              "type": "string",
+              "minLength": 1
+            },
+            "family": {
+              "title": "Familia",
+              "type": "string",
+              "minLength": 1
+            },
+            "genus": {
+              "title": "Género",
+              "type": "string",
+              "minLength": 1
+            },
+            "specificEpithet": {
+              "title": "Epíteto específico",
+              "type": "string",
+              "minLength": 1
+            },
+            "infraspecificEpithet": {
+              "title": "Epíteto infraespecífico",
+              "type": "string",
+              "minLength": 1
+            },
+            "taxonRank": {
+              "title": "Categoría taxonómica",
+              "type": "string",
+              "enum": [
+                "kingdom",
+                "phylum",
+                "class",
+                "order",
+                "family",
+                "genus",
+                "species",
+                "subspecies",
+                "variety",
+                "form"
+              ]
+            },
+            "vernacularName": {
+              "title": "Nombre común",
+              "type": "string",
+              "minLength": 1
+            },
+            "identifiedBy": {
+              "default": [],
+              "title": "Identificado por",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "title": "Nombre"
+                  },
+                  "wikidataQid": {
+                    "title": "Elemento en Wikidata",
+                    "type": "string",
+                    "pattern": "^Q[1-9]\\d*$"
+                  },
+                  "orcid": {
+                    "title": "ORCID",
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+                  }
+                },
+                "required": [
+                  "nombre"
+                ]
+              }
+            },
+            "dateIdentified": {
+              "title": "Fecha de identificación",
+              "type": "string"
+            },
+            "identificationQualifier": {
+              "title": "Calificador",
+              "description": "cf., aff., sp.",
+              "type": "string",
+              "minLength": 1
+            },
+            "verbatimIdentification": {
+              "title": "Identificación (texto original)",
+              "type": "string",
+              "minLength": 1
+            },
+            "identificationRemarks": {
+              "title": "Notas de identificación",
+              "type": "string",
+              "minLength": 1
+            },
+            "typeStatus": {
+              "title": "Estatus de tipo",
+              "description": "holotype, paratype…; vacío si no es material tipo.",
+              "type": "string",
+              "minLength": 1
+            },
+            "taxonWikidataQid": {
+              "title": "Taxón en Wikidata",
+              "type": "string",
+              "pattern": "^Q[1-9]\\d*$"
+            }
+          },
+          "title": "Datos Darwin Core"
+        }
+      },
+      "required": [
+        "id",
+        "creado",
+        "modificado",
+        "perfil"
+      ],
+      "title": "Espécimen biológico (borrador)"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "title": "Identificador interno"
+        },
+        "esquema": {
+          "default": "0.1.0",
+          "title": "Versión del esquema",
+          "type": "string"
+        },
+        "institucion": {
+          "type": "object",
+          "properties": {
+            "nombre": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Nombre de la institución"
+            },
+            "codigo": {
+              "title": "Código de la institución",
+              "description": "Siglas usadas en GBIF (dwc:institutionCode), p. ej. \"MHNLS\".",
+              "type": "string"
+            },
+            "wikidataQid": {
+              "title": "Institución en Wikidata",
+              "type": "string",
+              "pattern": "^Q[1-9]\\d*$"
+            }
+          },
+          "required": [
+            "nombre"
+          ],
+          "title": "Institución"
+        },
+        "coleccion": {
+          "type": "object",
+          "properties": {
+            "nombre": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Nombre de la colección"
+            },
+            "codigo": {
+              "title": "Código de la colección (dwc:collectionCode)",
+              "type": "string"
+            },
+            "wikidataQid": {
+              "title": "Colección en Wikidata",
+              "type": "string",
+              "pattern": "^Q[1-9]\\d*$"
+            }
+          },
+          "required": [
+            "nombre"
+          ],
+          "title": "Colección"
+        },
+        "numeroCatalogo": {
+          "title": "Número de catálogo",
+          "description": "Número que identifica la pieza en el museo (dwc:catalogNumber, Wikidata P217).",
+          "type": "string",
+          "minLength": 1
+        },
+        "otrosNumeros": {
+          "default": [],
+          "title": "Otros números",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "numero": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Número"
+              },
+              "tipo": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Tipo de número"
+              }
+            },
+            "required": [
+              "numero",
+              "tipo"
+            ]
+          }
+        },
+        "archivos": {
+          "default": [],
+          "title": "Fotos y escaneos",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "rol": {
+                "type": "string",
+                "enum": [
+                  "especimen",
+                  "ficha",
+                  "etiqueta",
+                  "libro_catalogo",
+                  "detalle",
+                  "contexto"
+                ],
+                "title": "Qué muestra"
+              },
+              "nombreOriginal": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Nombre del archivo"
+              },
+              "mime": {
+                "type": "string",
+                "enum": [
+                  "image/jpeg",
+                  "image/png",
+                  "image/webp",
+                  "image/tiff",
+                  "application/pdf"
+                ],
+                "title": "Formato"
+              },
+              "tamanoBytes": {
+                "title": "Tamaño (bytes)",
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sha256": {
+                "title": "Huella SHA-256",
+                "description": "Detecta duplicados y cambios.",
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "ancho": {
+                "title": "Ancho (px)",
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "alto": {
+                "title": "Alto (px)",
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "fechaCaptura": {
+                "title": "Fecha de la foto o escaneo",
+                "type": "string"
+              },
+              "descripcion": {
+                "title": "Descripción de la imagen",
+                "type": "string"
+              },
+              "derechos": {
+                "title": "Asistente de derechos",
+                "type": "object",
+                "properties": {
+                  "jurisdiccion": {
+                    "default": "VE",
+                    "title": "País cuya ley aplica",
+                    "type": "string",
+                    "enum": [
+                      "VE",
+                      "MX"
+                    ]
+                  },
+                  "tipoToma": {
+                    "type": "string",
+                    "enum": [
+                      "fotografia",
+                      "reproduccion_plana"
+                    ],
+                    "title": "Tipo de imagen",
+                    "description": "\"Reproducción plana\" = escaneo o foto frontal fiel de algo plano (ficha, etiqueta, ilustración). Cualquier foto de un objeto con volumen es \"fotografía\"."
+                  },
+                  "autoriaToma": {
+                    "type": "string",
+                    "enum": [
+                      "personal_museo",
+                      "voluntario",
+                      "tercero",
+                      "desconocida"
+                    ],
+                    "title": "¿Quién tomó la foto o el escaneo?"
+                  },
+                  "autorToma": {
+                    "title": "Autor de la foto o escaneo",
+                    "type": "object",
+                    "properties": {
+                      "nombre": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Nombre"
+                      },
+                      "wikidataQid": {
+                        "title": "Elemento en Wikidata",
+                        "type": "string",
+                        "pattern": "^Q[1-9]\\d*$"
+                      },
+                      "orcid": {
+                        "title": "ORCID",
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+                      }
+                    },
+                    "required": [
+                      "nombre"
+                    ]
+                  },
+                  "cesionToma": {
+                    "default": false,
+                    "title": "Autorización del autor de la foto",
+                    "description": "El autor aceptó por escrito publicarla con licencia libre (o es personal con cesión institucional).",
+                    "type": "boolean"
+                  },
+                  "contenido": {
+                    "type": "string",
+                    "enum": [
+                      "natural",
+                      "documento",
+                      "obra_2d",
+                      "objeto_3d"
+                    ],
+                    "title": "Qué se ve en la imagen",
+                    "description": "natural: espécimen, fósil o mineral. documento: ficha, etiqueta, libro. obra_2d: ilustración, pintura, foto antigua. objeto_3d: objeto hecho por personas."
+                  },
+                  "autorContenido": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": [
+                          "persona",
+                          "institucional",
+                          "gobierno",
+                          "desconocido"
+                        ],
+                        "title": "Autoría del contenido",
+                        "description": "persona: autor conocido. institucional: entidad privada (p. ej. el propio museo). gobierno: organismo público. desconocido: anónimo."
+                      },
+                      "nombre": {
+                        "title": "Nombre del autor",
+                        "type": "string"
+                      },
+                      "anioFallecimiento": {
+                        "title": "Año de fallecimiento del autor",
+                        "type": "integer",
+                        "minimum": 1000,
+                        "maximum": 9007199254740991
+                      },
+                      "anioCreacion": {
+                        "title": "Año de creación",
+                        "type": "integer",
+                        "minimum": 1000,
+                        "maximum": 9007199254740991
+                      },
+                      "anioPublicacion": {
+                        "title": "Año de publicación",
+                        "type": "integer",
+                        "minimum": 1000,
+                        "maximum": 9007199254740991
+                      },
+                      "esFotografia": {
+                        "default": false,
+                        "title": "El contenido es una fotografía antigua",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "tipo"
+                    ],
+                    "title": "Autor del contenido"
+                  },
+                  "autorizacionContenido": {
+                    "default": false,
+                    "title": "Autorización del titular del contenido",
+                    "description": "Solo si lo que aparece (ficha, ilustración, objeto) aún tiene derechos y su titular autorizó.",
+                    "type": "boolean"
+                  },
+                  "personasIdentificables": {
+                    "default": false,
+                    "title": "Aparecen personas reconocibles",
+                    "type": "boolean"
+                  },
+                  "consentimientoPersonas": {
+                    "default": false,
+                    "title": "Las personas dieron su consentimiento",
+                    "type": "boolean"
+                  },
+                  "licenciaPreferida": {
+                    "title": "Licencia que prefiere el autor o el museo",
+                    "type": "string",
+                    "enum": [
+                      "cc0-1.0",
+                      "cc-by-4.0",
+                      "cc-by-sa-4.0",
+                      "cc-by-nc-4.0",
+                      "dominio-publico",
+                      "restringido"
+                    ]
+                  }
+                },
+                "required": [
+                  "tipoToma",
+                  "autoriaToma",
+                  "contenido"
+                ]
+              },
+              "licencia": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "enum": [
+                      "cc0-1.0",
+                      "cc-by-4.0",
+                      "cc-by-sa-4.0",
+                      "cc-by-nc-4.0",
+                      "dominio-publico",
+                      "restringido"
+                    ],
+                    "title": "Licencia"
+                  },
+                  "titularDerechos": {
+                    "title": "Titular de los derechos",
+                    "description": "Persona o institución dueña de los derechos (dcterms:rightsHolder).",
+                    "type": "string"
+                  },
+                  "atribucion": {
+                    "title": "Crédito",
+                    "description": "Cómo citar, p. ej. \"Foto: Ana Pérez / Museo de Ciencias\".",
+                    "type": "string"
+                  },
+                  "versionMotor": {
+                    "title": "Versión del motor de derechos usada",
+                    "type": "string"
+                  },
+                  "confirmadaPor": {
+                    "type": "string",
+                    "minLength": 1,
+                    "title": "Confirmada por"
+                  },
+                  "fechaConfirmacion": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                    "title": "Fecha de confirmación"
+                  }
+                },
+                "required": [
+                  "id",
+                  "confirmadaPor",
+                  "fechaConfirmacion"
+                ],
+                "title": "Licencia asignada"
+              },
+              "nombreCommons": {
+                "title": "Nombre del archivo en Commons",
+                "type": "string"
+              },
+              "urlCommons": {
+                "title": "Página en Commons",
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "id",
+              "rol",
+              "nombreOriginal",
+              "mime"
+            ],
+            "title": "Archivo"
+          }
+        },
+        "procedencia": {
+          "type": "object",
+          "properties": {
+            "fuente": {
+              "type": "string",
+              "enum": [
+                "ficha_papel",
+                "etiqueta_pieza",
+                "libro_catalogo",
+                "planilla",
+                "importacion_gbif",
+                "examen_directo",
+                "otra"
+              ],
+              "title": "Fuente principal de los datos"
+            },
+            "metodo": {
+              "type": "string",
+              "enum": [
+                "transcripcion_manual",
+                "ocr",
+                "ocr_revisado",
+                "importacion"
+              ],
+              "title": "Cómo se capturaron"
+            },
+            "referenciaFuente": {
+              "title": "Referencia de la fuente",
+              "description": "P. ej. \"Libro de catálogo 3, p. 45\" o \"Gaveta 12, ficha 104\".",
+              "type": "string"
+            },
+            "archivoFuenteIds": {
+              "default": [],
+              "title": "Imágenes de la ficha o etiqueta",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "transcritoPor": {
+              "title": "Transcrito por",
+              "type": "object",
+              "properties": {
+                "nombre": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Nombre"
+                },
+                "wikidataQid": {
+                  "title": "Elemento en Wikidata",
+                  "type": "string",
+                  "pattern": "^Q[1-9]\\d*$"
+                },
+                "orcid": {
+                  "title": "ORCID",
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+                }
+              },
+              "required": [
+                "nombre"
+              ]
+            },
+            "fechaTranscripcion": {
+              "title": "Fecha de transcripción",
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            },
+            "porCampo": {
+              "default": {},
+              "title": "Procedencia por campo",
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "valorVerbatim": {
+                    "type": "string",
+                    "title": "Texto original",
+                    "description": "Tal cual aparece en la ficha, incluso con errores o abreviaturas."
+                  },
+                  "archivoFuenteId": {
+                    "title": "Imagen de la que se transcribió",
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "metodo": {
+                    "title": "Método",
+                    "type": "string",
+                    "enum": [
+                      "transcripcion_manual",
+                      "ocr",
+                      "ocr_revisado",
+                      "importacion"
+                    ]
+                  },
+                  "confianza": {
+                    "title": "Confianza en la lectura",
+                    "type": "string",
+                    "enum": [
+                      "alta",
+                      "media",
+                      "baja"
+                    ]
+                  },
+                  "nota": {
+                    "title": "Nota",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "valorVerbatim"
+                ]
+              }
+            },
+            "notas": {
+              "title": "Notas",
+              "type": "string"
+            }
+          },
+          "required": [
+            "fuente",
+            "metodo"
+          ],
+          "title": "Procedencia de los datos"
+        },
+        "ingreso": {
+          "type": "object",
+          "properties": {
+            "forma": {
+              "type": "string",
+              "enum": [
+                "colecta",
+                "donacion",
+                "compra",
+                "intercambio",
+                "transferencia",
+                "legado",
+                "desconocida"
+              ],
+              "title": "Forma de ingreso"
+            },
+            "fecha": {
+              "title": "Fecha de ingreso",
+              "type": "string"
+            },
+            "fechaVerbatim": {
+              "title": "Fecha de ingreso (texto original)",
+              "type": "string"
+            },
+            "procedenteDe": {
+              "title": "Procedente de (donante, vendedor, institución)",
+              "type": "object",
+              "properties": {
+                "nombre": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Nombre"
+                },
+                "wikidataQid": {
+                  "title": "Elemento en Wikidata",
+                  "type": "string",
+                  "pattern": "^Q[1-9]\\d*$"
+                },
+                "orcid": {
+                  "title": "ORCID",
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+                }
+              },
+              "required": [
+                "nombre"
+              ]
+            },
+            "numeroIngreso": {
+              "title": "Número de ingreso o acta",
+              "type": "string"
+            },
+            "notas": {
+              "title": "Notas",
+              "type": "string"
+            }
+          },
+          "required": [
+            "forma"
+          ],
+          "title": "Ingreso al museo"
+        },
+        "sensibilidad": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "especieAmenazada": {
+              "default": false,
+              "title": "Especie amenazada o de interés para el tráfico",
+              "description": "Si se marca, la localidad exacta no se publica y se quitan coordenadas de las fotos.",
+              "type": "boolean"
+            },
+            "categoriaAmenaza": {
+              "title": "Categoría de amenaza (UICN / Libro Rojo)",
+              "type": "string",
+              "enum": [
+                "EX",
+                "EW",
+                "CR",
+                "EN",
+                "VU",
+                "NT",
+                "LC",
+                "DD",
+                "NE"
+              ]
+            },
+            "generalizarCoordenadasA": {
+              "title": "Generalizar coordenadas a",
+              "description": "0.1° ≈ 11 km; 0.5° ≈ 55 km; 1° ≈ 110 km.",
+              "anyOf": [
+                {
+                  "type": "number",
+                  "const": 0.1
+                },
+                {
+                  "type": "number",
+                  "const": 0.5
+                },
+                {
+                  "type": "number",
+                  "const": 1
+                }
+              ]
+            },
+            "restosHumanos": {
+              "default": false,
+              "title": "Contiene restos humanos",
+              "type": "boolean"
+            },
+            "patrimonioIndigenaOComunitario": {
+              "default": false,
+              "title": "Patrimonio indígena, sagrado o comunitario",
+              "description": "Requiere consentimiento de la comunidad antes de publicar.",
+              "type": "boolean"
+            },
+            "consentimientoComunitario": {
+              "default": false,
+              "title": "Consentimiento de la comunidad documentado",
+              "type": "boolean"
+            },
+            "notas": {
+              "title": "Notas sobre sensibilidad",
+              "type": "string"
+            }
+          },
+          "title": "Sensibilidad"
+        },
+        "revision": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "estado": {
+              "default": "borrador",
+              "title": "Estado de revisión",
+              "type": "string",
+              "enum": [
+                "borrador",
+                "en_revision",
+                "devuelto",
+                "aprobado",
+                "exportado"
+              ]
+            },
+            "historial": {
+              "default": [],
+              "title": "Historial",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "borrador",
+                      "en_revision",
+                      "devuelto",
+                      "aprobado",
+                      "exportado"
+                    ],
+                    "title": "Estado"
+                  },
+                  "fecha": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                    "title": "Fecha"
+                  },
+                  "persona": {
+                    "type": "string",
+                    "minLength": 1,
+                    "title": "Persona"
+                  },
+                  "comentario": {
+                    "title": "Comentario",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "estado",
+                  "fecha",
+                  "persona"
+                ]
+              }
+            }
+          },
+          "title": "Revisión"
+        },
+        "enlaces": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "wikidataQid": {
+              "title": "Elemento de esta pieza en Wikidata",
+              "type": "string",
+              "pattern": "^Q[1-9]\\d*$"
+            },
+            "commonsCategoria": {
+              "title": "Categoría en Commons",
+              "type": "string"
+            },
+            "gbifOccurrenceKey": {
+              "title": "Registro en GBIF",
+              "type": "string"
+            },
+            "otros": {
+              "default": [],
+              "title": "Otros enlaces",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uri"
+              }
+            }
+          },
+          "title": "Enlaces externos"
+        },
+        "notasInternas": {
+          "title": "Notas internas (no se publican)",
+          "type": "string"
+        },
+        "creado": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+          "title": "Creado"
+        },
+        "modificado": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+          "title": "Modificado"
+        },
+        "perfil": {
+          "type": "string",
+          "const": "paleontologico"
+        },
+        "dwc": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "basisOfRecord": {
+              "default": "FossilSpecimen",
+              "title": "Tipo de registro",
+              "type": "string",
+              "const": "FossilSpecimen"
+            },
+            "occurrenceID": {
+              "title": "Identificador global (occurrenceID)",
+              "description": "Si se deja vacío se genera como urn:catalog:institución:colección:número.",
+              "type": "string",
+              "minLength": 1
+            },
+            "preparations": {
+              "title": "Preparación",
+              "description": "Piel, esqueleto, alcohol 70 %, pliego de herbario…",
+              "type": "string",
+              "minLength": 1
+            },
+            "sex": {
+              "title": "Sexo",
+              "type": "string",
+              "enum": [
+                "female",
+                "male",
+                "hermaphrodite"
+              ]
+            },
+            "lifeStage": {
+              "title": "Etapa de vida",
+              "type": "string",
+              "minLength": 1
+            },
+            "individualCount": {
+              "title": "Número de individuos",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "disposition": {
+              "title": "Situación",
+              "description": "in collection, missing, on loan…",
+              "type": "string",
+              "minLength": 1
+            },
+            "occurrenceRemarks": {
+              "title": "Observaciones",
+              "type": "string",
+              "minLength": 1
+            },
+            "eventDate": {
+              "title": "Fecha de colecta",
+              "description": "AAAA-MM-DD, AAAA-MM, AAAA o intervalo.",
+              "type": "string"
+            },
+            "verbatimEventDate": {
+              "title": "Fecha de colecta (texto original)",
+              "type": "string",
+              "minLength": 1
+            },
+            "recordedBy": {
+              "default": [],
+              "title": "Recolectores",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "title": "Nombre"
+                  },
+                  "wikidataQid": {
+                    "title": "Elemento en Wikidata",
+                    "type": "string",
+                    "pattern": "^Q[1-9]\\d*$"
+                  },
+                  "orcid": {
+                    "title": "ORCID",
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+                  }
+                },
+                "required": [
+                  "nombre"
+                ]
+              }
+            },
+            "recordNumber": {
+              "title": "Número de colector",
+              "type": "string",
+              "minLength": 1
+            },
+            "fieldNumber": {
+              "title": "Número de campo",
+              "type": "string",
+              "minLength": 1
+            },
+            "habitat": {
+              "title": "Hábitat",
+              "type": "string",
+              "minLength": 1
+            },
+            "eventRemarks": {
+              "title": "Notas de la colecta",
+              "type": "string",
+              "minLength": 1
+            },
+            "country": {
+              "title": "País",
+              "type": "string",
+              "minLength": 1
+            },
+            "countryCode": {
+              "title": "Código de país",
+              "description": "Dos letras: VE, CO, BR…",
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "stateProvince": {
+              "title": "Estado",
+              "type": "string",
+              "minLength": 1
+            },
+            "county": {
+              "title": "Municipio",
+              "type": "string",
+              "minLength": 1
+            },
+            "municipality": {
+              "title": "Parroquia o localidad administrativa",
+              "type": "string",
+              "minLength": 1
+            },
+            "locality": {
+              "title": "Localidad",
+              "description": "Descripción normalizada del lugar.",
+              "type": "string",
+              "minLength": 1
+            },
+            "verbatimLocality": {
+              "title": "Localidad (texto original)",
+              "description": "Tal como aparece en la ficha.",
+              "type": "string",
+              "minLength": 1
+            },
+            "decimalLatitude": {
+              "title": "Latitud (decimal)",
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "decimalLongitude": {
+              "title": "Longitud (decimal)",
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "geodeticDatum": {
+              "title": "Datum",
+              "description": "Normalmente WGS84 (coordenadas de GPS o Google Maps).",
+              "type": "string",
+              "minLength": 1
+            },
+            "coordinateUncertaintyInMeters": {
+              "title": "Incertidumbre (metros)",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "verbatimCoordinates": {
+              "title": "Coordenadas (texto original)",
+              "type": "string",
+              "minLength": 1
+            },
+            "georeferenceRemarks": {
+              "title": "Notas de georreferenciación",
+              "type": "string",
+              "minLength": 1
+            },
+            "minimumElevationInMeters": {
+              "title": "Altitud mínima (m)",
+              "type": "number"
+            },
+            "maximumElevationInMeters": {
+              "title": "Altitud máxima (m)",
+              "type": "number"
+            },
+            "localidadWikidataQid": {
+              "title": "Lugar en Wikidata",
+              "type": "string",
+              "pattern": "^Q[1-9]\\d*$"
+            },
+            "scientificName": {
+              "title": "Nombre científico",
+              "description": "El nombre más preciso posible; si solo se sabe la familia, escriba la familia.",
+              "type": "string",
+              "minLength": 1
+            },
+            "scientificNameAuthorship": {
+              "title": "Autor del nombre",
+              "type": "string",
+              "minLength": 1
+            },
+            "kingdom": {
+              "title": "Reino",
+              "type": "string",
+              "enum": [
+                "Animalia",
+                "Plantae",
+                "Fungi",
+                "Chromista",
+                "Protozoa",
+                "Bacteria",
+                "Archaea"
+              ]
+            },
+            "phylum": {
+              "title": "Filo",
+              "type": "string",
+              "minLength": 1
+            },
+            "class": {
+              "title": "Clase",
+              "type": "string",
+              "minLength": 1
+            },
+            "order": {
+              "title": "Orden",
+              "type": "string",
+              "minLength": 1
+            },
+            "family": {
+              "title": "Familia",
+              "type": "string",
+              "minLength": 1
+            },
+            "genus": {
+              "title": "Género",
+              "type": "string",
+              "minLength": 1
+            },
+            "specificEpithet": {
+              "title": "Epíteto específico",
+              "type": "string",
+              "minLength": 1
+            },
+            "infraspecificEpithet": {
+              "title": "Epíteto infraespecífico",
+              "type": "string",
+              "minLength": 1
+            },
+            "taxonRank": {
+              "title": "Categoría taxonómica",
+              "type": "string",
+              "enum": [
+                "kingdom",
+                "phylum",
+                "class",
+                "order",
+                "family",
+                "genus",
+                "species",
+                "subspecies",
+                "variety",
+                "form"
+              ]
+            },
+            "vernacularName": {
+              "title": "Nombre común",
+              "type": "string",
+              "minLength": 1
+            },
+            "identifiedBy": {
+              "default": [],
+              "title": "Identificado por",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "title": "Nombre"
+                  },
+                  "wikidataQid": {
+                    "title": "Elemento en Wikidata",
+                    "type": "string",
+                    "pattern": "^Q[1-9]\\d*$"
+                  },
+                  "orcid": {
+                    "title": "ORCID",
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+                  }
+                },
+                "required": [
+                  "nombre"
+                ]
+              }
+            },
+            "dateIdentified": {
+              "title": "Fecha de identificación",
+              "type": "string"
+            },
+            "identificationQualifier": {
+              "title": "Calificador",
+              "description": "cf., aff., sp.",
+              "type": "string",
+              "minLength": 1
+            },
+            "verbatimIdentification": {
+              "title": "Identificación (texto original)",
+              "type": "string",
+              "minLength": 1
+            },
+            "identificationRemarks": {
+              "title": "Notas de identificación",
+              "type": "string",
+              "minLength": 1
+            },
+            "typeStatus": {
+              "title": "Estatus de tipo",
+              "description": "holotype, paratype…; vacío si no es material tipo.",
+              "type": "string",
+              "minLength": 1
+            },
+            "taxonWikidataQid": {
+              "title": "Taxón en Wikidata",
+              "type": "string",
+              "pattern": "^Q[1-9]\\d*$"
+            },
+            "earliestEonOrLowestEonothem": {
+              "title": "Eón (más antiguo)",
+              "type": "string",
+              "minLength": 1
+            },
+            "latestEonOrHighestEonothem": {
+              "title": "Eón (más reciente)",
+              "type": "string",
+              "minLength": 1
+            },
+            "earliestEraOrLowestErathem": {
+              "title": "Era (más antigua)",
+              "type": "string",
+              "minLength": 1
+            },
+            "latestEraOrHighestErathem": {
+              "title": "Era (más reciente)",
+              "type": "string",
+              "minLength": 1
+            },
+            "earliestPeriodOrLowestSystem": {
+              "title": "Periodo (más antiguo)",
+              "type": "string",
+              "minLength": 1
+            },
+            "latestPeriodOrHighestSystem": {
+              "title": "Periodo (más reciente)",
+              "type": "string",
+              "minLength": 1
+            },
+            "earliestEpochOrLowestSeries": {
+              "title": "Época (más antigua)",
+              "type": "string",
+              "minLength": 1
+            },
+            "latestEpochOrHighestSeries": {
+              "title": "Época (más reciente)",
+              "type": "string",
+              "minLength": 1
+            },
+            "earliestAgeOrLowestStage": {
+              "title": "Edad (más antigua)",
+              "type": "string",
+              "minLength": 1
+            },
+            "latestAgeOrHighestStage": {
+              "title": "Edad (más reciente)",
+              "type": "string",
+              "minLength": 1
+            },
+            "lowestBiostratigraphicZone": {
+              "title": "Zona bioestratigráfica inferior",
+              "type": "string",
+              "minLength": 1
+            },
+            "highestBiostratigraphicZone": {
+              "title": "Zona bioestratigráfica superior",
+              "type": "string",
+              "minLength": 1
+            },
+            "lithostratigraphicTerms": {
+              "title": "Términos litoestratigráficos",
+              "type": "string",
+              "minLength": 1
+            },
+            "group": {
+              "title": "Grupo",
+              "type": "string",
+              "minLength": 1
+            },
+            "formation": {
+              "title": "Formación",
+              "type": "string",
+              "minLength": 1
+            },
+            "member": {
+              "title": "Miembro",
+              "type": "string",
+              "minLength": 1
+            },
+            "bed": {
+              "title": "Capa",
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "title": "Datos Darwin Core"
+        }
+      },
+      "required": [
+        "id",
+        "creado",
+        "modificado",
+        "perfil"
+      ],
+      "title": "Fósil (borrador)"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "title": "Identificador interno"
+        },
+        "esquema": {
+          "default": "0.1.0",
+          "title": "Versión del esquema",
+          "type": "string"
+        },
+        "institucion": {
+          "type": "object",
+          "properties": {
+            "nombre": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Nombre de la institución"
+            },
+            "codigo": {
+              "title": "Código de la institución",
+              "description": "Siglas usadas en GBIF (dwc:institutionCode), p. ej. \"MHNLS\".",
+              "type": "string"
+            },
+            "wikidataQid": {
+              "title": "Institución en Wikidata",
+              "type": "string",
+              "pattern": "^Q[1-9]\\d*$"
+            }
+          },
+          "required": [
+            "nombre"
+          ],
+          "title": "Institución"
+        },
+        "coleccion": {
+          "type": "object",
+          "properties": {
+            "nombre": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Nombre de la colección"
+            },
+            "codigo": {
+              "title": "Código de la colección (dwc:collectionCode)",
+              "type": "string"
+            },
+            "wikidataQid": {
+              "title": "Colección en Wikidata",
+              "type": "string",
+              "pattern": "^Q[1-9]\\d*$"
+            }
+          },
+          "required": [
+            "nombre"
+          ],
+          "title": "Colección"
+        },
+        "numeroCatalogo": {
+          "title": "Número de catálogo",
+          "description": "Número que identifica la pieza en el museo (dwc:catalogNumber, Wikidata P217).",
+          "type": "string",
+          "minLength": 1
+        },
+        "otrosNumeros": {
+          "default": [],
+          "title": "Otros números",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "numero": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Número"
+              },
+              "tipo": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Tipo de número"
+              }
+            },
+            "required": [
+              "numero",
+              "tipo"
+            ]
+          }
+        },
+        "archivos": {
+          "default": [],
+          "title": "Fotos y escaneos",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "rol": {
+                "type": "string",
+                "enum": [
+                  "especimen",
+                  "ficha",
+                  "etiqueta",
+                  "libro_catalogo",
+                  "detalle",
+                  "contexto"
+                ],
+                "title": "Qué muestra"
+              },
+              "nombreOriginal": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Nombre del archivo"
+              },
+              "mime": {
+                "type": "string",
+                "enum": [
+                  "image/jpeg",
+                  "image/png",
+                  "image/webp",
+                  "image/tiff",
+                  "application/pdf"
+                ],
+                "title": "Formato"
+              },
+              "tamanoBytes": {
+                "title": "Tamaño (bytes)",
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sha256": {
+                "title": "Huella SHA-256",
+                "description": "Detecta duplicados y cambios.",
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "ancho": {
+                "title": "Ancho (px)",
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "alto": {
+                "title": "Alto (px)",
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "fechaCaptura": {
+                "title": "Fecha de la foto o escaneo",
+                "type": "string"
+              },
+              "descripcion": {
+                "title": "Descripción de la imagen",
+                "type": "string"
+              },
+              "derechos": {
+                "title": "Asistente de derechos",
+                "type": "object",
+                "properties": {
+                  "jurisdiccion": {
+                    "default": "VE",
+                    "title": "País cuya ley aplica",
+                    "type": "string",
+                    "enum": [
+                      "VE",
+                      "MX"
+                    ]
+                  },
+                  "tipoToma": {
+                    "type": "string",
+                    "enum": [
+                      "fotografia",
+                      "reproduccion_plana"
+                    ],
+                    "title": "Tipo de imagen",
+                    "description": "\"Reproducción plana\" = escaneo o foto frontal fiel de algo plano (ficha, etiqueta, ilustración). Cualquier foto de un objeto con volumen es \"fotografía\"."
+                  },
+                  "autoriaToma": {
+                    "type": "string",
+                    "enum": [
+                      "personal_museo",
+                      "voluntario",
+                      "tercero",
+                      "desconocida"
+                    ],
+                    "title": "¿Quién tomó la foto o el escaneo?"
+                  },
+                  "autorToma": {
+                    "title": "Autor de la foto o escaneo",
+                    "type": "object",
+                    "properties": {
+                      "nombre": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Nombre"
+                      },
+                      "wikidataQid": {
+                        "title": "Elemento en Wikidata",
+                        "type": "string",
+                        "pattern": "^Q[1-9]\\d*$"
+                      },
+                      "orcid": {
+                        "title": "ORCID",
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+                      }
+                    },
+                    "required": [
+                      "nombre"
+                    ]
+                  },
+                  "cesionToma": {
+                    "default": false,
+                    "title": "Autorización del autor de la foto",
+                    "description": "El autor aceptó por escrito publicarla con licencia libre (o es personal con cesión institucional).",
+                    "type": "boolean"
+                  },
+                  "contenido": {
+                    "type": "string",
+                    "enum": [
+                      "natural",
+                      "documento",
+                      "obra_2d",
+                      "objeto_3d"
+                    ],
+                    "title": "Qué se ve en la imagen",
+                    "description": "natural: espécimen, fósil o mineral. documento: ficha, etiqueta, libro. obra_2d: ilustración, pintura, foto antigua. objeto_3d: objeto hecho por personas."
+                  },
+                  "autorContenido": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": [
+                          "persona",
+                          "institucional",
+                          "gobierno",
+                          "desconocido"
+                        ],
+                        "title": "Autoría del contenido",
+                        "description": "persona: autor conocido. institucional: entidad privada (p. ej. el propio museo). gobierno: organismo público. desconocido: anónimo."
+                      },
+                      "nombre": {
+                        "title": "Nombre del autor",
+                        "type": "string"
+                      },
+                      "anioFallecimiento": {
+                        "title": "Año de fallecimiento del autor",
+                        "type": "integer",
+                        "minimum": 1000,
+                        "maximum": 9007199254740991
+                      },
+                      "anioCreacion": {
+                        "title": "Año de creación",
+                        "type": "integer",
+                        "minimum": 1000,
+                        "maximum": 9007199254740991
+                      },
+                      "anioPublicacion": {
+                        "title": "Año de publicación",
+                        "type": "integer",
+                        "minimum": 1000,
+                        "maximum": 9007199254740991
+                      },
+                      "esFotografia": {
+                        "default": false,
+                        "title": "El contenido es una fotografía antigua",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "tipo"
+                    ],
+                    "title": "Autor del contenido"
+                  },
+                  "autorizacionContenido": {
+                    "default": false,
+                    "title": "Autorización del titular del contenido",
+                    "description": "Solo si lo que aparece (ficha, ilustración, objeto) aún tiene derechos y su titular autorizó.",
+                    "type": "boolean"
+                  },
+                  "personasIdentificables": {
+                    "default": false,
+                    "title": "Aparecen personas reconocibles",
+                    "type": "boolean"
+                  },
+                  "consentimientoPersonas": {
+                    "default": false,
+                    "title": "Las personas dieron su consentimiento",
+                    "type": "boolean"
+                  },
+                  "licenciaPreferida": {
+                    "title": "Licencia que prefiere el autor o el museo",
+                    "type": "string",
+                    "enum": [
+                      "cc0-1.0",
+                      "cc-by-4.0",
+                      "cc-by-sa-4.0",
+                      "cc-by-nc-4.0",
+                      "dominio-publico",
+                      "restringido"
+                    ]
+                  }
+                },
+                "required": [
+                  "tipoToma",
+                  "autoriaToma",
+                  "contenido"
+                ]
+              },
+              "licencia": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "enum": [
+                      "cc0-1.0",
+                      "cc-by-4.0",
+                      "cc-by-sa-4.0",
+                      "cc-by-nc-4.0",
+                      "dominio-publico",
+                      "restringido"
+                    ],
+                    "title": "Licencia"
+                  },
+                  "titularDerechos": {
+                    "title": "Titular de los derechos",
+                    "description": "Persona o institución dueña de los derechos (dcterms:rightsHolder).",
+                    "type": "string"
+                  },
+                  "atribucion": {
+                    "title": "Crédito",
+                    "description": "Cómo citar, p. ej. \"Foto: Ana Pérez / Museo de Ciencias\".",
+                    "type": "string"
+                  },
+                  "versionMotor": {
+                    "title": "Versión del motor de derechos usada",
+                    "type": "string"
+                  },
+                  "confirmadaPor": {
+                    "type": "string",
+                    "minLength": 1,
+                    "title": "Confirmada por"
+                  },
+                  "fechaConfirmacion": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                    "title": "Fecha de confirmación"
+                  }
+                },
+                "required": [
+                  "id",
+                  "confirmadaPor",
+                  "fechaConfirmacion"
+                ],
+                "title": "Licencia asignada"
+              },
+              "nombreCommons": {
+                "title": "Nombre del archivo en Commons",
+                "type": "string"
+              },
+              "urlCommons": {
+                "title": "Página en Commons",
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "id",
+              "rol",
+              "nombreOriginal",
+              "mime"
+            ],
+            "title": "Archivo"
+          }
+        },
+        "procedencia": {
+          "type": "object",
+          "properties": {
+            "fuente": {
+              "type": "string",
+              "enum": [
+                "ficha_papel",
+                "etiqueta_pieza",
+                "libro_catalogo",
+                "planilla",
+                "importacion_gbif",
+                "examen_directo",
+                "otra"
+              ],
+              "title": "Fuente principal de los datos"
+            },
+            "metodo": {
+              "type": "string",
+              "enum": [
+                "transcripcion_manual",
+                "ocr",
+                "ocr_revisado",
+                "importacion"
+              ],
+              "title": "Cómo se capturaron"
+            },
+            "referenciaFuente": {
+              "title": "Referencia de la fuente",
+              "description": "P. ej. \"Libro de catálogo 3, p. 45\" o \"Gaveta 12, ficha 104\".",
+              "type": "string"
+            },
+            "archivoFuenteIds": {
+              "default": [],
+              "title": "Imágenes de la ficha o etiqueta",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "transcritoPor": {
+              "title": "Transcrito por",
+              "type": "object",
+              "properties": {
+                "nombre": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Nombre"
+                },
+                "wikidataQid": {
+                  "title": "Elemento en Wikidata",
+                  "type": "string",
+                  "pattern": "^Q[1-9]\\d*$"
+                },
+                "orcid": {
+                  "title": "ORCID",
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+                }
+              },
+              "required": [
+                "nombre"
+              ]
+            },
+            "fechaTranscripcion": {
+              "title": "Fecha de transcripción",
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            },
+            "porCampo": {
+              "default": {},
+              "title": "Procedencia por campo",
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "valorVerbatim": {
+                    "type": "string",
+                    "title": "Texto original",
+                    "description": "Tal cual aparece en la ficha, incluso con errores o abreviaturas."
+                  },
+                  "archivoFuenteId": {
+                    "title": "Imagen de la que se transcribió",
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "metodo": {
+                    "title": "Método",
+                    "type": "string",
+                    "enum": [
+                      "transcripcion_manual",
+                      "ocr",
+                      "ocr_revisado",
+                      "importacion"
+                    ]
+                  },
+                  "confianza": {
+                    "title": "Confianza en la lectura",
+                    "type": "string",
+                    "enum": [
+                      "alta",
+                      "media",
+                      "baja"
+                    ]
+                  },
+                  "nota": {
+                    "title": "Nota",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "valorVerbatim"
+                ]
+              }
+            },
+            "notas": {
+              "title": "Notas",
+              "type": "string"
+            }
+          },
+          "required": [
+            "fuente",
+            "metodo"
+          ],
+          "title": "Procedencia de los datos"
+        },
+        "ingreso": {
+          "type": "object",
+          "properties": {
+            "forma": {
+              "type": "string",
+              "enum": [
+                "colecta",
+                "donacion",
+                "compra",
+                "intercambio",
+                "transferencia",
+                "legado",
+                "desconocida"
+              ],
+              "title": "Forma de ingreso"
+            },
+            "fecha": {
+              "title": "Fecha de ingreso",
+              "type": "string"
+            },
+            "fechaVerbatim": {
+              "title": "Fecha de ingreso (texto original)",
+              "type": "string"
+            },
+            "procedenteDe": {
+              "title": "Procedente de (donante, vendedor, institución)",
+              "type": "object",
+              "properties": {
+                "nombre": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Nombre"
+                },
+                "wikidataQid": {
+                  "title": "Elemento en Wikidata",
+                  "type": "string",
+                  "pattern": "^Q[1-9]\\d*$"
+                },
+                "orcid": {
+                  "title": "ORCID",
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+                }
+              },
+              "required": [
+                "nombre"
+              ]
+            },
+            "numeroIngreso": {
+              "title": "Número de ingreso o acta",
+              "type": "string"
+            },
+            "notas": {
+              "title": "Notas",
+              "type": "string"
+            }
+          },
+          "required": [
+            "forma"
+          ],
+          "title": "Ingreso al museo"
+        },
+        "sensibilidad": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "especieAmenazada": {
+              "default": false,
+              "title": "Especie amenazada o de interés para el tráfico",
+              "description": "Si se marca, la localidad exacta no se publica y se quitan coordenadas de las fotos.",
+              "type": "boolean"
+            },
+            "categoriaAmenaza": {
+              "title": "Categoría de amenaza (UICN / Libro Rojo)",
+              "type": "string",
+              "enum": [
+                "EX",
+                "EW",
+                "CR",
+                "EN",
+                "VU",
+                "NT",
+                "LC",
+                "DD",
+                "NE"
+              ]
+            },
+            "generalizarCoordenadasA": {
+              "title": "Generalizar coordenadas a",
+              "description": "0.1° ≈ 11 km; 0.5° ≈ 55 km; 1° ≈ 110 km.",
+              "anyOf": [
+                {
+                  "type": "number",
+                  "const": 0.1
+                },
+                {
+                  "type": "number",
+                  "const": 0.5
+                },
+                {
+                  "type": "number",
+                  "const": 1
+                }
+              ]
+            },
+            "restosHumanos": {
+              "default": false,
+              "title": "Contiene restos humanos",
+              "type": "boolean"
+            },
+            "patrimonioIndigenaOComunitario": {
+              "default": false,
+              "title": "Patrimonio indígena, sagrado o comunitario",
+              "description": "Requiere consentimiento de la comunidad antes de publicar.",
+              "type": "boolean"
+            },
+            "consentimientoComunitario": {
+              "default": false,
+              "title": "Consentimiento de la comunidad documentado",
+              "type": "boolean"
+            },
+            "notas": {
+              "title": "Notas sobre sensibilidad",
+              "type": "string"
+            }
+          },
+          "title": "Sensibilidad"
+        },
+        "revision": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "estado": {
+              "default": "borrador",
+              "title": "Estado de revisión",
+              "type": "string",
+              "enum": [
+                "borrador",
+                "en_revision",
+                "devuelto",
+                "aprobado",
+                "exportado"
+              ]
+            },
+            "historial": {
+              "default": [],
+              "title": "Historial",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "borrador",
+                      "en_revision",
+                      "devuelto",
+                      "aprobado",
+                      "exportado"
+                    ],
+                    "title": "Estado"
+                  },
+                  "fecha": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                    "title": "Fecha"
+                  },
+                  "persona": {
+                    "type": "string",
+                    "minLength": 1,
+                    "title": "Persona"
+                  },
+                  "comentario": {
+                    "title": "Comentario",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "estado",
+                  "fecha",
+                  "persona"
+                ]
+              }
+            }
+          },
+          "title": "Revisión"
+        },
+        "enlaces": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "wikidataQid": {
+              "title": "Elemento de esta pieza en Wikidata",
+              "type": "string",
+              "pattern": "^Q[1-9]\\d*$"
+            },
+            "commonsCategoria": {
+              "title": "Categoría en Commons",
+              "type": "string"
+            },
+            "gbifOccurrenceKey": {
+              "title": "Registro en GBIF",
+              "type": "string"
+            },
+            "otros": {
+              "default": [],
+              "title": "Otros enlaces",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uri"
+              }
+            }
+          },
+          "title": "Enlaces externos"
+        },
+        "notasInternas": {
+          "title": "Notas internas (no se publican)",
+          "type": "string"
+        },
+        "creado": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+          "title": "Creado"
+        },
+        "modificado": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+          "title": "Modificado"
+        },
+        "perfil": {
+          "type": "string",
+          "const": "geologico"
+        },
+        "muestra": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "tipo": {
+              "title": "Tipo de muestra",
+              "type": "string",
+              "enum": [
+                "mineral",
+                "roca",
+                "meteorito",
+                "otro"
+              ]
+            },
+            "nombre": {
+              "title": "Nombre",
+              "description": "P. ej. \"Cuarzo\", \"Granito\".",
+              "type": "string",
+              "minLength": 1
+            },
+            "variedad": {
+              "title": "Variedad",
+              "description": "P. ej. \"amatista\".",
+              "type": "string"
+            },
+            "formulaQuimica": {
+              "title": "Fórmula química",
+              "type": "string"
+            },
+            "mindatId": {
+              "title": "Identificador en Mindat",
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "materialWikidataQid": {
+              "title": "Mineral o roca en Wikidata",
+              "type": "string",
+              "pattern": "^Q[1-9]\\d*$"
+            },
+            "descripcion": {
+              "title": "Descripción",
+              "type": "string"
+            },
+            "dimensiones": {
+              "default": [],
+              "title": "Medidas",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "alto",
+                      "ancho",
+                      "largo",
+                      "profundidad",
+                      "diametro",
+                      "peso"
+                    ],
+                    "title": "Tipo de medida"
+                  },
+                  "valor": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "unidad": {
+                    "type": "string",
+                    "enum": [
+                      "mm",
+                      "cm",
+                      "m",
+                      "g",
+                      "kg"
+                    ]
+                  }
+                },
+                "required": [
+                  "tipo",
+                  "valor",
+                  "unidad"
+                ]
+              }
+            }
+          },
+          "title": "Muestra"
+        },
+        "dwc": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "eventDate": {
+              "title": "Fecha de colecta",
+              "description": "AAAA-MM-DD, AAAA-MM, AAAA o intervalo.",
+              "type": "string"
+            },
+            "verbatimEventDate": {
+              "title": "Fecha de colecta (texto original)",
+              "type": "string",
+              "minLength": 1
+            },
+            "recordedBy": {
+              "default": [],
+              "title": "Recolectores",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "title": "Nombre"
+                  },
+                  "wikidataQid": {
+                    "title": "Elemento en Wikidata",
+                    "type": "string",
+                    "pattern": "^Q[1-9]\\d*$"
+                  },
+                  "orcid": {
+                    "title": "ORCID",
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+                  }
+                },
+                "required": [
+                  "nombre"
+                ]
+              }
+            },
+            "recordNumber": {
+              "title": "Número de colector",
+              "type": "string",
+              "minLength": 1
+            },
+            "fieldNumber": {
+              "title": "Número de campo",
+              "type": "string",
+              "minLength": 1
+            },
+            "habitat": {
+              "title": "Hábitat",
+              "type": "string",
+              "minLength": 1
+            },
+            "eventRemarks": {
+              "title": "Notas de la colecta",
+              "type": "string",
+              "minLength": 1
+            },
+            "country": {
+              "title": "País",
+              "type": "string",
+              "minLength": 1
+            },
+            "countryCode": {
+              "title": "Código de país",
+              "description": "Dos letras: VE, CO, BR…",
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "stateProvince": {
+              "title": "Estado",
+              "type": "string",
+              "minLength": 1
+            },
+            "county": {
+              "title": "Municipio",
+              "type": "string",
+              "minLength": 1
+            },
+            "municipality": {
+              "title": "Parroquia o localidad administrativa",
+              "type": "string",
+              "minLength": 1
+            },
+            "locality": {
+              "title": "Localidad",
+              "description": "Descripción normalizada del lugar.",
+              "type": "string",
+              "minLength": 1
+            },
+            "verbatimLocality": {
+              "title": "Localidad (texto original)",
+              "description": "Tal como aparece en la ficha.",
+              "type": "string",
+              "minLength": 1
+            },
+            "decimalLatitude": {
+              "title": "Latitud (decimal)",
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "decimalLongitude": {
+              "title": "Longitud (decimal)",
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "geodeticDatum": {
+              "title": "Datum",
+              "description": "Normalmente WGS84 (coordenadas de GPS o Google Maps).",
+              "type": "string",
+              "minLength": 1
+            },
+            "coordinateUncertaintyInMeters": {
+              "title": "Incertidumbre (metros)",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "verbatimCoordinates": {
+              "title": "Coordenadas (texto original)",
+              "type": "string",
+              "minLength": 1
+            },
+            "georeferenceRemarks": {
+              "title": "Notas de georreferenciación",
+              "type": "string",
+              "minLength": 1
+            },
+            "minimumElevationInMeters": {
+              "title": "Altitud mínima (m)",
+              "type": "number"
+            },
+            "maximumElevationInMeters": {
+              "title": "Altitud máxima (m)",
+              "type": "number"
+            },
+            "localidadWikidataQid": {
+              "title": "Lugar en Wikidata",
+              "type": "string",
+              "pattern": "^Q[1-9]\\d*$"
+            },
+            "earliestEonOrLowestEonothem": {
+              "title": "Eón (más antiguo)",
+              "type": "string",
+              "minLength": 1
+            },
+            "latestEonOrHighestEonothem": {
+              "title": "Eón (más reciente)",
+              "type": "string",
+              "minLength": 1
+            },
+            "earliestEraOrLowestErathem": {
+              "title": "Era (más antigua)",
+              "type": "string",
+              "minLength": 1
+            },
+            "latestEraOrHighestErathem": {
+              "title": "Era (más reciente)",
+              "type": "string",
+              "minLength": 1
+            },
+            "earliestPeriodOrLowestSystem": {
+              "title": "Periodo (más antiguo)",
+              "type": "string",
+              "minLength": 1
+            },
+            "latestPeriodOrHighestSystem": {
+              "title": "Periodo (más reciente)",
+              "type": "string",
+              "minLength": 1
+            },
+            "earliestEpochOrLowestSeries": {
+              "title": "Época (más antigua)",
+              "type": "string",
+              "minLength": 1
+            },
+            "latestEpochOrHighestSeries": {
+              "title": "Época (más reciente)",
+              "type": "string",
+              "minLength": 1
+            },
+            "earliestAgeOrLowestStage": {
+              "title": "Edad (más antigua)",
+              "type": "string",
+              "minLength": 1
+            },
+            "latestAgeOrHighestStage": {
+              "title": "Edad (más reciente)",
+              "type": "string",
+              "minLength": 1
+            },
+            "lowestBiostratigraphicZone": {
+              "title": "Zona bioestratigráfica inferior",
+              "type": "string",
+              "minLength": 1
+            },
+            "highestBiostratigraphicZone": {
+              "title": "Zona bioestratigráfica superior",
+              "type": "string",
+              "minLength": 1
+            },
+            "lithostratigraphicTerms": {
+              "title": "Términos litoestratigráficos",
+              "type": "string",
+              "minLength": 1
+            },
+            "group": {
+              "title": "Grupo",
+              "type": "string",
+              "minLength": 1
+            },
+            "formation": {
+              "title": "Formación",
+              "type": "string",
+              "minLength": 1
+            },
+            "member": {
+              "title": "Miembro",
+              "type": "string",
+              "minLength": 1
+            },
+            "bed": {
+              "title": "Capa",
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "title": "Lugar, colecta y contexto geológico"
+        }
+      },
+      "required": [
+        "id",
+        "creado",
+        "modificado",
+        "perfil"
+      ],
+      "title": "Mineral, roca o meteorito (borrador)"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+          "title": "Identificador interno"
+        },
+        "esquema": {
+          "default": "0.1.0",
+          "title": "Versión del esquema",
+          "type": "string"
+        },
+        "institucion": {
+          "type": "object",
+          "properties": {
+            "nombre": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Nombre de la institución"
+            },
+            "codigo": {
+              "title": "Código de la institución",
+              "description": "Siglas usadas en GBIF (dwc:institutionCode), p. ej. \"MHNLS\".",
+              "type": "string"
+            },
+            "wikidataQid": {
+              "title": "Institución en Wikidata",
+              "type": "string",
+              "pattern": "^Q[1-9]\\d*$"
+            }
+          },
+          "required": [
+            "nombre"
+          ],
+          "title": "Institución"
+        },
+        "coleccion": {
+          "type": "object",
+          "properties": {
+            "nombre": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Nombre de la colección"
+            },
+            "codigo": {
+              "title": "Código de la colección (dwc:collectionCode)",
+              "type": "string"
+            },
+            "wikidataQid": {
+              "title": "Colección en Wikidata",
+              "type": "string",
+              "pattern": "^Q[1-9]\\d*$"
+            }
+          },
+          "required": [
+            "nombre"
+          ],
+          "title": "Colección"
+        },
+        "numeroCatalogo": {
+          "title": "Número de catálogo",
+          "description": "Número que identifica la pieza en el museo (dwc:catalogNumber, Wikidata P217).",
+          "type": "string",
+          "minLength": 1
+        },
+        "otrosNumeros": {
+          "default": [],
+          "title": "Otros números",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "numero": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Número"
+              },
+              "tipo": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Tipo de número"
+              }
+            },
+            "required": [
+              "numero",
+              "tipo"
+            ]
+          }
+        },
+        "archivos": {
+          "default": [],
+          "title": "Fotos y escaneos",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "rol": {
+                "type": "string",
+                "enum": [
+                  "especimen",
+                  "ficha",
+                  "etiqueta",
+                  "libro_catalogo",
+                  "detalle",
+                  "contexto"
+                ],
+                "title": "Qué muestra"
+              },
+              "nombreOriginal": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Nombre del archivo"
+              },
+              "mime": {
+                "type": "string",
+                "enum": [
+                  "image/jpeg",
+                  "image/png",
+                  "image/webp",
+                  "image/tiff",
+                  "application/pdf"
+                ],
+                "title": "Formato"
+              },
+              "tamanoBytes": {
+                "title": "Tamaño (bytes)",
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sha256": {
+                "title": "Huella SHA-256",
+                "description": "Detecta duplicados y cambios.",
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "ancho": {
+                "title": "Ancho (px)",
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "alto": {
+                "title": "Alto (px)",
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "fechaCaptura": {
+                "title": "Fecha de la foto o escaneo",
+                "type": "string"
+              },
+              "descripcion": {
+                "title": "Descripción de la imagen",
+                "type": "string"
+              },
+              "derechos": {
+                "title": "Asistente de derechos",
+                "type": "object",
+                "properties": {
+                  "jurisdiccion": {
+                    "default": "VE",
+                    "title": "País cuya ley aplica",
+                    "type": "string",
+                    "enum": [
+                      "VE",
+                      "MX"
+                    ]
+                  },
+                  "tipoToma": {
+                    "type": "string",
+                    "enum": [
+                      "fotografia",
+                      "reproduccion_plana"
+                    ],
+                    "title": "Tipo de imagen",
+                    "description": "\"Reproducción plana\" = escaneo o foto frontal fiel de algo plano (ficha, etiqueta, ilustración). Cualquier foto de un objeto con volumen es \"fotografía\"."
+                  },
+                  "autoriaToma": {
+                    "type": "string",
+                    "enum": [
+                      "personal_museo",
+                      "voluntario",
+                      "tercero",
+                      "desconocida"
+                    ],
+                    "title": "¿Quién tomó la foto o el escaneo?"
+                  },
+                  "autorToma": {
+                    "title": "Autor de la foto o escaneo",
+                    "type": "object",
+                    "properties": {
+                      "nombre": {
+                        "type": "string",
+                        "minLength": 1,
+                        "title": "Nombre"
+                      },
+                      "wikidataQid": {
+                        "title": "Elemento en Wikidata",
+                        "type": "string",
+                        "pattern": "^Q[1-9]\\d*$"
+                      },
+                      "orcid": {
+                        "title": "ORCID",
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+                      }
+                    },
+                    "required": [
+                      "nombre"
+                    ]
+                  },
+                  "cesionToma": {
+                    "default": false,
+                    "title": "Autorización del autor de la foto",
+                    "description": "El autor aceptó por escrito publicarla con licencia libre (o es personal con cesión institucional).",
+                    "type": "boolean"
+                  },
+                  "contenido": {
+                    "type": "string",
+                    "enum": [
+                      "natural",
+                      "documento",
+                      "obra_2d",
+                      "objeto_3d"
+                    ],
+                    "title": "Qué se ve en la imagen",
+                    "description": "natural: espécimen, fósil o mineral. documento: ficha, etiqueta, libro. obra_2d: ilustración, pintura, foto antigua. objeto_3d: objeto hecho por personas."
+                  },
+                  "autorContenido": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": [
+                          "persona",
+                          "institucional",
+                          "gobierno",
+                          "desconocido"
+                        ],
+                        "title": "Autoría del contenido",
+                        "description": "persona: autor conocido. institucional: entidad privada (p. ej. el propio museo). gobierno: organismo público. desconocido: anónimo."
+                      },
+                      "nombre": {
+                        "title": "Nombre del autor",
+                        "type": "string"
+                      },
+                      "anioFallecimiento": {
+                        "title": "Año de fallecimiento del autor",
+                        "type": "integer",
+                        "minimum": 1000,
+                        "maximum": 9007199254740991
+                      },
+                      "anioCreacion": {
+                        "title": "Año de creación",
+                        "type": "integer",
+                        "minimum": 1000,
+                        "maximum": 9007199254740991
+                      },
+                      "anioPublicacion": {
+                        "title": "Año de publicación",
+                        "type": "integer",
+                        "minimum": 1000,
+                        "maximum": 9007199254740991
+                      },
+                      "esFotografia": {
+                        "default": false,
+                        "title": "El contenido es una fotografía antigua",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "tipo"
+                    ],
+                    "title": "Autor del contenido"
+                  },
+                  "autorizacionContenido": {
+                    "default": false,
+                    "title": "Autorización del titular del contenido",
+                    "description": "Solo si lo que aparece (ficha, ilustración, objeto) aún tiene derechos y su titular autorizó.",
+                    "type": "boolean"
+                  },
+                  "personasIdentificables": {
+                    "default": false,
+                    "title": "Aparecen personas reconocibles",
+                    "type": "boolean"
+                  },
+                  "consentimientoPersonas": {
+                    "default": false,
+                    "title": "Las personas dieron su consentimiento",
+                    "type": "boolean"
+                  },
+                  "licenciaPreferida": {
+                    "title": "Licencia que prefiere el autor o el museo",
+                    "type": "string",
+                    "enum": [
+                      "cc0-1.0",
+                      "cc-by-4.0",
+                      "cc-by-sa-4.0",
+                      "cc-by-nc-4.0",
+                      "dominio-publico",
+                      "restringido"
+                    ]
+                  }
+                },
+                "required": [
+                  "tipoToma",
+                  "autoriaToma",
+                  "contenido"
+                ]
+              },
+              "licencia": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "enum": [
+                      "cc0-1.0",
+                      "cc-by-4.0",
+                      "cc-by-sa-4.0",
+                      "cc-by-nc-4.0",
+                      "dominio-publico",
+                      "restringido"
+                    ],
+                    "title": "Licencia"
+                  },
+                  "titularDerechos": {
+                    "title": "Titular de los derechos",
+                    "description": "Persona o institución dueña de los derechos (dcterms:rightsHolder).",
+                    "type": "string"
+                  },
+                  "atribucion": {
+                    "title": "Crédito",
+                    "description": "Cómo citar, p. ej. \"Foto: Ana Pérez / Museo de Ciencias\".",
+                    "type": "string"
+                  },
+                  "versionMotor": {
+                    "title": "Versión del motor de derechos usada",
+                    "type": "string"
+                  },
+                  "confirmadaPor": {
+                    "type": "string",
+                    "minLength": 1,
+                    "title": "Confirmada por"
+                  },
+                  "fechaConfirmacion": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                    "title": "Fecha de confirmación"
+                  }
+                },
+                "required": [
+                  "id",
+                  "confirmadaPor",
+                  "fechaConfirmacion"
+                ],
+                "title": "Licencia asignada"
+              },
+              "nombreCommons": {
+                "title": "Nombre del archivo en Commons",
+                "type": "string"
+              },
+              "urlCommons": {
+                "title": "Página en Commons",
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "id",
+              "rol",
+              "nombreOriginal",
+              "mime"
+            ],
+            "title": "Archivo"
+          }
+        },
+        "procedencia": {
+          "type": "object",
+          "properties": {
+            "fuente": {
+              "type": "string",
+              "enum": [
+                "ficha_papel",
+                "etiqueta_pieza",
+                "libro_catalogo",
+                "planilla",
+                "importacion_gbif",
+                "examen_directo",
+                "otra"
+              ],
+              "title": "Fuente principal de los datos"
+            },
+            "metodo": {
+              "type": "string",
+              "enum": [
+                "transcripcion_manual",
+                "ocr",
+                "ocr_revisado",
+                "importacion"
+              ],
+              "title": "Cómo se capturaron"
+            },
+            "referenciaFuente": {
+              "title": "Referencia de la fuente",
+              "description": "P. ej. \"Libro de catálogo 3, p. 45\" o \"Gaveta 12, ficha 104\".",
+              "type": "string"
+            },
+            "archivoFuenteIds": {
+              "default": [],
+              "title": "Imágenes de la ficha o etiqueta",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "transcritoPor": {
+              "title": "Transcrito por",
+              "type": "object",
+              "properties": {
+                "nombre": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Nombre"
+                },
+                "wikidataQid": {
+                  "title": "Elemento en Wikidata",
+                  "type": "string",
+                  "pattern": "^Q[1-9]\\d*$"
+                },
+                "orcid": {
+                  "title": "ORCID",
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+                }
+              },
+              "required": [
+                "nombre"
+              ]
+            },
+            "fechaTranscripcion": {
+              "title": "Fecha de transcripción",
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            },
+            "porCampo": {
+              "default": {},
+              "title": "Procedencia por campo",
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "valorVerbatim": {
+                    "type": "string",
+                    "title": "Texto original",
+                    "description": "Tal cual aparece en la ficha, incluso con errores o abreviaturas."
+                  },
+                  "archivoFuenteId": {
+                    "title": "Imagen de la que se transcribió",
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "metodo": {
+                    "title": "Método",
+                    "type": "string",
+                    "enum": [
+                      "transcripcion_manual",
+                      "ocr",
+                      "ocr_revisado",
+                      "importacion"
+                    ]
+                  },
+                  "confianza": {
+                    "title": "Confianza en la lectura",
+                    "type": "string",
+                    "enum": [
+                      "alta",
+                      "media",
+                      "baja"
+                    ]
+                  },
+                  "nota": {
+                    "title": "Nota",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "valorVerbatim"
+                ]
+              }
+            },
+            "notas": {
+              "title": "Notas",
+              "type": "string"
+            }
+          },
+          "required": [
+            "fuente",
+            "metodo"
+          ],
+          "title": "Procedencia de los datos"
+        },
+        "ingreso": {
+          "type": "object",
+          "properties": {
+            "forma": {
+              "type": "string",
+              "enum": [
+                "colecta",
+                "donacion",
+                "compra",
+                "intercambio",
+                "transferencia",
+                "legado",
+                "desconocida"
+              ],
+              "title": "Forma de ingreso"
+            },
+            "fecha": {
+              "title": "Fecha de ingreso",
+              "type": "string"
+            },
+            "fechaVerbatim": {
+              "title": "Fecha de ingreso (texto original)",
+              "type": "string"
+            },
+            "procedenteDe": {
+              "title": "Procedente de (donante, vendedor, institución)",
+              "type": "object",
+              "properties": {
+                "nombre": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Nombre"
+                },
+                "wikidataQid": {
+                  "title": "Elemento en Wikidata",
+                  "type": "string",
+                  "pattern": "^Q[1-9]\\d*$"
+                },
+                "orcid": {
+                  "title": "ORCID",
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+                }
+              },
+              "required": [
+                "nombre"
+              ]
+            },
+            "numeroIngreso": {
+              "title": "Número de ingreso o acta",
+              "type": "string"
+            },
+            "notas": {
+              "title": "Notas",
+              "type": "string"
+            }
+          },
+          "required": [
+            "forma"
+          ],
+          "title": "Ingreso al museo"
+        },
+        "sensibilidad": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "especieAmenazada": {
+              "default": false,
+              "title": "Especie amenazada o de interés para el tráfico",
+              "description": "Si se marca, la localidad exacta no se publica y se quitan coordenadas de las fotos.",
+              "type": "boolean"
+            },
+            "categoriaAmenaza": {
+              "title": "Categoría de amenaza (UICN / Libro Rojo)",
+              "type": "string",
+              "enum": [
+                "EX",
+                "EW",
+                "CR",
+                "EN",
+                "VU",
+                "NT",
+                "LC",
+                "DD",
+                "NE"
+              ]
+            },
+            "generalizarCoordenadasA": {
+              "title": "Generalizar coordenadas a",
+              "description": "0.1° ≈ 11 km; 0.5° ≈ 55 km; 1° ≈ 110 km.",
+              "anyOf": [
+                {
+                  "type": "number",
+                  "const": 0.1
+                },
+                {
+                  "type": "number",
+                  "const": 0.5
+                },
+                {
+                  "type": "number",
+                  "const": 1
+                }
+              ]
+            },
+            "restosHumanos": {
+              "default": false,
+              "title": "Contiene restos humanos",
+              "type": "boolean"
+            },
+            "patrimonioIndigenaOComunitario": {
+              "default": false,
+              "title": "Patrimonio indígena, sagrado o comunitario",
+              "description": "Requiere consentimiento de la comunidad antes de publicar.",
+              "type": "boolean"
+            },
+            "consentimientoComunitario": {
+              "default": false,
+              "title": "Consentimiento de la comunidad documentado",
+              "type": "boolean"
+            },
+            "notas": {
+              "title": "Notas sobre sensibilidad",
+              "type": "string"
+            }
+          },
+          "title": "Sensibilidad"
+        },
+        "revision": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "estado": {
+              "default": "borrador",
+              "title": "Estado de revisión",
+              "type": "string",
+              "enum": [
+                "borrador",
+                "en_revision",
+                "devuelto",
+                "aprobado",
+                "exportado"
+              ]
+            },
+            "historial": {
+              "default": [],
+              "title": "Historial",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "estado": {
+                    "type": "string",
+                    "enum": [
+                      "borrador",
+                      "en_revision",
+                      "devuelto",
+                      "aprobado",
+                      "exportado"
+                    ],
+                    "title": "Estado"
+                  },
+                  "fecha": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                    "title": "Fecha"
+                  },
+                  "persona": {
+                    "type": "string",
+                    "minLength": 1,
+                    "title": "Persona"
+                  },
+                  "comentario": {
+                    "title": "Comentario",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "estado",
+                  "fecha",
+                  "persona"
+                ]
+              }
+            }
+          },
+          "title": "Revisión"
+        },
+        "enlaces": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "wikidataQid": {
+              "title": "Elemento de esta pieza en Wikidata",
+              "type": "string",
+              "pattern": "^Q[1-9]\\d*$"
+            },
+            "commonsCategoria": {
+              "title": "Categoría en Commons",
+              "type": "string"
+            },
+            "gbifOccurrenceKey": {
+              "title": "Registro en GBIF",
+              "type": "string"
+            },
+            "otros": {
+              "default": [],
+              "title": "Otros enlaces",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uri"
+              }
+            }
+          },
+          "title": "Enlaces externos"
+        },
+        "notasInternas": {
+          "title": "Notas internas (no se publican)",
+          "type": "string"
+        },
+        "creado": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+          "title": "Creado"
+        },
+        "modificado": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+          "title": "Modificado"
+        },
+        "perfil": {
+          "type": "string",
+          "const": "cultural"
+        },
+        "objeto": {
+          "default": {},
+          "type": "object",
+          "properties": {
+            "nombreObjeto": {
+              "title": "Nombre del objeto",
+              "description": "Qué es, en palabras simples: \"microscopio\", \"mapa\", \"vasija\".",
+              "type": "string",
+              "minLength": 1
+            },
+            "titulo": {
+              "title": "Título",
+              "description": "Solo si la pieza tiene un título propio.",
+              "type": "string"
+            },
+            "descripcion": {
+              "title": "Descripción",
+              "type": "string"
+            },
+            "tipoObjetoWikidataQid": {
+              "title": "Tipo de objeto en Wikidata",
+              "description": "Se usa en \"instancia de\" (P31).",
+              "type": "string",
+              "pattern": "^Q[1-9]\\d*$"
+            },
+            "creadores": {
+              "default": [],
+              "title": "Creadores",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "title": "Nombre"
+                  },
+                  "wikidataQid": {
+                    "title": "Elemento en Wikidata",
+                    "type": "string",
+                    "pattern": "^Q[1-9]\\d*$"
+                  },
+                  "orcid": {
+                    "title": "ORCID",
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+                  },
+                  "rol": {
+                    "title": "Rol",
+                    "description": "Autor, fabricante, taller, ilustrador…",
+                    "type": "string"
+                  },
+                  "anioNacimiento": {
+                    "title": "Año de nacimiento",
+                    "type": "integer",
+                    "minimum": 1000,
+                    "maximum": 9007199254740991
+                  },
+                  "anioFallecimiento": {
+                    "title": "Año de fallecimiento",
+                    "type": "integer",
+                    "minimum": 1000,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "nombre"
+                ],
+                "title": "Creador"
+              }
+            },
+            "fechaProduccion": {
+              "title": "Fecha de producción",
+              "type": "object",
+              "properties": {
+                "verbatim": {
+                  "title": "Fecha (texto original)",
+                  "description": "P. ej. \"ca. 1890\".",
+                  "type": "string"
+                },
+                "fecha": {
+                  "title": "Fecha normalizada",
+                  "description": "AAAA o intervalo AAAA/AAAA.",
+                  "type": "string"
+                }
+              }
+            },
+            "lugarProduccion": {
+              "title": "Lugar de producción",
+              "type": "object",
+              "properties": {
+                "nombre": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Nombre"
+                },
+                "wikidataQid": {
+                  "title": "En Wikidata",
+                  "type": "string",
+                  "pattern": "^Q[1-9]\\d*$"
+                }
+              },
+              "required": [
+                "nombre"
+              ]
+            },
+            "materiales": {
+              "default": [],
+              "title": "Materiales",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "title": "Nombre"
+                  },
+                  "wikidataQid": {
+                    "title": "En Wikidata",
+                    "type": "string",
+                    "pattern": "^Q[1-9]\\d*$"
+                  }
+                },
+                "required": [
+                  "nombre"
+                ]
+              }
+            },
+            "tecnicas": {
+              "default": [],
+              "title": "Técnicas",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "dimensiones": {
+              "default": [],
+              "title": "Medidas",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "alto",
+                      "ancho",
+                      "largo",
+                      "profundidad",
+                      "diametro",
+                      "peso"
+                    ],
+                    "title": "Tipo de medida"
+                  },
+                  "valor": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "unidad": {
+                    "type": "string",
+                    "enum": [
+                      "mm",
+                      "cm",
+                      "m",
+                      "g",
+                      "kg"
+                    ]
+                  }
+                },
+                "required": [
+                  "tipo",
+                  "valor",
+                  "unidad"
+                ]
+              }
+            },
+            "inscripciones": {
+              "default": [],
+              "title": "Inscripciones y marcas",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "texto": {
+                    "type": "string",
+                    "minLength": 1,
+                    "title": "Texto"
+                  },
+                  "ubicacion": {
+                    "title": "Dónde está",
+                    "type": "string"
+                  },
+                  "idioma": {
+                    "title": "Idioma (código, p. ej. es)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "texto"
+                ]
+              }
+            },
+            "estadoConservacion": {
+              "title": "Estado de conservación",
+              "type": "string"
+            },
+            "palabrasClave": {
+              "default": [],
+              "title": "Palabras clave",
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "title": "Objeto"
+        }
+      },
+      "required": [
+        "id",
+        "creado",
+        "modificado",
+        "perfil"
+      ],
+      "title": "Objeto cultural (borrador)"
+    }
+  ]
+}

@@ -53,6 +53,12 @@ Esta aplicación actúa como un **puente sencillo y sin conexión** (no como otr
 
 ---
 
+## Licencia
+
+El código se publica bajo la [licencia MIT](LICENSE). Los datos de ejemplo de `data/ejemplos/` son ficticios.
+
+---
+
 ## Autoría y organización
 
 - **Creador:** `Jcosmic`

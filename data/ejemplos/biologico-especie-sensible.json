@@ -1,0 +1,95 @@
+{
+  "id": "80d7ebcc-cc8f-4127-a8be-57ba89379c7d",
+  "perfil": "biologico",
+  "institucion": {
+    "nombre": "Museo de Ciencias Naturales de Ejemplo",
+    "codigo": "MCNE"
+  },
+  "coleccion": {
+    "nombre": "Colección de Mamíferos",
+    "codigo": "MAM"
+  },
+  "numeroCatalogo": "MAM-0233",
+  "archivos": [
+    {
+      "id": "4eafd25a-226d-4848-ab94-6f8d22f58d1b",
+      "rol": "especimen",
+      "nombreOriginal": "IMG_2077.jpg",
+      "mime": "image/jpeg",
+      "fechaCaptura": "2026-11-18",
+      "derechos": {
+        "jurisdiccion": "VE",
+        "tipoToma": "fotografia",
+        "autoriaToma": "personal_museo",
+        "autorToma": {
+          "nombre": "Ana Pérez"
+        },
+        "cesionToma": true,
+        "contenido": "natural"
+      },
+      "licencia": {
+        "id": "cc-by-4.0",
+        "titularDerechos": "Museo de Ciencias Naturales de Ejemplo",
+        "atribucion": "Foto: Ana Pérez / Museo de Ciencias Naturales de Ejemplo",
+        "confirmadaPor": "Luis Gómez",
+        "fechaConfirmacion": "2026-11-20T15:00:00-04:00"
+      }
+    }
+  ],
+  "procedencia": {
+    "fuente": "ficha_papel",
+    "metodo": "transcripcion_manual",
+    "referenciaFuente": "Gaveta 3, ficha 104",
+    "archivoFuenteIds": [],
+    "transcritoPor": {
+      "nombre": "María Rodríguez"
+    },
+    "fechaTranscripcion": "2026-11-20T15:00:00-04:00"
+  },
+  "ingreso": {
+    "forma": "colecta"
+  },
+  "revision": {
+    "estado": "aprobado",
+    "historial": [
+      {
+        "estado": "en_revision",
+        "fecha": "2026-11-20T15:00:00-04:00",
+        "persona": "María Rodríguez"
+      },
+      {
+        "estado": "aprobado",
+        "fecha": "2026-11-20T15:00:00-04:00",
+        "persona": "Luis Gómez",
+        "comentario": "Revisado contra la ficha."
+      }
+    ]
+  },
+  "notasInternas": "EJEMPLO FICTICIO para pruebas; no corresponde a una pieza real.",
+  "creado": "2026-11-20T15:00:00-04:00",
+  "modificado": "2026-11-20T15:00:00-04:00",
+  "sensibilidad": {
+    "especieAmenazada": true,
+    "categoriaAmenaza": "VU",
+    "generalizarCoordenadasA": 0.1
+  },
+  "dwc": {
+    "basisOfRecord": "PreservedSpecimen",
+    "preparations": "cráneo",
+    "eventDate": "1975-08-12",
+    "country": "Venezuela",
+    "countryCode": "VE",
+    "stateProvince": "Mérida",
+    "locality": "Páramo de ejemplo, quebrada sin nombre",
+    "decimalLatitude": 8.7812,
+    "decimalLongitude": -70.8344,
+    "coordinateUncertaintyInMeters": 500,
+    "scientificName": "Tremarctos ornatus (F. Cuvier, 1825)",
+    "kingdom": "Animalia",
+    "class": "Mammalia",
+    "order": "Carnivora",
+    "family": "Ursidae",
+    "taxonRank": "species",
+    "vernacularName": "oso frontino"
+  }
+}
