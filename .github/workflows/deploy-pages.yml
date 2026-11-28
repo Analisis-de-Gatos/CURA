@@ -41,6 +41,9 @@ jobs:
         run: pnpm test
 
       - name: Compilar versión de producción
+        env:
+          VITE_WIKIMEDIA_PROXY_URL: ${{ vars.VITE_WIKIMEDIA_PROXY_URL }}
+          VITE_WIKIMEDIA_CLIENT_ID: ${{ vars.VITE_WIKIMEDIA_CLIENT_ID }}
         run: pnpm build
 
       - name: Configurar GitHub Pages
