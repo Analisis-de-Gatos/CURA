@@ -58,6 +58,22 @@ function tituloDe(esquema: Esquema | undefined): string | undefined {
   return typeof meta?.title === 'string' ? meta.title : undefined;
 }
 
+/** Nombre legible de un campo a partir de su ruta, p. ej. ["dwc", "eventDate"] → "Datos Darwin Core › Fecha de colecta". */
+export function etiquetaDeRuta(ruta: readonly PropertyKey[], esquemaRaiz: Esquema): string {
+  let esquema: Esquema | undefined = esquemaRaiz;
+  const titulos: string[] = [];
+  for (const clave of ruta) {
+    esquema = subesquema(esquema, clave);
+    if (typeof clave === 'number') {
+      titulos.push(`n.º ${clave + 1}`);
+      continue;
+    }
+    const t = tituloDe(esquema);
+    if (t) titulos.push(t);
+  }
+  return titulos.length ? titulos.join(' › ') : ruta.map(String).join('.');
+}
+
 /**
  * Convierte un ZodError en una lista plana de errores con nombre de campo legible.
  * Si se pasa el esquema raíz, usa los títulos en español definidos con `.meta()`.

@@ -66,7 +66,7 @@ describe('Wikidata', () => {
     const p217 = el.declaraciones.find((d) => d.propiedad === 'P217');
     expect(p217?.valor).toEqual({ tipo: 'texto', valor: 'MAM-0104' });
     expect(p217?.calificadores?.[0]?.propiedad).toBe('P195');
-    expect(el.etiquetas.es).toBe('Didelphis marsupialis Linnaeus, 1758 (MCNE MAM-0104)');
+    expect(el.etiquetas.es).toBe('Didelphis marsupialis (MCNE MAM-0104)');
   });
 
   it('fósil → Q40614', () => {
@@ -103,7 +103,7 @@ describe('Wikidata', () => {
 describe('Commons', () => {
   it('sugiere nombres de archivo descriptivos y válidos', () => {
     const r = cargar('biologico-valido');
-    expect(sugerirNombreCommons(r, r.archivos[0]!)).toBe('Didelphis marsupialis Linnaeus, 1758 - MCNE MAM-0104 - Foto de la pieza.jpg');
+    expect(sugerirNombreCommons(r, r.archivos[0]!)).toBe('Didelphis marsupialis - MCNE MAM-0104 - Foto de la pieza.jpg');
   });
 
   it('ficha en dominio público lleva la plantilla PD-Venezuela', () => {

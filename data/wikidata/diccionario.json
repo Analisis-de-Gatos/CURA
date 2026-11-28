@@ -1,0 +1,190 @@
+{
+  "descripcion": "Diccionario de enlaces a Wikidata para la muestra del prototipo. Cada QID se verificó en wikidata.org en la fecha indicada.",
+  "entradas": [
+    {
+      "tipo": "taxon",
+      "etiqueta": "Didelphis marsupialis",
+      "qid": "Q194663",
+      "alias": [
+        "rabipelado",
+        "zarigüeya común"
+      ],
+      "verificado": "2026-11-27"
+    },
+    {
+      "tipo": "taxon",
+      "etiqueta": "Tremarctos ornatus",
+      "qid": "Q137641",
+      "alias": [
+        "oso frontino",
+        "oso andino"
+      ],
+      "verificado": "2026-11-27"
+    },
+    {
+      "tipo": "taxon",
+      "etiqueta": "Testudines",
+      "qid": "Q223044",
+      "alias": [
+        "tortugas"
+      ],
+      "verificado": "2026-11-27"
+    },
+    {
+      "tipo": "lugar",
+      "etiqueta": "Venezuela",
+      "qid": "Q717",
+      "alias": [],
+      "verificado": "2026-11-27",
+      "nivel": "pais"
+    },
+    {
+      "tipo": "lugar",
+      "etiqueta": "México",
+      "qid": "Q96",
+      "alias": [
+        "Mexico"
+      ],
+      "verificado": "2026-11-27",
+      "nivel": "pais"
+    },
+    {
+      "tipo": "lugar",
+      "etiqueta": "Mérida",
+      "qid": "Q165582",
+      "alias": [
+        "Estado Mérida"
+      ],
+      "verificado": "2026-11-27",
+      "nivel": "estado",
+      "nota": "Estado de Venezuela"
+    },
+    {
+      "tipo": "lugar",
+      "etiqueta": "Mérida",
+      "qid": "Q23551",
+      "alias": [
+        "Ciudad de Mérida"
+      ],
+      "verificado": "2026-11-27",
+      "nivel": "ciudad",
+      "nota": "Capital del estado Mérida, Venezuela"
+    },
+    {
+      "tipo": "lugar",
+      "etiqueta": "Falcón",
+      "qid": "Q202071",
+      "alias": [
+        "Estado Falcón"
+      ],
+      "verificado": "2026-11-27",
+      "nivel": "estado"
+    },
+    {
+      "tipo": "lugar",
+      "etiqueta": "Bolívar",
+      "qid": "Q191164",
+      "alias": [
+        "Estado Bolívar"
+      ],
+      "verificado": "2026-11-27",
+      "nivel": "estado"
+    },
+    {
+      "tipo": "lugar",
+      "etiqueta": "La Gran Sabana",
+      "qid": "Q1475482",
+      "alias": [
+        "Gran Sabana"
+      ],
+      "verificado": "2026-11-27",
+      "nivel": "region",
+      "nota": "Región geográfica del sureste de Venezuela"
+    },
+    {
+      "tipo": "lugar",
+      "etiqueta": "Municipio Gran Sabana",
+      "qid": "Q3113406",
+      "alias": [
+        "Gran Sabana"
+      ],
+      "verificado": "2026-11-27",
+      "nivel": "municipio"
+    },
+    {
+      "tipo": "lugar",
+      "etiqueta": "Municipio Urumaco",
+      "qid": "Q659748",
+      "alias": [
+        "Urumaco",
+        "Área de Urumaco"
+      ],
+      "verificado": "2026-11-27",
+      "nivel": "municipio"
+    },
+    {
+      "tipo": "lugar",
+      "etiqueta": "Urumaco",
+      "qid": "Q2096142",
+      "alias": [
+        "Pueblo de Urumaco"
+      ],
+      "verificado": "2026-11-27",
+      "nivel": "ciudad"
+    },
+    {
+      "tipo": "lugar",
+      "etiqueta": "Formación Urumaco",
+      "qid": "Q28812423",
+      "alias": [
+        "Urumaco Formation"
+      ],
+      "verificado": "2026-11-27",
+      "nivel": "sitio",
+      "nota": "Formación geológica con fósiles"
+    },
+    {
+      "tipo": "material",
+      "etiqueta": "cuarzo",
+      "qid": "Q43010",
+      "alias": [
+        "quartz"
+      ],
+      "verificado": "2026-11-27"
+    },
+    {
+      "tipo": "material",
+      "etiqueta": "latón",
+      "qid": "Q39782",
+      "alias": [
+        "brass"
+      ],
+      "verificado": "2026-11-27"
+    },
+    {
+      "tipo": "material",
+      "etiqueta": "vidrio",
+      "qid": "Q11469",
+      "alias": [
+        "glass"
+      ],
+      "verificado": "2026-11-27"
+    },
+    {
+      "tipo": "tipoObjeto",
+      "etiqueta": "microscopio",
+      "qid": "Q196538",
+      "alias": [],
+      "verificado": "2026-11-27"
+    },
+    {
+      "tipo": "tipoObjeto",
+      "etiqueta": "microscopio óptico",
+      "qid": "Q912313",
+      "alias": [
+        "microscopio óptico monocular"
+      ],
+      "verificado": "2026-11-27"
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "id": "b9e2006c-ed35-4318-9036-dd86b09ba4e2",
+  "perfil": "geologico",
+  "institucion": {
+    "nombre": "Museo de Ciencias Naturales de Ejemplo",
+    "codigo": "MCNE"
+  },
+  "coleccion": {
+    "nombre": "Colección de Mineralogía",
+    "codigo": "MIN"
+  },
+  "numeroCatalogo": "GEO-0450",
+  "archivos": [
+    {
+      "id": "3c7a1d6f-8e52-488d-9cb4-6b798cc36ea4",
+      "rol": "especimen",
+      "nombreOriginal": "IMG_4410.jpg",
+      "mime": "image/jpeg",
+      "fechaCaptura": "2026-11-18",
+      "derechos": {
+        "jurisdiccion": "VE",
+        "tipoToma": "fotografia",
+        "autoriaToma": "personal_museo",
+        "autorToma": {
+          "nombre": "Ana Pérez"
+        },
+        "cesionToma": true,
+        "contenido": "natural"
+      },
+      "licencia": {
+        "id": "cc-by-4.0",
+        "titularDerechos": "Museo de Ciencias Naturales de Ejemplo",
+        "atribucion": "Foto: Ana Pérez / Museo de Ciencias Naturales de Ejemplo",
+        "confirmadaPor": "Luis Gómez",
+        "fechaConfirmacion": "2026-11-20T15:00:00-04:00"
+      }
+    }
+  ],
+  "procedencia": {
+    "fuente": "ficha_papel",
+    "metodo": "transcripcion_manual",
+    "referenciaFuente": "Gaveta 3, ficha 104",
+    "archivoFuenteIds": [],
+    "transcritoPor": {
+      "nombre": "María Rodríguez"
+    },
+    "fechaTranscripcion": "2026-11-20T15:00:00-04:00"
+  },
+  "ingreso": {
+    "forma": "donacion",
+    "procedenteDe": {
+      "nombre": "Donante de ejemplo"
+    }
+  },
+  "revision": {
+    "estado": "aprobado",
+    "historial": [
+      {
+        "estado": "en_revision",
+        "fecha": "2026-11-20T15:00:00-04:00",
+        "persona": "María Rodríguez"
+      },
+      {
+        "estado": "aprobado",
+        "fecha": "2026-11-20T15:00:00-04:00",
+        "persona": "Luis Gómez",
+        "comentario": "Revisado contra la ficha."
+      }
+    ]
+  },
+  "notasInternas": "EJEMPLO FICTICIO para pruebas; no corresponde a una pieza real.",
+  "creado": "2026-11-20T15:00:00-04:00",
+  "modificado": "2026-11-20T15:00:00-04:00",
+  "muestra": {
+    "tipo": "mineral",
+    "nombre": "Cuarzo",
+    "variedad": "cristal de roca",
+    "formulaQuimica": "SiO2",
+    "dimensiones": [
+      {
+        "tipo": "alto",
+        "valor": 8.5,
+        "unidad": "cm"
+      },
+      {
+        "tipo": "peso",
+        "valor": 240,
+        "unidad": "g"
+      }
+    ]
+  },
+  "dwc": {
+    "country": "Venezuela",
+    "countryCode": "VE",
+    "stateProvince": "Bolívar",
+    "verbatimLocality": "Gran Sabana"
+  }
+}

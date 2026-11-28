@@ -1,0 +1,151 @@
+{
+  "id": "c7fa57c4-59b7-46d2-ba11-6d6afde07437",
+  "perfil": "biologico",
+  "institucion": {
+    "nombre": "Museo de Ciencias Naturales de Ejemplo",
+    "codigo": "MCNE"
+  },
+  "coleccion": {
+    "nombre": "Colección de Mamíferos",
+    "codigo": "MAM"
+  },
+  "numeroCatalogo": "MAM-0104",
+  "archivos": [
+    {
+      "id": "265c604e-3f18-4f7a-9870-778a1e6ffceb",
+      "rol": "especimen",
+      "nombreOriginal": "IMG_2041.jpg",
+      "mime": "image/jpeg",
+      "fechaCaptura": "2026-11-18",
+      "derechos": {
+        "jurisdiccion": "VE",
+        "tipoToma": "fotografia",
+        "autoriaToma": "personal_museo",
+        "autorToma": {
+          "nombre": "Ana Pérez"
+        },
+        "cesionToma": true,
+        "contenido": "natural"
+      },
+      "licencia": {
+        "id": "cc-by-4.0",
+        "titularDerechos": "Museo de Ciencias Naturales de Ejemplo",
+        "atribucion": "Foto: Ana Pérez / Museo de Ciencias Naturales de Ejemplo",
+        "confirmadaPor": "Luis Gómez",
+        "fechaConfirmacion": "2026-11-20T15:00:00-04:00"
+      }
+    },
+    {
+      "id": "33acae54-a254-4ccd-aad3-44370219281d",
+      "rol": "ficha",
+      "nombreOriginal": "ficha-MAM-0104.jpg",
+      "mime": "image/jpeg",
+      "derechos": {
+        "jurisdiccion": "VE",
+        "tipoToma": "reproduccion_plana",
+        "autoriaToma": "personal_museo",
+        "cesionToma": true,
+        "contenido": "documento",
+        "autorContenido": {
+          "tipo": "persona",
+          "nombre": "Curador de ejemplo",
+          "anioFallecimiento": 1950,
+          "anioCreacion": 1940
+        }
+      },
+      "licencia": {
+        "id": "dominio-publico",
+        "confirmadaPor": "Luis Gómez",
+        "fechaConfirmacion": "2026-11-20T15:00:00-04:00"
+      }
+    }
+  ],
+  "procedencia": {
+    "fuente": "ficha_papel",
+    "metodo": "transcripcion_manual",
+    "referenciaFuente": "Gaveta 3, ficha 104",
+    "archivoFuenteIds": [
+      "33acae54-a254-4ccd-aad3-44370219281d"
+    ],
+    "transcritoPor": {
+      "nombre": "María Rodríguez"
+    },
+    "fechaTranscripcion": "2026-11-20T15:00:00-04:00",
+    "porCampo": {
+      "dwc.verbatimLocality": {
+        "valorVerbatim": "Mérida, cerca del río Albarregas",
+        "archivoFuenteId": "33acae54-a254-4ccd-aad3-44370219281d",
+        "confianza": "alta"
+      },
+      "dwc.eventDate": {
+        "valorVerbatim": "marzo 1948",
+        "archivoFuenteId": "33acae54-a254-4ccd-aad3-44370219281d",
+        "confianza": "media",
+        "nota": "Tinta borrosa en el año."
+      }
+    }
+  },
+  "ingreso": {
+    "forma": "colecta"
+  },
+  "revision": {
+    "estado": "aprobado",
+    "historial": [
+      {
+        "estado": "en_revision",
+        "fecha": "2026-11-20T15:00:00-04:00",
+        "persona": "María Rodríguez"
+      },
+      {
+        "estado": "aprobado",
+        "fecha": "2026-11-20T15:00:00-04:00",
+        "persona": "Luis Gómez",
+        "comentario": "Revisado contra la ficha."
+      }
+    ]
+  },
+  "notasInternas": "EJEMPLO FICTICIO para pruebas; no corresponde a una pieza real.",
+  "creado": "2026-11-20T15:00:00-04:00",
+  "modificado": "2026-11-20T15:00:00-04:00",
+  "dwc": {
+    "basisOfRecord": "PreservedSpecimen",
+    "preparations": "piel y cráneo",
+    "sex": "female",
+    "recordedBy": [
+      {
+        "nombre": "Colector de ejemplo"
+      }
+    ],
+    "recordNumber": "212",
+    "eventDate": "1948-03",
+    "verbatimEventDate": "marzo 1948",
+    "country": "Venezuela",
+    "countryCode": "VE",
+    "stateProvince": "Mérida",
+    "county": "Libertador",
+    "locality": "Alrededores de la ciudad de Mérida",
+    "verbatimLocality": "Mérida, cerca del río Albarregas",
+    "decimalLatitude": 8.5897,
+    "decimalLongitude": -71.1561,
+    "coordinateUncertaintyInMeters": 5000,
+    "geodeticDatum": "WGS84",
+    "georeferenceRemarks": "Georreferenciado a posteriori desde la localidad textual.",
+    "scientificName": "Didelphis marsupialis Linnaeus, 1758",
+    "scientificNameAuthorship": "Linnaeus, 1758",
+    "kingdom": "Animalia",
+    "phylum": "Chordata",
+    "class": "Mammalia",
+    "order": "Didelphimorphia",
+    "family": "Didelphidae",
+    "genus": "Didelphis",
+    "specificEpithet": "marsupialis",
+    "taxonRank": "species",
+    "vernacularName": "rabipelado",
+    "identifiedBy": [
+      {
+        "nombre": "Curador de ejemplo"
+      }
+    ],
+    "dateIdentified": "1949"
+  }
+}

@@ -38,6 +38,7 @@ Esta aplicación actúa como un **puente sencillo y sin conexión** (no como otr
 | `src/ui/` | Interfaz guiada sin jerga técnica (gestión, captura móvil, asistente de derechos, detalle/exportación). |
 | `src/wikimedia/` | Plantillas, mapeos y utilidades para OpenRefine, Wikimedia Commons y Wikidata. |
 | `data/` | Muestra curada de especímenes reales (GBIF Venezuela), QIDs de Wikidata y diccionarios de autocompletado. |
+| `src/evaluacion/` | Comparación de los registros del personal con una versión de referencia (prueba de uso). |
 | `docs/` | Guía de licencias (`licencias.md`), prueba de uso con biólogos (`prueba-uso.md`) y documentación del reto. |
 
 ---

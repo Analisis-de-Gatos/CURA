@@ -1,0 +1,87 @@
+{
+  "id": "da9dfc9c-77a1-4e8e-b04c-9187bf62b70c",
+  "perfil": "paleontologico",
+  "institucion": {
+    "nombre": "Museo de Ciencias Naturales de Ejemplo",
+    "codigo": "MCNE"
+  },
+  "coleccion": {
+    "nombre": "Colección Paleontológica",
+    "codigo": "PAL"
+  },
+  "numeroCatalogo": "PAL-0012",
+  "archivos": [
+    {
+      "id": "7c5d69a4-93aa-4e78-a1bc-8f2e8fd1eeff",
+      "rol": "especimen",
+      "nombreOriginal": "IMG_3301.jpg",
+      "mime": "image/jpeg",
+      "fechaCaptura": "2026-11-18",
+      "derechos": {
+        "jurisdiccion": "VE",
+        "tipoToma": "fotografia",
+        "autoriaToma": "personal_museo",
+        "autorToma": {
+          "nombre": "Ana Pérez"
+        },
+        "cesionToma": true,
+        "contenido": "natural"
+      },
+      "licencia": {
+        "id": "cc-by-4.0",
+        "titularDerechos": "Museo de Ciencias Naturales de Ejemplo",
+        "atribucion": "Foto: Ana Pérez / Museo de Ciencias Naturales de Ejemplo",
+        "confirmadaPor": "Luis Gómez",
+        "fechaConfirmacion": "2026-11-20T15:00:00-04:00"
+      }
+    }
+  ],
+  "procedencia": {
+    "fuente": "ficha_papel",
+    "metodo": "transcripcion_manual",
+    "referenciaFuente": "Gaveta 3, ficha 104",
+    "archivoFuenteIds": [],
+    "transcritoPor": {
+      "nombre": "María Rodríguez"
+    },
+    "fechaTranscripcion": "2026-11-20T15:00:00-04:00"
+  },
+  "ingreso": {
+    "forma": "colecta"
+  },
+  "revision": {
+    "estado": "aprobado",
+    "historial": [
+      {
+        "estado": "en_revision",
+        "fecha": "2026-11-20T15:00:00-04:00",
+        "persona": "María Rodríguez"
+      },
+      {
+        "estado": "aprobado",
+        "fecha": "2026-11-20T15:00:00-04:00",
+        "persona": "Luis Gómez",
+        "comentario": "Revisado contra la ficha."
+      }
+    ]
+  },
+  "notasInternas": "PARTICIPANTE FICTICIO con errores introducidos a propósito para probar la evaluación.",
+  "creado": "2026-11-20T15:00:00-04:00",
+  "modificado": "2026-11-20T15:00:00-04:00",
+  "dwc": {
+    "basisOfRecord": "FossilSpecimen",
+    "preparations": "fragmento de caparazón",
+    "country": "Venezuela",
+    "countryCode": "VE",
+    "stateProvince": "Falcón",
+    "locality": "Área de Urumaco",
+    "scientificName": "Testudines",
+    "kingdom": "Animalia",
+    "class": "Reptilia",
+    "order": "Testudines",
+    "taxonRank": "order",
+    "earliestEpochOrLowestSeries": "Miocene",
+    "latestEpochOrHighestSeries": "Miocene",
+    "formation": "Urumacco"
+  }
+}

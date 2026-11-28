@@ -31,6 +31,7 @@ export { dwcPaleontologico, type RegistroPaleontologico } from './perfiles/paleo
 export { dwcGeologico, muestraGeologica, type RegistroGeologico } from './perfiles/geologico.ts';
 export { dcCultural, creador, type RegistroCultural } from './perfiles/cultural.ts';
 
+export * from './enlazado/diccionario.ts';
 export * from './mapeos/darwin-core.ts';
 export * from './mapeos/dublin-core.ts';
 export * from './mapeos/wikidata.ts';
