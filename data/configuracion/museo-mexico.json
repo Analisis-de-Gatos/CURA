@@ -1,0 +1,30 @@
+{
+  "id": "1973930c-0eab-4058-82cb-683e089badb1",
+  "institucion": {
+    "nombre": "Museo Regional de Historia Natural de Ejemplo",
+    "codigo": "MRHNE",
+    "ciudad": "Oaxaca"
+  },
+  "jurisdiccion": "MX",
+  "colecciones": [
+    {
+      "nombre": "Herbario",
+      "codigo": "HERB",
+      "perfilPredeterminado": "biologico"
+    },
+    {
+      "nombre": "Colección de Insectos",
+      "codigo": "ENT",
+      "perfilPredeterminado": "biologico"
+    }
+  ],
+  "licencias": {
+    "fotos": "cc-by-sa-4.0",
+    "datosGbif": "cc-by-4.0"
+  },
+  "publicacion": {
+    "idioma": "es"
+  },
+  "creado": "2026-11-27T10:00:00-04:00",
+  "modificado": "2026-11-27T10:00:00-04:00"
+}

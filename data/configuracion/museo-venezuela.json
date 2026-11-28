@@ -1,0 +1,48 @@
+{
+  "id": "98329a93-c159-40ff-b016-ce75217f8a3a",
+  "institucion": {
+    "nombre": "Museo de Ciencias Naturales de Ejemplo",
+    "codigo": "MCNE",
+    "ciudad": "Mérida"
+  },
+  "jurisdiccion": "VE",
+  "colecciones": [
+    {
+      "nombre": "Colección de Mamíferos",
+      "codigo": "MAM",
+      "perfilPredeterminado": "biologico"
+    },
+    {
+      "nombre": "Colección Paleontológica",
+      "codigo": "PAL",
+      "perfilPredeterminado": "paleontologico"
+    },
+    {
+      "nombre": "Colección de Mineralogía",
+      "codigo": "MIN",
+      "perfilPredeterminado": "geologico"
+    },
+    {
+      "nombre": "Colección de Instrumentos Científicos",
+      "codigo": "HIST",
+      "perfilPredeterminado": "cultural"
+    }
+  ],
+  "licencias": {
+    "fotos": "cc-by-4.0",
+    "datosGbif": "cc0-1.0",
+    "plantillaCredito": "Foto: {autor} / {museo}"
+  },
+  "cesionPersonal": {
+    "documentada": true,
+    "referencia": "Reglamento interno de ejemplo, art. 12"
+  },
+  "contactos": [
+    {
+      "nombre": "Luis Gómez",
+      "cargo": "Curador (ficticio)"
+    }
+  ],
+  "creado": "2026-11-27T10:00:00-04:00",
+  "modificado": "2026-11-27T10:00:00-04:00"
+}

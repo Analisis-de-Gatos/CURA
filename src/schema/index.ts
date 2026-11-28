@@ -19,6 +19,7 @@ export * from './derechos/motor.ts';
 export * from './nucleo/archivo.ts';
 export * from './nucleo/procedencia.ts';
 export * from './nucleo/revision.ts';
+export * from './nucleo/museo.ts';
 export {
   VERSION_ESQUEMA, institucion, coleccion, enlaces, camposBase, REQUISITOS_BASE, RECOMENDADOS_BASE,
   type Requisito,
