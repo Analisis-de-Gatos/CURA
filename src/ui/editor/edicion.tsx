@@ -62,8 +62,6 @@ export function ProveedorEdicion({ id, config, children }: { id: string; config:
 
   const persistir = useCallback(async (r: Registro, imagenes?: { archivoId: string; file: Blob }[]) => {
     const v = validarBorrador(r);
-    // Con errores: se guarda todo lo demás, sin los campos inválidos (que siguen
-    // visibles y marcados en pantalla para corregirlos).
     const guardable = v.ok
       ? r
       : sinCamposInvalidos(r, (x) => {
@@ -81,7 +79,6 @@ export function ProveedorEdicion({ id, config, children }: { id: string; config:
       const guardado = await obtenerRegistro(r.id);
       setEstado(v.ok ? 'guardado' : 'con-errores');
       if (v.ok) pendiente.current = undefined;
-      // Si quedaron campos con error, se conserva la versión de pantalla (con lo que falta corregir).
       return v.ok ? guardado : r;
     } catch {
       setEstado('error');
@@ -93,7 +90,6 @@ export function ProveedorEdicion({ id, config, children }: { id: string; config:
     (r: Registro) => {
       pendiente.current = r;
       setEstado('pendiente');
-      // Validación inmediata para mostrar errores mientras se escribe.
       const v = validarBorrador(r);
       setErrores(v.ok ? [] : v.errores);
       clearTimeout(temporizador.current);
@@ -102,7 +98,6 @@ export function ProveedorEdicion({ id, config, children }: { id: string; config:
     [persistir],
   );
 
-  // Al salir del paso: guardar lo pendiente.
   useEffect(
     () => () => {
       clearTimeout(temporizador.current);
@@ -111,7 +106,9 @@ export function ProveedorEdicion({ id, config, children }: { id: string; config:
     [persistir],
   );
 
-  if (!registro) return <p className="text-center text-tinta/60">Cargando…</p>;
+  if (!registro) {
+    return <p className="py-6 text-center font-mono text-xs uppercase tracking-[0.12em] text-tinta-suave">Cargando ficha…</p>;
+  }
 
   const aplicar = (cambios: readonly [RutaCampo, unknown][]) => {
     let r = ultimo.current ?? registro;
@@ -153,22 +150,46 @@ export function ProveedorEdicion({ id, config, children }: { id: string; config:
   return <ContextoEdicion.Provider value={edicion}>{children(edicion)}</ContextoEdicion.Provider>;
 }
 
-const TEXTO_ESTADO: Record<EstadoGuardado, string> = {
-  guardado: '✓ Guardado en este dispositivo',
-  pendiente: 'Guardando…',
-  guardando: 'Guardando…',
-  'con-errores': '⚠️ Guardado, excepto los campos marcados en rojo',
-  error: '❌ No se pudo guardar',
+const INFO_ESTADO: Record<EstadoGuardado, { texto: string; clase: string; punto: string }> = {
+  guardado: {
+    texto: 'Guardado en este dispositivo',
+    clase: 'border-herbario-borde bg-herbario-claro/65 text-herbario',
+    punto: 'bg-herbario',
+  },
+  pendiente: {
+    texto: 'Guardando cambios…',
+    clase: 'border-ambar-borde bg-ambar-claro/80 text-ambar-tinta',
+    punto: 'bg-ambar',
+  },
+  guardando: {
+    texto: 'Guardando cambios…',
+    clase: 'border-ambar-borde bg-ambar-claro/80 text-ambar-tinta',
+    punto: 'bg-ambar',
+  },
+  'con-errores': {
+    texto: 'Guardado parcial · corrige los campos marcados',
+    clase: 'border-terracota-borde bg-terracota-claro text-terracota',
+    punto: 'bg-terracota',
+  },
+  error: {
+    texto: 'No se pudo guardar en el dispositivo',
+    clase: 'border-terracota-borde bg-terracota-claro text-terracota',
+    punto: 'bg-terracota',
+  },
 };
 
 export function IndicadorGuardado({ estado }: { estado: EstadoGuardado }) {
+  const info = INFO_ESTADO[estado];
   return (
-    <p
-      role="status"
-      aria-live="polite"
-      className={`text-sm font-semibold ${estado === 'con-errores' || estado === 'error' ? 'text-coral' : 'text-tinta/60'}`}
-    >
-      {TEXTO_ESTADO[estado]}
-    </p>
+    <div className="flex items-center justify-between gap-2">
+      <p
+        role="status"
+        aria-live="polite"
+        className={`inline-flex items-center gap-2 rounded border px-2.5 py-1 font-mono text-[11px] font-medium transition-colors duration-200 ${info.clase}`}
+      >
+        <span aria-hidden className={`size-1.5 rounded-full ${info.punto}`} />
+        {info.texto}
+      </p>
+    </div>
   );
 }

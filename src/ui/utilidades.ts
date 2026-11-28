@@ -8,12 +8,28 @@ export const ETIQUETAS_ESTADO: Record<EstadoRevision, string> = {
   exportado: 'Exportada',
 };
 
-export const ICONO_PERFIL: Record<Registro['perfil'], string> = {
-  biologico: '🦋',
-  paleontologico: '🦴',
-  geologico: '💎',
-  cultural: '🏺',
+/** Siglas curatoriales de gabinete (sin emojis, estilo sello de cajón). */
+export const SIGLA_PERFIL: Record<Registro['perfil'], string> = {
+  biologico: 'BIO',
+  paleontologico: 'PAL',
+  geologico: 'GEO',
+  cultural: 'ART',
 };
+
+/** Alias de compatibilidad si algún módulo externo lo importa. */
+export const ICONO_PERFIL = SIGLA_PERFIL;
+
+export const ESTILO_SIGLA_PERFIL: Record<Registro['perfil'], string> = {
+  biologico: 'bg-[#1F6E5C] text-marfil border-[#18594A]',
+  paleontologico: 'bg-[#C4831D] text-marfil border-[#A76E15]',
+  geologico: 'bg-[#1A506D] text-marfil border-[#143F57]',
+  cultural: 'bg-[#C4674F] text-marfil border-[#A8533E]',
+};
+
+/** Indica si el título corresponde a un nombre científico que conviene mostrar en cursiva editorial. */
+export function esNombreCientifico(r: Registro): boolean {
+  return (r.perfil === 'biologico' || r.perfil === 'paleontologico') && Boolean(r.dwc.scientificName);
+}
 
 /** Nombre corto para mostrar una pieza en listas y títulos. */
 export function tituloRegistro(r: Registro): string {
@@ -24,7 +40,7 @@ export function tituloRegistro(r: Registro): string {
     case 'geologico':
       return r.muestra.nombre ?? 'Muestra sin nombre';
     case 'cultural':
-      return r.dc.title ?? r.dc.type ?? 'Objeto sin nombre';
+      return r.dc.title ?? r.dc.type ?? 'Obra o pieza sin título';
   }
 }
 

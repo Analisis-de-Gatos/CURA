@@ -24,11 +24,18 @@ export function IndicadorConexion() {
   const enLinea = useEnLinea();
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${enLinea ? 'bg-emerald-400/20 text-emerald-100' : 'bg-mostaza text-tinta'}`}
+      className={`inline-flex shrink-0 items-center gap-2 rounded border px-2.5 py-1 font-mono text-[11px] font-medium tracking-[0.03em] transition-colors duration-200 ${
+        enLinea
+          ? 'border-papel/20 bg-papel/10 text-papel/90'
+          : 'border-ambar-borde bg-ambar-claro text-ambar-tinta'
+      }`}
       title={enLinea ? 'Con conexión' : 'Sin conexión: todo se guarda en este dispositivo'}
     >
-      <span aria-hidden className={`size-2 rounded-full ${enLinea ? 'bg-emerald-300' : 'bg-tinta'}`} />
-      {enLinea ? 'En línea' : 'Sin conexión'}
+      <span
+        aria-hidden
+        className={`size-1.5 rounded-full ${enLinea ? 'bg-herbario-borde' : 'bg-ambar-tinta'}`}
+      />
+      <span>{enLinea ? 'En línea' : 'Sin conexión · Local'}</span>
     </span>
   );
 }
@@ -41,16 +48,36 @@ export function AvisoActualizacion() {
   } = useRegisterSW();
   if (!listaSinConexion && !hayNueva) return null;
   return (
-    <div role="status" className="fixed inset-x-3 bottom-24 z-20 mx-auto max-w-md rounded-2xl bg-tinta p-4 text-crema shadow-lg sm:bottom-6">
+    <div
+      role="status"
+      className="animar-veredicto fixed inset-x-3 bottom-20 z-30 mx-auto max-w-md rounded-lg border border-papel/15 bg-tinta p-4 text-sm text-papel shadow-xl sm:bottom-6"
+    >
       {hayNueva ? (
         <div className="flex items-center justify-between gap-3">
-          <span>Hay una versión nueva de la herramienta.</span>
-          <button className="min-h-10 rounded-xl bg-mostaza px-4 font-semibold text-tinta" onClick={() => void updateServiceWorker(true)}>Actualizar</button>
+          <span>Hay una versión nueva de la herramienta lista para aplicar.</span>
+          <button
+            type="button"
+            className="min-h-10 shrink-0 cursor-pointer rounded-md bg-ambar px-3.5 font-semibold text-tinta transition hover:brightness-105"
+            onClick={() => void updateServiceWorker(true)}
+          >
+            Actualizar
+          </button>
         </div>
       ) : (
         <div className="flex items-center justify-between gap-3">
-          <span>✅ Lista para funcionar sin internet.</span>
-          <button className="min-h-10 rounded-xl px-3 font-semibold underline" onClick={() => setListaSinConexion(false)}>Entendido</button>
+          <div>
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-herbario-borde">
+              Modo offline listo
+            </p>
+            <p className="mt-0.5 text-papel/90">Ya puedes capturar y catalogar sin conexión.</p>
+          </div>
+          <button
+            type="button"
+            className="min-h-10 shrink-0 cursor-pointer rounded-md border border-papel/25 px-3 font-semibold text-papel transition hover:bg-papel/10"
+            onClick={() => setListaSinConexion(false)}
+          >
+            Entendido
+          </button>
         </div>
       )}
     </div>

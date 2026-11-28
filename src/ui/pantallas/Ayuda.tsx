@@ -1,37 +1,46 @@
-/** Ayuda breve dentro de la app. La guía completa para museos se integrará aquí más adelante. */
+/** Guía curatorial breve dentro de la app. */
 import { Encabezado, Tarjeta } from '../componentes/basicos.tsx';
 
 const PASOS = [
-  ['1. Seleccionar', 'Elige unas pocas piezas con fichas legibles y cuyas fotos el museo pueda publicar.'],
-  ['2. Registrar', 'Fotografía la pieza y su ficha, y copia lo que dice la ficha tal cual.'],
-  ['3. Normalizar', 'Ordena los datos en las casillas. El texto original se conserva.'],
-  ['4. Revisar', 'Responde el asistente de derechos de cada foto. Otra persona revisa y aprueba.'],
-  ['5. Exportar', 'Descarga el .zip y sigue el archivo LEEME.txt: primero Commons, después Wikidata.'],
+  ['1', 'Seleccionar', 'Elige una muestra pequeña de especímenes u obras con fichas legibles y derechos compatibles para publicar.'],
+  ['2', 'Registrar', 'Fotografía la pieza y su ficha en papel. Transcribe el texto original tal cual aparece, sin corregir abreviaturas.'],
+  ['3', 'Normalizar', 'Ordena los campos en estándares abiertos (Darwin Core para colecciones naturales, Dublin Core para obras culturales).'],
+  ['4', 'Revisar derechos', 'Responde el asistente por cada imagen. Los archivos restringidos se protegen en local y nunca entran al paquete ZIP.'],
+  ['5', 'Exportar', 'Descarga el paquete .zip y sigue LEEME.txt: primero carga en Wikimedia Commons y después enlaza los ítems en Wikidata.'],
 ] as const;
 
 export function Ayuda() {
   return (
-    <div className="space-y-5">
-      <Encabezado titulo="Cómo funciona">Del cajón del museo a internet, en cinco pasos.</Encabezado>
+    <div className="space-y-6">
+      <Encabezado titulo="Cómo funciona el flujo">
+        Del cajón físico del museo a Wikimedia Commons, Wikidata y GBIF en cinco pasos verificables.
+      </Encabezado>
+
       <ol className="space-y-3">
-        {PASOS.map(([titulo, texto]) => (
-          <li key={titulo}>
-            <Tarjeta>
-              <h2 className="font-bold">{titulo}</h2>
-              <p className="text-tinta/80">{texto}</p>
+        {PASOS.map(([numero, titulo, texto]) => (
+          <li key={numero}>
+            <Tarjeta className="flex items-start gap-4 p-4 sm:p-5">
+              <span className="inline-grid size-9 shrink-0 place-items-center rounded-lg border border-ambar-borde bg-ambar-claro font-mono text-sm font-bold tabular-nums text-ambar-tinta shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
+                {numero}
+              </span>
+              <div className="space-y-1">
+                <h2 className="font-serif text-lg font-medium text-tinta">{titulo}</h2>
+                <p className="text-sm leading-relaxed text-tinta-suave">{texto}</p>
+              </div>
             </Tarjeta>
           </li>
         ))}
       </ol>
-      <Tarjeta className="space-y-2">
-        <h2 className="font-bold">¿Funciona sin internet?</h2>
-        <p className="text-tinta/80">
-          Sí. Todo lo que registras se guarda en este dispositivo. Solo necesitas conexión para subir los archivos a Commons, Wikidata o GBIF.
+
+      <section className="banda-petroleo space-y-2.5 rounded-2xl p-5 text-papel sm:p-6">
+        <h2 className="font-serif text-2xl font-medium text-papel">¿Funciona sin internet?</h2>
+        <p className="text-sm leading-relaxed text-papel/80">
+          Sí. Toda la captura de fotos en alta resolución, transcripción y verificación de licencias se guarda localmente en este dispositivo mediante IndexedDB. Solo necesitas conexión cuando vayas a subir el paquete exportado a Wikimedia Commons, Wikidata o GBIF.
         </p>
-        <p className="text-tinta/80">
-          Los datos viven solo en este navegador: si borras los datos del navegador o cambias de dispositivo, se pierden. Haz respaldos con frecuencia.
+        <p className="text-sm leading-relaxed text-papel/80">
+          Como no depende de servidores propios (costo $0), los datos viven únicamente en este navegador: descarga un respaldo periódico desde la pestaña <strong className="font-semibold text-papel">Museo</strong>.
         </p>
-      </Tarjeta>
+      </section>
     </div>
   );
 }

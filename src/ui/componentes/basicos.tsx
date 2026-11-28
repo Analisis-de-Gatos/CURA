@@ -1,21 +1,23 @@
 /**
- * Componentes básicos de la interfaz.
- * Pensados para el móvil y para personas sin formación técnica:
- * botones grandes (mínimo 48 px), etiquetas siempre visibles, ayuda en texto
- * y errores escritos en palabras, no solo en color.
+ * Componentes base de la identidad «Herbario de Gabinete».
+ * Superficies con profundidad física, botones táctiles (scale 0.97 al pulsar),
+ * áreas táctiles >= 44px y cero ruido visual (sin emojis ni kickers decorativos).
  */
 import { useId, type ButtonHTMLAttributes, type ReactNode } from 'react';
-import type { EstadoRevision } from '../../schema/index.ts';
-import { ETIQUETAS_ESTADO } from '../utilidades.ts';
+import type { EstadoRevision, Registro } from '../../schema/index.ts';
+import { ESTILO_SIGLA_PERFIL, ETIQUETAS_ESTADO, SIGLA_PERFIL } from '../utilidades.ts';
 
 type VarianteBoton = 'principal' | 'secundario' | 'peligro' | 'enlace' | 'enlacePeligro';
 
 const ESTILO_BOTON: Record<VarianteBoton, string> = {
-  principal: 'bg-tinta text-crema hover:bg-turquesa',
-  secundario: 'bg-white text-tinta ring-2 ring-tinta/20 hover:ring-tinta/50',
-  peligro: 'bg-white text-coral ring-2 ring-coral/40 hover:bg-coral hover:text-white',
-  enlace: 'text-turquesa underline underline-offset-4 hover:text-tinta',
-  enlacePeligro: 'text-coral underline underline-offset-4 hover:text-tinta',
+  principal: 'btn-tactil-principal text-marfil',
+  secundario: 'btn-tactil-secundario text-tinta',
+  peligro:
+    'btn-tactil-peligro bg-terracota-claro text-terracota border border-terracota-borde hover:bg-terracota hover:text-marfil hover:border-terracota',
+  enlace:
+    'text-herbario underline decoration-herbario/45 underline-offset-4 transition-colors duration-150 hover:text-tinta hover:decoration-tinta',
+  enlacePeligro:
+    'text-terracota underline decoration-terracota/45 underline-offset-4 transition-colors duration-150 hover:text-tinta hover:decoration-tinta',
 };
 
 export function Boton({
@@ -23,36 +25,62 @@ export function Boton({
   className = '',
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variante?: VarianteBoton }) {
-  const base = variante === 'enlace' || variante === 'enlacePeligro' ? 'min-h-12 px-1 font-semibold' : 'min-h-12 rounded-xl px-5 font-semibold shadow-sm';
+  const base =
+    variante === 'enlace' || variante === 'enlacePeligro'
+      ? 'inline-flex min-h-11 items-center justify-center px-1 text-sm font-semibold'
+      : 'inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold tracking-[0.005em]';
   return (
     <button
       type="button"
-      className={`${base} ${ESTILO_BOTON[variante]} transition disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      className={`${base} ${ESTILO_BOTON[variante]} cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${className}`}
       {...props}
     />
   );
 }
 
 export function Tarjeta({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-2xl bg-white p-5 shadow-sm ring-1 ring-tinta/10 ${className}`}>{children}</section>;
+  return <section className={`ficha-gabinete rounded-xl p-5 sm:p-6 ${className}`}>{children}</section>;
 }
 
 type TipoAviso = 'info' | 'exito' | 'alerta' | 'error';
-const ESTILO_AVISO: Record<TipoAviso, { clase: string; icono: string }> = {
-  info: { clase: 'bg-turquesa/10 ring-turquesa/30', icono: 'ℹ️' },
-  exito: { clase: 'bg-emerald-50 ring-emerald-300', icono: '✅' },
-  alerta: { clase: 'bg-mostaza/20 ring-mostaza', icono: '⚠️' },
-  error: { clase: 'bg-coral/10 ring-coral/40', icono: '❌' },
+const ESTILO_AVISO: Record<TipoAviso, { caja: string; sello: string; marca: string }> = {
+  info: {
+    caja: 'bg-exportar-claro/85 border-exportar-borde text-tinta',
+    sello: 'bg-exportar text-marfil',
+    marca: 'NOTA',
+  },
+  exito: {
+    caja: 'bg-herbario-claro/85 border-herbario-borde text-tinta',
+    sello: 'bg-herbario text-marfil',
+    marca: 'LISTO',
+  },
+  alerta: {
+    caja: 'bg-ambar-claro/90 border-ambar-borde text-tinta',
+    sello: 'bg-ambar text-tinta',
+    marca: 'AVISO',
+  },
+  error: {
+    caja: 'bg-terracota-claro/90 border-terracota-borde text-tinta',
+    sello: 'bg-terracota text-marfil',
+    marca: 'REVISAR',
+  },
 };
 
 export function Aviso({ tipo = 'info', titulo, children }: { tipo?: TipoAviso; titulo?: string; children?: ReactNode }) {
   const e = ESTILO_AVISO[tipo];
   return (
-    <div role={tipo === 'error' ? 'alert' : 'status'} className={`flex gap-3 rounded-xl p-4 ring-1 ${e.clase}`}>
-      <span aria-hidden>{e.icono}</span>
-      <div className="space-y-1">
-        {titulo && <p className="font-semibold">{titulo}</p>}
-        {children && <div className="text-sm leading-relaxed">{children}</div>}
+    <div
+      role={tipo === 'error' ? 'alert' : 'status'}
+      className={`animar-veredicto rounded-xl border px-4 py-3.5 shadow-[0_1px_2px_rgba(20,45,53,0.04)] ${e.caja}`}
+    >
+      <div className="space-y-1.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={`inline-flex rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.1em] ${e.sello}`}>
+            {e.marca}
+          </span>
+          {titulo && <p className="text-sm font-bold leading-snug text-tinta">{titulo}</p>}
+        </div>
+        {children && <div className="text-sm leading-relaxed text-tinta-suave">{children}</div>}
       </div>
     </div>
   );
@@ -60,32 +88,46 @@ export function Aviso({ tipo = 'info', titulo, children }: { tipo?: TipoAviso; t
 
 interface PropsCampo {
   etiqueta: string;
+  codigoTecnico?: string;
   ayuda?: string;
   error?: string;
   obligatorio?: boolean;
   children: (props: { id: string; 'aria-describedby'?: string; 'aria-invalid'?: boolean }) => ReactNode;
 }
 
-/** Envoltorio accesible de cualquier control: etiqueta, ayuda y error enlazados al campo. */
-export function Campo({ etiqueta, ayuda, error, obligatorio, children }: PropsCampo) {
+/** Envoltorio de control editorial: etiqueta humana, código opcional en monospace, ayuda y error. */
+export function Campo({ etiqueta, codigoTecnico, ayuda, error, obligatorio, children }: PropsCampo) {
   const id = useId();
   const idAyuda = ayuda ? `${id}-ayuda` : undefined;
   const idError = error ? `${id}-error` : undefined;
   const describedBy = [idAyuda, idError].filter(Boolean).join(' ') || undefined;
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block font-semibold">
-        {etiqueta}
-        {obligatorio && <span className="ml-1 text-coral" aria-label="obligatorio">*</span>}
+      <label htmlFor={id} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm font-semibold text-tinta">
+        <span>
+          {etiqueta}
+          {obligatorio && (
+            <span className="ml-1 font-mono text-terracota" aria-label="obligatorio">
+              *
+            </span>
+          )}
+        </span>
+        {codigoTecnico && (
+          <span className="font-mono text-[11px] font-normal text-tinta-suave/80">{codigoTecnico}</span>
+        )}
       </label>
       {ayuda && (
-        <p id={idAyuda} className="text-sm text-tinta/70">
+        <p id={idAyuda} className="text-[13px] leading-snug text-tinta-suave">
           {ayuda}
         </p>
       )}
-      {children({ id, ...(describedBy ? { 'aria-describedby': describedBy } : {}), ...(error ? { 'aria-invalid': true } : {}) })}
+      {children({
+        id,
+        ...(describedBy ? { 'aria-describedby': describedBy } : {}),
+        ...(error ? { 'aria-invalid': true } : {}),
+      })}
       {error && (
-        <p id={idError} className="text-sm font-semibold text-coral">
+        <p id={idError} className="text-[13px] font-semibold text-terracota">
           {error}
         </p>
       )}
@@ -94,29 +136,61 @@ export function Campo({ etiqueta, ayuda, error, obligatorio, children }: PropsCa
 }
 
 export const CLASE_ENTRADA =
-  'block w-full min-h-12 rounded-xl border-0 bg-crema/60 px-4 py-3 text-base ring-1 ring-tinta/20 placeholder:text-tinta/40 focus:bg-white focus:ring-2 focus:ring-turquesa aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-coral';
+  'w-full min-h-12 rounded-lg border border-borde-fuerte/80 bg-papel/65 px-3.5 py-2.5 text-[15px] text-tinta shadow-[inset_0_1px_2px_rgba(20,45,53,0.04)] placeholder:text-tinta-suave/60 transition-[background-color,border-color,box-shadow] duration-150 focus:border-herbario focus:bg-marfil focus:outline-none focus:ring-[3px] focus:ring-herbario/15 aria-[invalid=true]:border-terracota aria-[invalid=true]:bg-terracota-claro/40 aria-[invalid=true]:focus:ring-terracota/15';
 
-const COLOR_ESTADO: Record<EstadoRevision, string> = {
-  borrador: 'bg-tinta/10 text-tinta',
-  en_revision: 'bg-mostaza/30 text-tinta',
-  devuelto: 'bg-coral/15 text-coral',
-  aprobado: 'bg-emerald-100 text-emerald-800',
-  exportado: 'bg-turquesa/15 text-turquesa',
+const COLOR_ESTADO: Record<EstadoRevision, { caja: string; punto: string }> = {
+  borrador: { caja: 'bg-ambar-claro text-ambar-tinta border-ambar-borde', punto: 'bg-ambar' },
+  en_revision: { caja: 'bg-archivo text-tinta border-borde-fuerte', punto: 'bg-tinta-suave' },
+  devuelto: { caja: 'bg-terracota-claro text-terracota border-terracota-borde', punto: 'bg-terracota' },
+  aprobado: { caja: 'bg-herbario-claro text-herbario border-herbario-borde', punto: 'bg-[#18A96B]' },
+  exportado: { caja: 'bg-exportar-claro text-exportar border-exportar-borde', punto: 'bg-exportar' },
 };
 
-export function EtiquetaEstado({ estado }: { estado: EstadoRevision }) {
+export function EtiquetaEstado({ estado, animado = false }: { estado: EstadoRevision; animado?: boolean }) {
+  const c = COLOR_ESTADO[estado];
   return (
-    <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${COLOR_ESTADO[estado]}`}>
+    <span
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-[0.01em] ${c.caja} ${
+        animado ? 'animar-sello' : ''
+      }`}
+    >
+      <span aria-hidden className={`size-2 rounded-full ${c.punto}`} />
       {ETIQUETAS_ESTADO[estado]}
     </span>
   );
 }
 
-export function Encabezado({ titulo, children }: { titulo: string; children?: ReactNode }) {
+export function SelloPerfil({ perfil, tamano = 'md' }: { perfil: Registro['perfil']; tamano?: 'sm' | 'md' | 'lg' }) {
+  const dim =
+    tamano === 'lg'
+      ? 'size-14 text-sm rounded-xl'
+      : tamano === 'sm'
+        ? 'h-6 px-2 text-[10.5px] rounded-md'
+        : 'size-12 text-xs rounded-lg';
   return (
-    <div className="mb-5 space-y-1">
-      <h1 className="text-2xl font-bold leading-tight sm:text-3xl">{titulo}</h1>
-      {children && <p className="text-tinta/70">{children}</p>}
-    </div>
+    <span
+      aria-hidden
+      className={`inline-grid shrink-0 place-items-center border font-sans font-bold tracking-[0.06em] shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_2px_6px_-2px_rgba(20,45,53,0.22)] ${dim} ${ESTILO_SIGLA_PERFIL[perfil]}`}
+    >
+      {SIGLA_PERFIL[perfil]}
+    </span>
+  );
+}
+
+export function Encabezado({
+  titulo,
+  children,
+}: {
+  titulo: string;
+  sobretitulo?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <header className="mb-2 space-y-1.5">
+      <h1 className="text-3xl font-bold tracking-[-0.025em] text-tinta sm:text-[34px] sm:leading-[1.12]">
+        {titulo}
+      </h1>
+      {children && <p className="max-w-2xl text-[15px] leading-relaxed text-tinta-suave">{children}</p>}
+    </header>
   );
 }

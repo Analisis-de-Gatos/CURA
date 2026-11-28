@@ -1,6 +1,8 @@
 /**
  * Campos del formulario enlazados a una ruta del registro. La etiqueta y la ayuda
  * salen del esquema (`.meta()`), así los textos están en un solo lugar.
+ * Además muestra de forma sutil el identificador estándar (Darwin Core / Dublin Core)
+ * en tipografía monospace para unir lenguaje humano y rigor científico.
  */
 import { metaDeRuta, sugerirCodigoPais, sugerirFechaIso, type Dimension } from '../../schema/index.ts';
 import { Boton, CLASE_ENTRADA, Campo } from '../componentes/basicos.tsx';
@@ -28,14 +30,22 @@ export function ayudaLlana(texto: string | undefined): string | undefined {
   if (!texto) return undefined;
   const tecnico = /(?:dwc:|dcterms:|Wikidata P\d)/;
   const limpio = texto
-    // 1. Paréntesis con referencias: "(dwc:catalogNumber, Wikidata P217)"
     .replace(/\s*\([^)]*(?:dwc:|dcterms:|Wikidata P\d)[^)]*\)/g, '')
-    // 2. Frases enteras técnicas: "dcterms:type." o "Se exporta en dcterms:medium…"
     .split(/(?<=\.)\s+/)
     .filter((frase) => !tecnico.test(frase))
     .join(' ')
     .trim();
   return limpio || undefined;
+}
+
+/** Devuelve una pista discreta del campo estándar cuando aplica (ej. dwc:scientificName, dc:creator). */
+function etiquetaTecnicaDeRuta(ruta: RutaCampo): string | undefined {
+  const [raiz, campo] = ruta;
+  if ((raiz === 'dwc' || raiz === 'dc') && typeof campo === 'string') {
+    return `${raiz}:${campo}`;
+  }
+  if (raiz === 'numeroCatalogo') return 'catalogNumber';
+  return undefined;
 }
 
 function useCampo({ ruta, etiqueta, ayuda }: PropsBase) {
@@ -44,6 +54,7 @@ function useCampo({ ruta, etiqueta, ayuda }: PropsBase) {
   return {
     e,
     etiqueta: etiqueta ?? meta.titulo ?? String(ruta[ruta.length - 1]),
+    codigoTecnico: etiquetaTecnicaDeRuta(ruta),
     ayuda: ayuda ?? ayudaLlana(meta.ayuda),
     error: e.errorDe(ruta),
     valor: e.valor(ruta),
@@ -51,15 +62,34 @@ function useCampo({ ruta, etiqueta, ayuda }: PropsBase) {
 }
 
 export function CampoTexto(props: PropsBase & { largo?: boolean; placeholder?: string }) {
-  const { e, etiqueta, ayuda, error, valor } = useCampo(props);
+  const { e, etiqueta, codigoTecnico, ayuda, error, valor } = useCampo(props);
   const texto = typeof valor === 'string' ? valor : '';
   return (
-    <Campo etiqueta={etiqueta} {...(ayuda ? { ayuda } : {})} {...(error ? { error } : {})} {...(props.obligatorio ? { obligatorio: true } : {})}>
+    <Campo
+      etiqueta={etiqueta}
+      {...(codigoTecnico ? { codigoTecnico } : {})}
+      {...(ayuda ? { ayuda } : {})}
+      {...(error ? { error } : {})}
+      {...(props.obligatorio ? { obligatorio: true } : {})}
+    >
       {(p) =>
         props.largo ? (
-          <textarea {...p} rows={5} className={CLASE_ENTRADA} value={texto} placeholder={props.placeholder} onChange={(ev) => e.cambiar(props.ruta, ev.target.value)} />
+          <textarea
+            {...p}
+            rows={4}
+            className={CLASE_ENTRADA}
+            value={texto}
+            placeholder={props.placeholder}
+            onChange={(ev) => e.cambiar(props.ruta, ev.target.value)}
+          />
         ) : (
-          <input {...p} className={CLASE_ENTRADA} value={texto} placeholder={props.placeholder} onChange={(ev) => e.cambiar(props.ruta, ev.target.value)} />
+          <input
+            {...p}
+            className={CLASE_ENTRADA}
+            value={texto}
+            placeholder={props.placeholder}
+            onChange={(ev) => e.cambiar(props.ruta, ev.target.value)}
+          />
         )
       }
     </Campo>
@@ -67,16 +97,21 @@ export function CampoTexto(props: PropsBase & { largo?: boolean; placeholder?: s
 }
 
 export function CampoNumero(props: PropsBase & { entero?: boolean; paso?: string }) {
-  const { e, etiqueta, ayuda, error, valor } = useCampo(props);
+  const { e, etiqueta, codigoTecnico, ayuda, error, valor } = useCampo(props);
   return (
-    <Campo etiqueta={etiqueta} {...(ayuda ? { ayuda } : {})} {...(error ? { error } : {})}>
+    <Campo
+      etiqueta={etiqueta}
+      {...(codigoTecnico ? { codigoTecnico } : {})}
+      {...(ayuda ? { ayuda } : {})}
+      {...(error ? { error } : {})}
+    >
       {(p) => (
         <input
           {...p}
           type="number"
           inputMode="decimal"
           step={props.paso ?? (props.entero ? '1' : 'any')}
-          className={CLASE_ENTRADA}
+          className={`${CLASE_ENTRADA} font-mono`}
           value={typeof valor === 'number' ? valor : ''}
           onChange={(ev) => e.cambiar(props.ruta, ev.target.value === '' ? undefined : Number(ev.target.value))}
         />
@@ -86,14 +121,27 @@ export function CampoNumero(props: PropsBase & { entero?: boolean; paso?: string
 }
 
 export function CampoSeleccion(props: PropsBase & { opciones: readonly Opcion[] }) {
-  const { e, etiqueta, ayuda, error, valor } = useCampo(props);
+  const { e, etiqueta, codigoTecnico, ayuda, error, valor } = useCampo(props);
   return (
-    <Campo etiqueta={etiqueta} {...(ayuda ? { ayuda } : {})} {...(error ? { error } : {})} {...(props.obligatorio ? { obligatorio: true } : {})}>
+    <Campo
+      etiqueta={etiqueta}
+      {...(codigoTecnico ? { codigoTecnico } : {})}
+      {...(ayuda ? { ayuda } : {})}
+      {...(error ? { error } : {})}
+      {...(props.obligatorio ? { obligatorio: true } : {})}
+    >
       {(p) => (
-        <select {...p} className={CLASE_ENTRADA} value={typeof valor === 'string' ? valor : ''} onChange={(ev) => e.cambiar(props.ruta, ev.target.value || undefined)}>
+        <select
+          {...p}
+          className={CLASE_ENTRADA}
+          value={typeof valor === 'string' ? valor : ''}
+          onChange={(ev) => e.cambiar(props.ruta, ev.target.value || undefined)}
+        >
           <option value="">— Sin indicar —</option>
           {props.opciones.map((o) => (
-            <option key={o.valor} value={o.valor}>{o.texto}</option>
+            <option key={o.valor} value={o.valor}>
+              {o.texto}
+            </option>
           ))}
         </select>
       )}
@@ -104,11 +152,16 @@ export function CampoSeleccion(props: PropsBase & { opciones: readonly Opcion[] 
 export function CampoSiNo(props: PropsBase) {
   const { e, etiqueta, ayuda, valor } = useCampo(props);
   return (
-    <label className="flex cursor-pointer gap-3">
-      <input type="checkbox" className="mt-1 size-5 shrink-0 accent-turquesa" checked={valor === true} onChange={(ev) => e.cambiar(props.ruta, ev.target.checked)} />
+    <label className={`flex cursor-pointer items-start gap-3 rounded-md border p-3.5 transition-colors ${valor === true ? 'border-herbario-borde bg-herbario-claro/45' : 'border-borde bg-papel/50 hover:bg-archivo/60'}`}>
+      <input
+        type="checkbox"
+        className="mt-0.5 size-5 shrink-0 accent-herbario"
+        checked={valor === true}
+        onChange={(ev) => e.cambiar(props.ruta, ev.target.checked)}
+      />
       <span>
-        <span className="font-semibold">{etiqueta}</span>
-        {ayuda && <span className="block text-sm text-tinta/70">{ayuda}</span>}
+        <span className="block text-sm font-semibold text-tinta">{etiqueta}</span>
+        {ayuda && <span className="mt-0.5 block text-[13px] text-tinta-suave">{ayuda}</span>}
       </span>
     </label>
   );
@@ -119,7 +172,7 @@ export function CampoSiNo(props: PropsBase) {
  * "marzo 1948" → botón «Usar 1948-03». Al aceptarla, se anota la procedencia del dato.
  */
 export function CampoFecha(props: PropsBase & { rutaVerbatim?: RutaCampo }) {
-  const { e, etiqueta, ayuda, error, valor } = useCampo(props);
+  const { e, etiqueta, codigoTecnico, ayuda, error, valor } = useCampo(props);
   const texto = typeof valor === 'string' ? valor : '';
   const verbatim = props.rutaVerbatim ? e.valor(props.rutaVerbatim) : undefined;
   const sugerencia = typeof verbatim === 'string' ? sugerirFechaIso(verbatim) : undefined;
@@ -130,22 +183,40 @@ export function CampoFecha(props: PropsBase & { rutaVerbatim?: RutaCampo }) {
     const fichaId = e.registro.archivos.find((a) => a.rol === 'ficha' || a.rol === 'etiqueta')?.id;
     e.cambiarVarios([
       [props.ruta, sugerencia.valor],
-      [['procedencia', 'porCampo', props.ruta.join('.')], { valorVerbatim: verbatim, metodo: 'transcripcion_manual', ...(fichaId ? { archivoFuenteId: fichaId } : {}) }],
+      [
+        ['procedencia', 'porCampo', props.ruta.join('.')],
+        { valorVerbatim: verbatim, metodo: 'transcripcion_manual', ...(fichaId ? { archivoFuenteId: fichaId } : {}) },
+      ],
     ]);
   }
 
   return (
-    <Campo etiqueta={etiqueta} ayuda={ayuda ?? 'AAAA, AAAA-MM o AAAA-MM-DD. Un intervalo: AAAA/AAAA.'} {...(error ? { error } : {})}>
+    <Campo
+      etiqueta={etiqueta}
+      {...(codigoTecnico ? { codigoTecnico } : {})}
+      ayuda={ayuda ?? 'Formato ISO: AAAA, AAAA-MM o AAAA-MM-DD (intervalo: AAAA/AAAA).'}
+      {...(error ? { error } : {})}
+    >
       {(p) => (
         <div className="space-y-2">
-          <input {...p} className={CLASE_ENTRADA} inputMode="numeric" placeholder="p. ej. 1948-03" value={texto} onChange={(ev) => e.cambiar(props.ruta, ev.target.value)} />
+          <input
+            {...p}
+            className={`${CLASE_ENTRADA} font-mono`}
+            inputMode="numeric"
+            placeholder="p. ej. 1948-03"
+            value={texto}
+            onChange={(ev) => e.cambiar(props.ruta, ev.target.value)}
+          />
           {mostrar && (
-            <div className="rounded-xl bg-mostaza/20 p-3 text-sm">
-              <p>
-                La ficha dice «<strong>{verbatim as string}</strong>». ¿Usar <strong>{sugerencia.valor}</strong>?
+            <div className="animar-veredicto rounded-md border border-ambar-borde bg-ambar-claro/85 p-3 text-sm">
+              <p className="text-tinta">
+                La ficha dice «<strong>{verbatim as string}</strong>». ¿Normalizar a{' '}
+                <strong className="font-mono">{sugerencia.valor}</strong>?
               </p>
-              {sugerencia.nota && <p className="text-tinta/70">{sugerencia.nota}</p>}
-              <Boton variante="secundario" className="mt-2" onClick={aceptar}>Usar {sugerencia.valor}</Boton>
+              {sugerencia.nota && <p className="mt-0.5 text-xs text-tinta-suave">{sugerencia.nota}</p>}
+              <Boton variante="secundario" className="mt-2 min-h-10 px-3.5 text-xs" onClick={aceptar}>
+                Usar {sugerencia.valor}
+              </Boton>
             </div>
           )}
         </div>
@@ -166,7 +237,9 @@ export function CampoPais({ rutaNombre, rutaCodigo }: { rutaNombre: RutaCampo; r
       <div className="space-y-2">
         <CampoTexto ruta={rutaCodigo} />
         {sugerido && sugerido !== codigo && (
-          <Boton variante="secundario" onClick={() => e.cambiar(rutaCodigo, sugerido)}>Usar {sugerido}</Boton>
+          <Boton variante="secundario" className="min-h-10 px-3 text-xs font-mono" onClick={() => e.cambiar(rutaCodigo, sugerido)}>
+            Usar código {sugerido}
+          </Boton>
         )}
       </div>
     </div>
@@ -189,42 +262,109 @@ function useLista<T>(ruta: RutaCampo) {
   };
 }
 
-function MarcoLista({ ruta, etiqueta, ayuda, onAgregar, textoAgregar, children }: {
-  ruta: RutaCampo; etiqueta?: string; ayuda?: string; onAgregar: () => void; textoAgregar: string; children: React.ReactNode;
+function MarcoLista({
+  ruta,
+  etiqueta,
+  ayuda,
+  onAgregar,
+  textoAgregar,
+  children,
+}: {
+  ruta: RutaCampo;
+  etiqueta?: string;
+  ayuda?: string;
+  onAgregar: () => void;
+  textoAgregar: string;
+  children: React.ReactNode;
 }) {
   const e = useEdicionActual();
   const meta = metaDeRuta(ruta, e.esquema);
+  const codigoTecnico = etiquetaTecnicaDeRuta(ruta);
   const errorLista = e.errores.filter((x) => x.ruta.startsWith(ruta.join('.'))).map((x) => `${x.campo}: ${x.mensaje}`);
   return (
-    <fieldset className="space-y-2">
-      <legend className="font-semibold">{etiqueta ?? meta.titulo}</legend>
-      {(ayuda ?? ayudaLlana(meta.ayuda)) && <p className="text-sm text-tinta/70">{ayuda ?? ayudaLlana(meta.ayuda)}</p>}
+    <fieldset className="space-y-2.5">
+      <legend className="flex flex-wrap items-baseline gap-x-2 text-sm font-semibold text-tinta">
+        <span>{etiqueta ?? meta.titulo}</span>
+        {codigoTecnico && <span className="font-mono text-[11px] font-normal text-tinta-suave/80">{codigoTecnico}</span>}
+      </legend>
+      {(ayuda ?? ayudaLlana(meta.ayuda)) && (
+        <p className="text-[13px] text-tinta-suave">{ayuda ?? ayudaLlana(meta.ayuda)}</p>
+      )}
       <div className="space-y-2">{children}</div>
-      {errorLista.map((m, i) => <p key={i} className="text-sm font-semibold text-coral">{m}</p>)}
-      <Boton variante="secundario" onClick={onAgregar}>＋ {textoAgregar}</Boton>
+      {errorLista.map((m, i) => (
+        <p key={i} className="text-[13px] font-semibold text-terracota">
+          {m}
+        </p>
+      ))}
+      <Boton variante="secundario" className="min-h-10 px-3.5 text-xs" onClick={onAgregar}>
+        + {textoAgregar}
+      </Boton>
     </fieldset>
   );
 }
 
 const BotonQuitar = ({ onClick, texto }: { onClick: () => void; texto: string }) => (
-  <button type="button" onClick={onClick} aria-label={texto} className="grid size-12 shrink-0 place-items-center rounded-xl text-coral ring-1 ring-coral/30 hover:bg-coral/10">✕</button>
+  <button
+    type="button"
+    onClick={onClick}
+    aria-label={texto}
+    className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-md border border-terracota-borde bg-terracota-claro/60 font-mono text-sm font-semibold text-terracota transition hover:bg-terracota hover:text-marfil"
+  >
+    ×
+  </button>
 );
 
-/** Lista de personas (recolectores, identificadores, creadores). */
-export function ListaPersonas({ ruta, etiqueta, textoAgregar = 'Añadir persona', conAnios = false }: {
-  ruta: RutaCampo; etiqueta?: string; textoAgregar?: string; conAnios?: boolean;
+export function ListaPersonas({
+  ruta,
+  etiqueta,
+  textoAgregar = 'Añadir persona',
+  conAnios = false,
+}: {
+  ruta: RutaCampo;
+  etiqueta?: string;
+  textoAgregar?: string;
+  conAnios?: boolean;
 }) {
   type Persona = { nombre: string; rol?: string; anioFallecimiento?: number };
   const { lista, poner, cambiarElemento, quitar } = useLista<Persona>(ruta);
   return (
-    <MarcoLista ruta={ruta} {...(etiqueta ? { etiqueta } : {})} textoAgregar={textoAgregar} onAgregar={() => poner([...lista, { nombre: '' }])}>
+    <MarcoLista
+      ruta={ruta}
+      {...(etiqueta ? { etiqueta } : {})}
+      textoAgregar={textoAgregar}
+      onAgregar={() => poner([...lista, { nombre: '' }])}
+    >
       {lista.map((p, i) => (
         <div key={i} className="flex flex-wrap items-start gap-2">
-          <input aria-label={`Nombre ${i + 1}`} className={`${CLASE_ENTRADA} min-w-0 flex-[2]`} placeholder="Nombre" value={p.nombre} onChange={(ev) => cambiarElemento(i, { ...p, nombre: ev.target.value })} />
+          <input
+            aria-label={`Nombre ${i + 1}`}
+            className={`${CLASE_ENTRADA} min-w-0 flex-[2]`}
+            placeholder="Nombre"
+            value={p.nombre}
+            onChange={(ev) => cambiarElemento(i, { ...p, nombre: ev.target.value })}
+          />
           {conAnios && (
             <>
-              <input aria-label={`Rol ${i + 1}`} className={`${CLASE_ENTRADA} min-w-0 flex-1`} placeholder="Rol (autor, fabricante…)" value={p.rol ?? ''} onChange={(ev) => cambiarElemento(i, sinVacios({ ...p, rol: ev.target.value }))} />
-              <input aria-label={`Año de fallecimiento ${i + 1}`} type="number" className={`${CLASE_ENTRADA} w-32`} placeholder="Año muerte" value={p.anioFallecimiento ?? ''} onChange={(ev) => cambiarElemento(i, sinVacios({ ...p, anioFallecimiento: ev.target.value ? Number(ev.target.value) : undefined }))} />
+              <input
+                aria-label={`Rol ${i + 1}`}
+                className={`${CLASE_ENTRADA} min-w-0 flex-1`}
+                placeholder="Rol (autor, pintor…)"
+                value={p.rol ?? ''}
+                onChange={(ev) => cambiarElemento(i, sinVacios({ ...p, rol: ev.target.value }))}
+              />
+              <input
+                aria-label={`Año de fallecimiento ${i + 1}`}
+                type="number"
+                className={`${CLASE_ENTRADA} w-32 font-mono`}
+                placeholder="Año muerte"
+                value={p.anioFallecimiento ?? ''}
+                onChange={(ev) =>
+                  cambiarElemento(
+                    i,
+                    sinVacios({ ...p, anioFallecimiento: ev.target.value ? Number(ev.target.value) : undefined }),
+                  )
+                }
+              />
             </>
           )}
           <BotonQuitar texto={`Quitar persona ${i + 1}`} onClick={() => quitar(i)} />
@@ -234,14 +374,18 @@ export function ListaPersonas({ ruta, etiqueta, textoAgregar = 'Añadir persona'
   );
 }
 
-/** Lista de textos simples (técnicas, palabras clave). */
 export function ListaTextos({ ruta, textoAgregar }: { ruta: RutaCampo; textoAgregar: string }) {
   const { lista, poner, cambiarElemento, quitar } = useLista<string>(ruta);
   return (
     <MarcoLista ruta={ruta} textoAgregar={textoAgregar} onAgregar={() => poner([...lista, ''])}>
       {lista.map((t, i) => (
         <div key={i} className="flex gap-2">
-          <input aria-label={`${textoAgregar} ${i + 1}`} className={CLASE_ENTRADA} value={t} onChange={(ev) => cambiarElemento(i, ev.target.value)} />
+          <input
+            aria-label={`${textoAgregar} ${i + 1}`}
+            className={CLASE_ENTRADA}
+            value={t}
+            onChange={(ev) => cambiarElemento(i, ev.target.value)}
+          />
           <BotonQuitar texto={`Quitar ${i + 1}`} onClick={() => quitar(i)} />
         </div>
       ))}
@@ -249,7 +393,6 @@ export function ListaTextos({ ruta, textoAgregar }: { ruta: RutaCampo; textoAgre
   );
 }
 
-/** Lista de conceptos con nombre (materiales). */
 export function ListaConceptos({ ruta, textoAgregar }: { ruta: RutaCampo; textoAgregar: string }) {
   type Concepto = { nombre: string; wikidataQid?: string };
   const { lista, poner, cambiarElemento, quitar } = useLista<Concepto>(ruta);
@@ -257,7 +400,12 @@ export function ListaConceptos({ ruta, textoAgregar }: { ruta: RutaCampo; textoA
     <MarcoLista ruta={ruta} textoAgregar={textoAgregar} onAgregar={() => poner([...lista, { nombre: '' }])}>
       {lista.map((c, i) => (
         <div key={i} className="flex gap-2">
-          <input aria-label={`${textoAgregar} ${i + 1}`} className={CLASE_ENTRADA} value={c.nombre} onChange={(ev) => cambiarElemento(i, { nombre: ev.target.value })} />
+          <input
+            aria-label={`${textoAgregar} ${i + 1}`}
+            className={CLASE_ENTRADA}
+            value={c.nombre}
+            onChange={(ev) => cambiarElemento(i, { nombre: ev.target.value })}
+          />
           <BotonQuitar texto={`Quitar ${i + 1}`} onClick={() => quitar(i)} />
         </div>
       ))}
@@ -266,26 +414,58 @@ export function ListaConceptos({ ruta, textoAgregar }: { ruta: RutaCampo; textoA
 }
 
 const TIPOS_DIMENSION: { valor: Dimension['tipo']; texto: string }[] = [
-  { valor: 'alto', texto: 'Alto' }, { valor: 'ancho', texto: 'Ancho' }, { valor: 'largo', texto: 'Largo' },
-  { valor: 'profundidad', texto: 'Profundidad' }, { valor: 'diametro', texto: 'Diámetro' }, { valor: 'peso', texto: 'Peso' },
+  { valor: 'alto', texto: 'Alto' },
+  { valor: 'ancho', texto: 'Ancho' },
+  { valor: 'largo', texto: 'Largo' },
+  { valor: 'profundidad', texto: 'Profundidad' },
+  { valor: 'diametro', texto: 'Diámetro' },
+  { valor: 'peso', texto: 'Peso' },
 ];
 const UNIDADES: Dimension['unidad'][] = ['mm', 'cm', 'm', 'g', 'kg'];
 
-/** Medidas: tipo, número y unidad. */
 export function ListaDimensiones({ ruta }: { ruta: RutaCampo }) {
   type Dim = { tipo: Dimension['tipo']; valor?: number; unidad: Dimension['unidad'] };
   const { lista, poner, cambiarElemento, quitar } = useLista<Dim>(ruta);
   return (
     <MarcoLista ruta={ruta} textoAgregar="Añadir medida" onAgregar={() => poner([...lista, { tipo: 'alto', unidad: 'cm' }])}>
       {lista.map((d, i) => (
-        <div key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_3rem] gap-2 rounded-xl bg-crema/40 p-2">
-          <select aria-label={`Tipo de medida ${i + 1}`} className={`${CLASE_ENTRADA} col-span-2`} value={d.tipo} onChange={(ev) => cambiarElemento(i, { ...d, tipo: ev.target.value as Dim['tipo'] })}>
-            {TIPOS_DIMENSION.map((t) => <option key={t.valor} value={t.valor}>{t.texto}</option>)}
+        <div key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_3rem] gap-2 rounded-md border border-borde bg-archivo/60 p-2.5">
+          <select
+            aria-label={`Tipo de medida ${i + 1}`}
+            className={`${CLASE_ENTRADA} col-span-2`}
+            value={d.tipo}
+            onChange={(ev) => cambiarElemento(i, { ...d, tipo: ev.target.value as Dim['tipo'] })}
+          >
+            {TIPOS_DIMENSION.map((t) => (
+              <option key={t.valor} value={t.valor}>
+                {t.texto}
+              </option>
+            ))}
           </select>
           <BotonQuitar texto={`Quitar medida ${i + 1}`} onClick={() => quitar(i)} />
-          <input aria-label={`Valor ${i + 1}`} type="number" inputMode="decimal" step="any" placeholder="Número" className={CLASE_ENTRADA} value={d.valor ?? ''} onChange={(ev) => cambiarElemento(i, sinVacios({ ...d, valor: ev.target.value ? Number(ev.target.value) : undefined }))} />
-          <select aria-label={`Unidad ${i + 1}`} className={CLASE_ENTRADA} value={d.unidad} onChange={(ev) => cambiarElemento(i, { ...d, unidad: ev.target.value as Dim['unidad'] })}>
-            {UNIDADES.map((u) => <option key={u} value={u}>{u}</option>)}
+          <input
+            aria-label={`Valor ${i + 1}`}
+            type="number"
+            inputMode="decimal"
+            step="any"
+            placeholder="Número"
+            className={`${CLASE_ENTRADA} font-mono`}
+            value={d.valor ?? ''}
+            onChange={(ev) =>
+              cambiarElemento(i, sinVacios({ ...d, valor: ev.target.value ? Number(ev.target.value) : undefined }))
+            }
+          />
+          <select
+            aria-label={`Unidad ${i + 1}`}
+            className={`${CLASE_ENTRADA} font-mono`}
+            value={d.unidad}
+            onChange={(ev) => cambiarElemento(i, { ...d, unidad: ev.target.value as Dim['unidad'] })}
+          >
+            {UNIDADES.map((u) => (
+              <option key={u} value={u}>
+                {u}
+              </option>
+            ))}
           </select>
         </div>
       ))}
@@ -293,7 +473,6 @@ export function ListaDimensiones({ ruta }: { ruta: RutaCampo }) {
   );
 }
 
-/** Inscripciones y marcas: texto y dónde está. */
 export function ListaInscripciones({ ruta }: { ruta: RutaCampo }) {
   type Ins = { texto: string; ubicacion?: string };
   const { lista, poner, cambiarElemento, quitar } = useLista<Ins>(ruta);
@@ -301,8 +480,20 @@ export function ListaInscripciones({ ruta }: { ruta: RutaCampo }) {
     <MarcoLista ruta={ruta} textoAgregar="Añadir inscripción" onAgregar={() => poner([...lista, { texto: '' }])}>
       {lista.map((x, i) => (
         <div key={i} className="flex flex-wrap gap-2">
-          <input aria-label={`Texto de la inscripción ${i + 1}`} className={`${CLASE_ENTRADA} min-w-0 flex-[2]`} placeholder="Texto tal cual" value={x.texto} onChange={(ev) => cambiarElemento(i, { ...x, texto: ev.target.value })} />
-          <input aria-label={`Dónde está ${i + 1}`} className={`${CLASE_ENTRADA} min-w-0 flex-1`} placeholder="Dónde (base, tapa…)" value={x.ubicacion ?? ''} onChange={(ev) => cambiarElemento(i, sinVacios({ ...x, ubicacion: ev.target.value }))} />
+          <input
+            aria-label={`Texto de la inscripción ${i + 1}`}
+            className={`${CLASE_ENTRADA} min-w-0 flex-[2]`}
+            placeholder="Texto tal cual"
+            value={x.texto}
+            onChange={(ev) => cambiarElemento(i, { ...x, texto: ev.target.value })}
+          />
+          <input
+            aria-label={`Dónde está ${i + 1}`}
+            className={`${CLASE_ENTRADA} min-w-0 flex-1`}
+            placeholder="Dónde (reverso, marco…)"
+            value={x.ubicacion ?? ''}
+            onChange={(ev) => cambiarElemento(i, sinVacios({ ...x, ubicacion: ev.target.value }))}
+          />
           <BotonQuitar texto={`Quitar inscripción ${i + 1}`} onClick={() => quitar(i)} />
         </div>
       ))}
@@ -310,7 +501,6 @@ export function ListaInscripciones({ ruta }: { ruta: RutaCampo }) {
   );
 }
 
-/** Quita las propiedades vacías de un objeto (para no guardar "" ni undefined). */
 function sinVacios<T extends object>(o: T): T {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== '')) as T;
 }

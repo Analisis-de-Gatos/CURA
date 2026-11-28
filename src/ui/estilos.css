@@ -1,23 +1,564 @@
 @import "tailwindcss";
 
-/* Paleta inspirada en el cartel del reto. */
+/* Identidad visual: Herbario de Gabinete (Reto 06 · CLISI · CoAfina 2026) */
 @theme {
-  --color-tinta: #16323f;
-  --color-crema: #f7f3ea;
-  --color-mostaza: #f2c14e;
-  --color-turquesa: #128a8a;
-  --color-coral: #e8694a;
-  --font-sans: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  /* Superficies y bordes */
+  --color-papel: #F7F4EC;
+  --color-marfil: #FFFFFF;
+  --color-archivo: #EFE9DA;
+  --color-borde: #DDD5C3;
+  --color-borde-fuerte: #B8AE97;
+
+  /* Tintas y acentos semánticos */
+  --color-tinta: #142D35;
+  --color-tinta-suave: #455B63;
+  --color-herbario: #1F6E5C;
+  --color-herbario-oscuro: #165244;
+  --color-herbario-claro: #E6F3EE;
+  --color-herbario-borde: #A6D2C5;
+
+  --color-ambar: #C88A1E;
+  --color-ambar-tinta: #7E5208;
+  --color-ambar-claro: #FDF3DA;
+  --color-ambar-borde: #E5C77E;
+
+  --color-exportar: #1A506D;
+  --color-exportar-claro: #E8F1F6;
+  --color-exportar-borde: #B2CCD9;
+
+  --color-terracota: #B43E2F;
+  --color-terracota-claro: #FCECE9;
+  --color-terracota-borde: #E5B2AA;
+
+  /* Alias heredados para compatibilidad */
+  --color-crema: #F7F4EC;
+  --color-mostaza: #C88A1E;
+  --color-turquesa: #1F6E5C;
+  --color-coral: #B43E2F;
+
+  /* Familias tipográficas (Rubik redondeada geométrica + IBM Plex Mono para códigos) */
+  --font-serif: "Rubik", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-sans: "Rubik", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Curvas de movimiento (Emil Kowalski) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-html {
-  background-color: var(--color-crema);
-  color: var(--color-tinta);
-  -webkit-tap-highlight-color: transparent;
+@layer base {
+  html {
+    background-color: var(--color-papel);
+    color: var(--color-tinta);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior: none;
+    caret-color: var(--color-herbario);
+    scrollbar-color: rgba(20, 45, 53, 0.24) transparent;
+    scrollbar-width: thin;
+  }
+
+  body {
+    background-color: var(--color-papel);
+    /* Papel cuadriculado de ficha archival + baño suave de luz cálida cenital */
+    background-image:
+      radial-gradient(ellipse 92% 420px at 50% 0%, rgba(255, 255, 255, 0.72) 0%, rgba(247, 244, 236, 0) 70%),
+      radial-gradient(ellipse 60% 340px at 100% 100%, rgba(200, 138, 30, 0.06) 0%, transparent 70%),
+      linear-gradient(to right, rgba(20, 45, 53, 0.042) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(20, 45, 53, 0.042) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    background-attachment: scroll;
+    overscroll-behavior: none;
+  }
+
+  ::selection {
+    background-color: rgba(31, 110, 92, 0.18);
+    color: var(--color-tinta);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--color-herbario);
+    outline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
+
+  select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23142D35' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem 1rem;
+    padding-right: 2.5rem !important;
+  }
+
+  select::picker-icon {
+    display: none;
+  }
 }
 
-/* Foco visible para quien navega con teclado. */
-:focus-visible {
-  outline: 3px solid var(--color-mostaza);
-  outline-offset: 2px;
+/* --- Superficies con profundidad física y sombreado tonal --- */
+
+/* Cabecera editorial petróleo con baño sutil de luz de vitrina */
+.cabecera-gabinete {
+  background-color: #142D35;
+  background-image:
+    radial-gradient(ellipse 60% 140% at 88% -25%, rgba(31, 110, 92, 0.36) 0%, transparent 68%),
+    linear-gradient(180deg, #1A3A44 0%, #142D35 58%, #0F232A 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 2px 6px rgba(15, 35, 42, 0.14),
+    0 12px 28px -14px rgba(15, 35, 42, 0.32);
+}
+
+/* Banda oscura de resumen curatorial (tinta petróleo con sombra profunda) */
+.banda-petroleo {
+  background-color: #142D35;
+  background-image:
+    radial-gradient(ellipse 58% 120% at 96% 0%, rgba(31, 110, 92, 0.42) 0%, transparent 66%),
+    radial-gradient(ellipse 42% 95% at 0% 100%, rgba(200, 138, 30, 0.14) 0%, transparent 65%),
+    linear-gradient(160deg, #193842 0%, #142D35 52%, #0E2229 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 4px 10px -2px rgba(14, 34, 41, 0.22),
+    0 18px 36px -16px rgba(14, 34, 41, 0.36);
+}
+
+/* Banda destacada herbario (ej. bloque de descarga / impacto) */
+.banda-herbario {
+  background-color: #1F6E5C;
+  background-image:
+    radial-gradient(ellipse 55% 130% at 95% -15%, rgba(253, 243, 218, 0.22) 0%, transparent 64%),
+    linear-gradient(145deg, #247B67 0%, #1D6857 55%, #154C40 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 4px 10px -2px rgba(21, 76, 64, 0.24),
+    0 18px 34px -16px rgba(21, 76, 64, 0.36);
+}
+
+/* Ficha de gabinete elevada (cartulina blanca con degradado casi imperceptible y sombra bicapa) */
+.ficha-gabinete {
+  background-color: var(--color-marfil);
+  background-image: linear-gradient(180deg, #FFFFFF 0%, #FCFBF6 100%);
+  border: 1px solid rgba(184, 174, 151, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(20, 45, 53, 0.055),
+    0 8px 20px -12px rgba(20, 45, 53, 0.12);
+}
+
+/* Bandeja hundida para filtros, barras de creación y contenedores secundarios */
+.bandeja-gabinete {
+  background-color: var(--color-archivo);
+  background-image: linear-gradient(180deg, #EDE6D6 0%, #F3EEE2 100%);
+  border: 1px solid rgba(184, 174, 151, 0.55);
+  box-shadow: inset 0 1px 2px rgba(20, 45, 53, 0.06);
+}
+
+/* Botón primario táctil con brillo cenital y compresión real al pulsar */
+.btn-tactil-principal {
+  background-color: #1F6E5C;
+  background-image: linear-gradient(180deg, #257D69 0%, #1B6252 100%);
+  border: 1px solid #175446;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 1px 2px rgba(20, 45, 53, 0.18),
+    0 6px 14px -6px rgba(27, 98, 82, 0.45);
+  transition:
+    transform 140ms var(--ease-out),
+    box-shadow 160ms var(--ease-out),
+    filter 160ms ease;
+}
+
+.btn-tactil-principal:active:not(:disabled) {
+  transform: scale(0.97);
+  box-shadow:
+    inset 0 1px 2px rgba(14, 34, 41, 0.25),
+    0 1px 1px rgba(20, 45, 53, 0.14);
+}
+
+/* Botón secundario táctil */
+.btn-tactil-secundario {
+  background-color: #FFFFFF;
+  background-image: linear-gradient(180deg, #FFFFFF 0%, #F7F4EC 100%);
+  border: 1px solid rgba(184, 174, 151, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(20, 45, 53, 0.06);
+  transition:
+    transform 140ms var(--ease-out),
+    border-color 160ms ease,
+    box-shadow 160ms var(--ease-out),
+    background-color 160ms ease;
+}
+
+.btn-tactil-secundario:active:not(:disabled) {
+  transform: scale(0.97);
+  box-shadow: inset 0 1px 2px rgba(20, 45, 53, 0.08);
+}
+
+/* Botón peligro táctil */
+.btn-tactil-peligro {
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.btn-tactil-peligro:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Pastilla táctil de retorno («Volver al catálogo») legible sobre el papel cuadriculado */
+.pastilla-volver {
+  background-color: #FFFFFF;
+  background-image: linear-gradient(180deg, #FFFFFF 0%, #F4EFE3 100%);
+  border: 1px solid rgba(20, 45, 53, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 1px 2px rgba(20, 45, 53, 0.08),
+    0 6px 14px -8px rgba(20, 45, 53, 0.2);
+  transition:
+    transform 140ms var(--ease-out),
+    border-color 160ms ease,
+    box-shadow 180ms var(--ease-out),
+    color 150ms ease;
+}
+
+.pastilla-volver:active {
+  transform: scale(0.97);
+  box-shadow: inset 0 1px 2px rgba(20, 45, 53, 0.1);
+}
+
+/* Tarjeta interactiva de catálogo: elevación solo en punteros precisos (sin hover pegado en móvil) */
+.ficha-interactiva {
+  transition:
+    transform 180ms var(--ease-out),
+    box-shadow 200ms var(--ease-out),
+    border-color 180ms ease;
+}
+
+.ficha-interactiva:active {
+  transform: scale(0.985);
+}
+
+.ficha-interactiva .miniatura-marco img {
+  transition: transform 240ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-tactil-principal:hover:not(:disabled) {
+    filter: brightness(1.05);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 2px 4px rgba(20, 45, 53, 0.18),
+      0 10px 20px -8px rgba(27, 98, 82, 0.52);
+  }
+
+  .btn-tactil-secundario:hover:not(:disabled) {
+    border-color: rgba(20, 45, 53, 0.35);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 2px 6px -2px rgba(20, 45, 53, 0.12);
+  }
+
+  .pastilla-volver:hover {
+    border-color: rgba(31, 110, 92, 0.45);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 2px 4px rgba(20, 45, 53, 0.09),
+      0 10px 20px -10px rgba(20, 45, 53, 0.24);
+  }
+
+  .pastilla-volver:hover .flecha-volver {
+    transform: translateX(-2px);
+  }
+
+  .ficha-interactiva:hover {
+    transform: translateY(-2px);
+    border-color: rgba(31, 110, 92, 0.5);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 3px 6px rgba(20, 45, 53, 0.06),
+      0 14px 28px -14px rgba(20, 45, 53, 0.18);
+  }
+
+  .ficha-interactiva:hover .miniatura-marco img {
+    transform: scale(1.04);
+  }
+}
+
+/* --- Movimiento con intención y dirección (Emil Kowalski + Choreograph) --- */
+
+@keyframes pasoEntrar {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pasoAdelante {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pasoAtras {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes veredictoEntrar {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Momento de aprobación (sello curatorial al aprobar pieza, uso infrecuente) */
+@keyframes selloAsentar {
+  0% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Entrada escalonada corta y no uniforme (solo 6 primeras fichas al abrir el catálogo) */
+@keyframes fichaCadencia {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animar-paso {
+  animation: pasoEntrar 190ms var(--ease-out) both;
+}
+
+.animar-paso-adelante {
+  animation: pasoAdelante 190ms var(--ease-out) both;
+}
+
+.animar-paso-atras {
+  animation: pasoAtras 190ms var(--ease-out) both;
+}
+
+.animar-veredicto {
+  animation: veredictoEntrar 200ms var(--ease-out) both;
+}
+
+.animar-sello {
+  animation: selloAsentar 220ms var(--ease-out) both;
+}
+
+.ficha-cadencia {
+  animation: fichaCadencia 220ms var(--ease-out) both;
+  animation-delay: var(--retraso, 0ms);
+}
+
+/*
+ * Visor modal nativo (<dialog>) para fichas físicas:
+ * - Contiene scroll sin tocar html/body (preserva position: sticky).
+ * - Anima entrada/salida desde el top layer con overlay + allow-discrete + fallback data-closing.
+ */
+dialog.visor-ficha {
+  margin: auto;
+  max-width: min(96vw, 1120px);
+  max-height: 92dvh;
+  width: min(96vw, 1120px);
+  padding: 0;
+  border: 1px solid rgba(247, 244, 236, 0.16);
+  border-radius: 0.875rem;
+  background-color: #142D35;
+  color: #F7F4EC;
+  box-shadow: 0 28px 64px -12px rgba(8, 18, 22, 0.62);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 210ms;
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.visor-ficha {
+    transform: scale(0.96);
+  }
+}
+
+dialog.visor-ficha:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.visor-ficha::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(10, 24, 30, 0);
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 210ms;
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+}
+
+:is(dialog.visor-ficha[open]):where(:not([data-closing])) {
+  opacity: 1;
+}
+
+@starting-style {
+  :is(dialog.visor-ficha[open]):where(:not([data-closing])) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(dialog.visor-ficha[open]):where(:not([data-closing])) {
+    transform: scale(1);
+  }
+  @starting-style {
+    :is(dialog.visor-ficha[open]):where(:not([data-closing])) {
+      transform: scale(0.96);
+    }
+  }
+}
+
+:is(dialog.visor-ficha[open]):where(:not([data-closing]))::backdrop {
+  background-color: rgba(10, 24, 30, 0.82);
+  backdrop-filter: blur(4px);
+}
+
+@starting-style {
+  :is(dialog.visor-ficha[open]):where(:not([data-closing]))::backdrop {
+    background-color: rgba(10, 24, 30, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+/*
+ * Acordeones nativos (<details>) con animación a tamaño intrínseco
+ * (mejora progresiva; en navegadores sin interpolate-size abre/cierra limpio).
+ */
+details.acordeon-gabinete > summary {
+  list-style: none;
+}
+
+details.acordeon-gabinete > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.acordeon-gabinete::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+details.acordeon-gabinete:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details.acordeon-gabinete::details-content {
+    transition-property: block-size, content-visibility, display;
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-out);
+    transition-behavior: allow-discrete;
+  }
+}
+
+@keyframes fadeSuave {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animar-paso,
+  .animar-paso-adelante,
+  .animar-paso-atras,
+  .animar-veredicto,
+  .animar-sello,
+  .ficha-cadencia {
+    animation: fadeSuave 140ms ease both !important;
+    animation-delay: 0ms !important;
+  }
+  .ficha-interactiva:hover,
+  .ficha-interactiva:active,
+  .pastilla-volver:active,
+  .pastilla-volver:hover .flecha-volver,
+  .btn-tactil-principal:active,
+  .btn-tactil-secundario:active,
+  .btn-tactil-peligro:active {
+    transform: none !important;
+  }
+  dialog.visor-ficha,
+  dialog.visor-ficha::backdrop {
+    transition-duration: 90ms;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
 }
