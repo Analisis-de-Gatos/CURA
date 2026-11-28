@@ -28,7 +28,7 @@ import { PasoDerechos } from '../editor/PasoDerechos.tsx';
 import { PasoFicha } from '../editor/PasoFicha.tsx';
 import { PasoFotos } from '../editor/PasoFotos.tsx';
 import { PASOS_PIEZA, navegar, rutaAHash, type PasoPieza } from '../navegacion.ts';
-import { ETIQUETAS_ESTADO, esNombreCientifico, subtituloRegistro, tituloRegistro } from '../utilidades.ts';
+import { ETIQUETAS_ESTADO, esNombreCientifico, humanizarErrorCampo, subtituloRegistro, tituloRegistro } from '../utilidades.ts';
 
 const NOMBRE_DESTINO = { gbif: 'GBIF', wikidata: 'Wikidata', commons: 'Wikimedia Commons' } as const;
 
@@ -237,10 +237,10 @@ function DetallePieza({ registro: r, onAprobar }: { registro: Registro; onAproba
               {validacion.errores.map((e, i) => (
                 <li
                   key={i}
-                  className="rounded-lg border border-terracota-borde bg-terracota-claro/75 px-3.5 py-2.5 text-sm"
+                  className="break-words rounded-lg border border-terracota-borde bg-terracota-claro/75 px-3.5 py-2.5 text-sm [overflow-wrap:anywhere]"
                 >
                   <span className="font-semibold text-tinta">{e.campo}:</span>{' '}
-                  <span className="text-tinta-suave">{e.mensaje}</span>
+                  <span className="text-tinta-suave">{humanizarErrorCampo(e.mensaje)}</span>
                 </li>
               ))}
             </ul>

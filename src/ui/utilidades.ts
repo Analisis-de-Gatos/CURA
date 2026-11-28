@@ -61,3 +61,50 @@ export function fechaRelativa(iso: string, ahora = new Date()): string {
   if (h < 48) return 'ayer';
   return d.toLocaleDateString('es');
 }
+
+/**
+ * Traduce mensajes técnicos crudos de Zod (enumeraciones con "|", "recibido indefinido", etc.)
+ * a frases naturales y cortas en español para personal de museo, preservando cualquier
+ * mensaje personalizado del esquema.
+ */
+export function humanizarErrorCampo(mensaje: string): string {
+  const limpio = mensaje.trim();
+  if (/^Opción inválida:\s*se esperaba una de\s+/i.test(limpio)) {
+    return 'Elige una opción de la lista.';
+  }
+  if (/^Entrada inválida:\s*se esperaba (?:texto|cadena).*indefinido/i.test(limpio)) {
+    return 'Completa este campo.';
+  }
+  if (/^Entrada inválida:\s*se esperaba número/i.test(limpio)) {
+    return 'Escribe un número válido.';
+  }
+  if (/^Entrada inválida:\s*se esperaba booleano/i.test(limpio)) {
+    return 'Marca o desmarca esta opción.';
+  }
+  if (/^Entrada inválida:\s*se esperaba/i.test(limpio)) {
+    return 'Revisa el valor de este campo.';
+  }
+  const minChars = limpio.match(/^Demasiado pequeño:.*>=(\d+)\s*caracteres/i);
+  if (minChars) {
+    return minChars[1] === '1' ? 'Este campo no puede quedar vacío.' : `Escribe al menos ${minChars[1]} caracteres.`;
+  }
+  const maxChars = limpio.match(/^Demasiado grande:.*<=(\d+)\s*caracteres/i);
+  if (maxChars) {
+    return `Usa como máximo ${maxChars[1]} caracteres.`;
+  }
+  const minNum = limpio.match(/^Demasiado pequeño:.*>=(-?\d+(?:\.\d+)?)/i);
+  if (minNum) {
+    return `El valor debe ser mayor o igual a ${minNum[1]}.`;
+  }
+  const maxNum = limpio.match(/^Demasiado grande:.*<=(-?\d+(?:\.\d+)?)/i);
+  if (maxNum) {
+    return `El valor debe ser menor o igual a ${maxNum[1]}.`;
+  }
+  if (/correo electrónico inválido|invalid email/i.test(limpio)) {
+    return 'Escribe un correo electrónico válido (ej. nombre@museo.org).';
+  }
+  if (/URL inválida|invalid url/i.test(limpio)) {
+    return 'Escribe un enlace válido que empiece por https://.';
+  }
+  return limpio;
+}

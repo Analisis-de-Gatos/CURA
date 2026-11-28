@@ -5,7 +5,7 @@
  */
 import { useId, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import type { EstadoRevision, Registro } from '../../schema/index.ts';
-import { ESTILO_SIGLA_PERFIL, ETIQUETAS_ESTADO, SIGLA_PERFIL } from '../utilidades.ts';
+import { ESTILO_SIGLA_PERFIL, ETIQUETAS_ESTADO, SIGLA_PERFIL, humanizarErrorCampo } from '../utilidades.ts';
 
 type VarianteBoton = 'principal' | 'secundario' | 'peligro' | 'enlace' | 'enlacePeligro';
 
@@ -80,7 +80,11 @@ export function Aviso({ tipo = 'info', titulo, children }: { tipo?: TipoAviso; t
           </span>
           {titulo && <p className="text-sm font-bold leading-snug text-tinta">{titulo}</p>}
         </div>
-        {children && <div className="text-sm leading-relaxed text-tinta-suave">{children}</div>}
+        {children && (
+          <div className="min-w-0 break-words text-sm leading-relaxed text-tinta-suave [overflow-wrap:anywhere]">
+            {children}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -101,8 +105,9 @@ export function Campo({ etiqueta, codigoTecnico, ayuda, error, obligatorio, chil
   const idAyuda = ayuda ? `${id}-ayuda` : undefined;
   const idError = error ? `${id}-error` : undefined;
   const describedBy = [idAyuda, idError].filter(Boolean).join(' ') || undefined;
+  const errorLegible = error ? humanizarErrorCampo(error) : undefined;
   return (
-    <div className="space-y-1.5">
+    <div className="min-w-0 space-y-1.5">
       <label htmlFor={id} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm font-semibold text-tinta">
         <span>
           {etiqueta}
@@ -117,18 +122,18 @@ export function Campo({ etiqueta, codigoTecnico, ayuda, error, obligatorio, chil
         )}
       </label>
       {ayuda && (
-        <p id={idAyuda} className="text-[13px] leading-snug text-tinta-suave">
+        <p id={idAyuda} className="break-words text-[13px] leading-snug text-tinta-suave">
           {ayuda}
         </p>
       )}
       {children({
         id,
         ...(describedBy ? { 'aria-describedby': describedBy } : {}),
-        ...(error ? { 'aria-invalid': true } : {}),
+        ...(errorLegible ? { 'aria-invalid': true } : {}),
       })}
-      {error && (
-        <p id={idError} className="text-[13px] font-semibold text-terracota">
-          {error}
+      {errorLegible && (
+        <p id={idError} className="break-words text-[13px] font-medium leading-snug text-terracota [overflow-wrap:anywhere]">
+          {errorLegible}
         </p>
       )}
     </div>

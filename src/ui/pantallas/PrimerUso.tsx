@@ -18,6 +18,7 @@ import { ErrorValidacion, guardarConfiguracionMuseo } from '../../db/database.ts
 import { Aviso, Boton, CLASE_ENTRADA, Campo, Encabezado, Tarjeta } from '../componentes/basicos.tsx';
 import { RestaurarRespaldo } from '../componentes/RestaurarRespaldo.tsx';
 import { configuracionDeEjemplo } from '../datos-demo.ts';
+import { humanizarErrorCampo } from '../utilidades.ts';
 
 interface FilaColeccion {
   nombre: string;
@@ -92,7 +93,7 @@ export function PrimerUso({ configuracionActual }: { configuracionActual?: Confi
         for (const err of e.errores) {
           const ruta = err.ruta.replace(/^colecciones\.(\d+)/, (_, n: string) => `colecciones.${indices[Number(n)] ?? n}`);
           if (RUTAS_VISIBLES.test(ruta)) porRuta[ruta] ??= err.mensaje;
-          else otros.push(`${err.campo}: ${err.mensaje}`);
+          else otros.push(`${err.campo}: ${humanizarErrorCampo(err.mensaje)}`);
         }
         setErrores(porRuta);
         setErrorGeneral(otros.length ? otros.join(' ') : 'Revise los campos marcados.');
