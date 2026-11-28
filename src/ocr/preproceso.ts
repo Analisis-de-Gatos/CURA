@@ -12,16 +12,16 @@
 export type RotacionGrados = 0 | 90 | 180 | 270;
 
 export interface OpcionesPreprocesoOcr {
-  /** Lado mayor máximo en píxeles (por defecto 1300 px). */
+  /** Lado mayor máximo en píxeles (por defecto 1800 px). */
   maxLado?: number;
+  /** Lado mayor mínimo objetivo para fotos pequeñas (por defecto 1600 px, máx. 2.5×). */
+  minLado?: number;
   /** Rotación horaria en grados (0, 90, 180 o 270). */
   rotacion?: RotacionGrados;
   /** Convierte a escala de grises (por defecto true). */
   escalaGrises?: boolean;
   /** Aplica estiramiento suave de contraste por percentiles (por defecto true). */
   mejorarContraste?: boolean;
-  /** Calidad JPEG 0..1 (por defecto 0.88). */
-  calidad?: number;
 }
 
 export interface ResultadoPreprocesoOcr {
@@ -79,8 +79,8 @@ function mejorarContrasteGrises(data: Uint8ClampedArray, escalaGrises: boolean, 
 
   if (!mejorarContraste) return;
 
-  const metaBajo = Math.floor(totalPixeles * 0.02);
-  const metaAlto = Math.floor(totalPixeles * 0.98);
+  const metaBajo = Math.floor(totalPixeles * 0.01);
+  const metaAlto = Math.floor(totalPixeles * 0.99);
   let acum = 0;
   let minVal = 0;
   let maxVal = 255;
@@ -127,18 +127,23 @@ export async function preprocesarImagenOcr(
     throw new Error('El preprocesamiento de imagen requiere un navegador con soporte de Canvas.');
   }
 
-  const maxLado = opciones.maxLado ?? 1300;
+  const maxLado = opciones.maxLado ?? 1800;
+  const minLado = opciones.minLado ?? 1600;
   const rotacion = opciones.rotacion ?? 0;
   const escalaGrises = opciones.escalaGrises ?? true;
   const mejorarContraste = opciones.mejorarContraste ?? true;
-  const calidad = opciones.calidad ?? 0.88;
 
   const cargada = await cargarImagenElemento(blob);
   const canvas = document.createElement('canvas');
 
   try {
     const ladoMayor = Math.max(cargada.ancho, cargada.alto, 1);
-    const factor = ladoMayor > maxLado ? maxLado / ladoMayor : 1;
+    let factor = 1;
+    if (ladoMayor > maxLado) {
+      factor = maxLado / ladoMayor;
+    } else if (ladoMayor < minLado) {
+      factor = Math.min(2.5, minLado / ladoMayor);
+    }
     const wEscalado = Math.max(1, Math.round(cargada.ancho * factor));
     const hEscalado = Math.max(1, Math.round(cargada.alto * factor));
 
@@ -152,6 +157,8 @@ export async function preprocesarImagenOcr(
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) throw new Error('No se pudo inicializar el lienzo 2D para preparar la imagen.');
 
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, anchoSalida, altoSalida);
 
@@ -170,8 +177,7 @@ export async function preprocesarImagenOcr(
     const salida = await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob(
         (b) => (b ? resolve(b) : reject(new Error('No se pudo exportar la imagen preprocesada.'))),
-        'image/jpeg',
-        calidad,
+        'image/png',
       );
     });
 

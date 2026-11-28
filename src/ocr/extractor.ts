@@ -40,6 +40,44 @@ const ESTADOS_VENEZUELA: ReadonlyArray<{ clave: string; nombre: string }> = [
   { clave: 'dependencias federales', nombre: 'Dependencias Federales' },
 ];
 
+const ESTADOS_MEXICO: ReadonlyArray<{ claves: readonly string[]; nombre: string }> = [
+  { claves: ['aguascalientes', 'ags\\.'], nombre: 'Aguascalientes' },
+  { claves: ['baja california sur', 'b\\.\\s*c\\.\\s*s\\.?'], nombre: 'Baja California Sur' },
+  { claves: ['baja california', 'b\\.\\s*c\\.'], nombre: 'Baja California' },
+  { claves: ['campeche', 'camp\\.'], nombre: 'Campeche' },
+  { claves: ['chiapas', 'chis\\.'], nombre: 'Chiapas' },
+  { claves: ['chihuahua', 'chih\\.'], nombre: 'Chihuahua' },
+  { claves: ['ciudad de mexico', 'cdmx', 'd\\.\\s*f\\.', 'distrito federal'], nombre: 'Ciudad de México' },
+  { claves: ['coahuila(?: de zaragoza)?', 'coah\\.'], nombre: 'Coahuila' },
+  { claves: ['colima'], nombre: 'Colima' },
+  { claves: ['durango', 'dgo\\.'], nombre: 'Durango' },
+  { claves: ['estado de mexico', 'edo\\.?\\s*de\\s*mex\\.?', 'edo\\.?\\s*mex\\.?', 'edomex'], nombre: 'Estado de México' },
+  { claves: ['guanajuato', 'gto\\.'], nombre: 'Guanajuato' },
+  { claves: ['guerrero', 'gro\\.'], nombre: 'Guerrero' },
+  { claves: ['hidalgo', 'hgo\\.'], nombre: 'Hidalgo' },
+  { claves: ['jalisco', 'jal\\.'], nombre: 'Jalisco' },
+  { claves: ['michoacan(?: de ocampo)?', 'mich\\.'], nombre: 'Michoacán' },
+  { claves: ['morelos', 'mor\\.'], nombre: 'Morelos' },
+  { claves: ['nayarit', 'nay\\.'], nombre: 'Nayarit' },
+  { claves: ['nuevo leon', 'n\\.\\s*l\\.'], nombre: 'Nuevo León' },
+  { claves: ['oaxaca', 'oax\\.'], nombre: 'Oaxaca' },
+  { claves: ['puebla', 'pue\\.'], nombre: 'Puebla' },
+  { claves: ['queretaro', 'qro\\.'], nombre: 'Querétaro' },
+  { claves: ['quintana roo', 'q\\.\\s*roo', 'qroo'], nombre: 'Quintana Roo' },
+  { claves: ['san luis potosi', 's\\.\\s*l\\.\\s*p\\.?'], nombre: 'San Luis Potosí' },
+  { claves: ['sinaloa', 'sin\\.'], nombre: 'Sinaloa' },
+  { claves: ['sonora', 'son\\.'], nombre: 'Sonora' },
+  { claves: ['tabasco', 'tab\\.'], nombre: 'Tabasco' },
+  { claves: ['tamaulipas', 'tamps\\.'], nombre: 'Tamaulipas' },
+  { claves: ['tlaxcala', 'tlax\\.'], nombre: 'Tlaxcala' },
+  { claves: ['veracruz(?: de ignacio de la llave)?', 'ver\\.'], nombre: 'Veracruz' },
+  { claves: ['yucatan', 'yuc\\.'], nombre: 'Yucatán' },
+  { claves: ['zacatecas', 'zac\\.'], nombre: 'Zacatecas' },
+];
+
+const PATRON_MEMBRETE =
+  /\b(?:herbario|herbarium|biocentro|unellez|universidad|facultad|instituto|museo|jardin\s+botanico|coleccion\s+nacional|ibunam|unam|conabio|inecol|plantas\s+de\s+venezuela|plantas\s+de\s+mexico|flora\s+de)\b/i;
+
 const MESES: Readonly<Record<string, number>> = {
   ene: 1, enero: 1, jan: 1, january: 1, i: 1,
   feb: 2, febrero: 2, february: 2, ii: 2,
@@ -255,21 +293,69 @@ export function parsearDimensiones(texto: string): Dimension[] {
   return resultado;
 }
 
-function detectarEstadoVenezuela(texto: string): string | undefined {
+function detectarEstadoYPais(
+  texto: string,
+  preferenciaPais?: string,
+): { estado: string; pais: { nombre: string; codigo: string } } | undefined {
   const norm = sinTildes(texto);
-  for (const e of ESTADOS_VENEZUELA) {
-    const re = new RegExp(`\\b${e.clave}\\b`, 'i');
-    if (re.test(norm)) return e.nombre;
+  const buscarVE = () => {
+    for (const e of ESTADOS_VENEZUELA) {
+      const re = new RegExp(`(?:^|[^a-z])${e.clave}(?:$|[^a-z])`, 'i');
+      if (re.test(norm)) return { estado: e.nombre, pais: { nombre: 'Venezuela', codigo: 'VE' } };
+    }
+    return undefined;
+  };
+  const buscarMX = () => {
+    for (const e of ESTADOS_MEXICO) {
+      for (const c of e.claves) {
+        const re = new RegExp(`(?:^|[^a-z])${c}(?:$|[^a-z])`, 'i');
+        if (re.test(norm)) return { estado: e.nombre, pais: { nombre: 'México', codigo: 'MX' } };
+      }
+    }
+    return undefined;
+  };
+
+  if (preferenciaPais === 'MX') {
+    return buscarMX() ?? buscarVE();
   }
-  return undefined;
+  return buscarVE() ?? buscarMX();
+}
+
+function esLineaMembrete(linea: string, indice: number, lineas: readonly string[]): boolean {
+  if (indice > 3) return false;
+  if (/^(?:localidad|loc\.|mpio\.|municipio|sitio|paraje)\b/i.test(linea)) return false;
+  const norm = sinTildes(linea);
+  if (PATRON_MEMBRETE.test(norm)) return true;
+  // Línea inmediatamente debajo de un membrete de herbario/museo que solo trae ciudad y estado de la sede.
+  if (indice > 0 && PATRON_MEMBRETE.test(sinTildes(lineas[indice - 1]!))) {
+    if (!/\b(?:municipio|mpio|parque|cerro|rio|quebrada|paramo|sierra|km|altitud|msnm|coord)\b/i.test(norm)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function dividirPersonas(valor: string): Array<{ nombre: string }> {
+  // Si hay varias iniciales/nombres separados por coma ("S. Niño, D. Canelón, R. Caracas y M. Hidalgo"),
+  // también partimos por coma; evitamos partir "Apellido, Nombre" cuando hay una sola coma sin iniciales.
+  const tieneMultiplesComas = (valor.match(/,/g)?.length ?? 0) >= 2;
+  const tieneIniciales = /\b[A-Z]\.\s*[A-ZÀ-Ý]/.test(valor);
+  const separador = tieneMultiplesComas || tieneIniciales
+    ? /\s*(?:;|\/|,|\by\b|\be\b|\&)\s*/i
+    : /\s*(?:;|\/|\by\b|\&)\s*/i;
   return valor
-    .split(/\s*(?:;|\/|\by\b|\&)\s*/i)
+    .split(separador)
     .map((p) => p.trim().replace(/[.;,]+$/, ''))
     .filter((p) => p.length >= 2)
     .map((nombre) => ({ nombre }));
+}
+
+function normalizarFamilia(raw: string): string {
+  const limpia = raw.replace(/[.;,]+$/, '');
+  if (limpia === limpia.toUpperCase()) {
+    return limpia.charAt(0).toUpperCase() + limpia.slice(1).toLowerCase();
+  }
+  return limpia;
 }
 
 function parsearCreadorConAnios(valor: string): {
@@ -356,20 +442,27 @@ export function extraerCamposDeTexto(
   };
 
   // -------------------------------------------------------------------------
-  // 1. Campo común a todos los perfiles: número de catálogo
+  // 1. Campo común a todos los perfiles: número de catálogo / inventario
   // -------------------------------------------------------------------------
   for (let i = 0; i < lineas.length; i++) {
     const linea = lineas[i]!;
     if (camposSugeridos.numeroCatalogo) break;
     const val = extraerValorEtiqueta(
       linea,
-      /^(?:n[°º.]?\s*(?:de\s*)?(?:cat[aá]logo|inv(?:entario)?|reg(?:istro)?)|cat[aá]logo|cat\.|inv\.|voucher|herbarium\s*no\.?)\s*[:#-]?\s*/i,
+      /^(?:n[°º.]?\s*(?:de\s*)?(?:cat[aá]logo|inv(?:entario)?|reg(?:istro)?|ejemplar|ficha|muestra)?|n[uú]m(?:\.|ero)?\s*(?:de\s*)?(?:cat[aá]logo|inv(?:entario)?|reg(?:istro)?)?|cat[aá]logo|cat\.|inv\.|reg\.|ej\.|ejemplar|folio|ficha|lote|clave|c[oó]digo|voucher|herbarium\s*no\.?|acc(?:e)?\.)\s*[:#-]?\s*/i,
     );
     if (val) {
-      const codigo = val.split(/\s{2,}|\|/)[0]?.trim() ?? val;
-      camposSugeridos.numeroCatalogo = codigo;
-      registrarProcedencia('numeroCatalogo', linea, 'alta');
-      usadas.add(i);
+      // Cortar si en la misma línea viene una familia en mayúsculas (ej. "Nº 6203 ROSACEAE") u otra columna.
+      const sinFamilia = val.replace(/\s+[A-Z]{2,}(?:ACEAE|IDAE)\b.*$/i, '').trim();
+      const codigo = sinFamilia.split(/\s{2,}|\|/)[0]?.trim() ?? sinFamilia;
+      if (codigo && /[0-9]/.test(codigo)) {
+        camposSugeridos.numeroCatalogo = codigo;
+        registrarProcedencia('numeroCatalogo', linea, 'alta');
+        // No marcamos usada si la línea trae además una familia para que el paso siguiente la capture.
+        if (!/\b[A-Z]{2,}(?:ACEAE|IDAE)\b/i.test(linea)) {
+          usadas.add(i);
+        }
+      }
     }
   }
 
@@ -381,8 +474,9 @@ export function extraerCamposDeTexto(
 
     for (let i = 0; i < lineas.length; i++) {
       const linea = lineas[i]!;
+      const membrete = esLineaMembrete(linea, i, lineas);
 
-      // Coordenadas
+      // Coordenadas (decimales/DMS o UTM)
       if (dwc.decimalLatitude === undefined) {
         const coords = parsearCoordenadas(linea);
         if (coords) {
@@ -393,13 +487,24 @@ export function extraerCamposDeTexto(
           registrarProcedencia('dwc.decimalLatitude', coords.verbatim, 'alta');
           registrarProcedencia('dwc.decimalLongitude', coords.verbatim, 'alta');
           usadas.add(i);
+        } else if (!dwc.verbatimCoordinates) {
+          const mUtm = /(?:coord(?:enadas|\.)?\s*)?utm\s*[:.-]?\s*([0-9A-Za-z.,\s-]{6,32})/i.exec(linea);
+          if (mUtm) {
+            const rawUtm = mUtm[0].replace(/\s+alt(?:itud|\.)?.*$/i, '').trim();
+            dwc.verbatimCoordinates = rawUtm;
+            registrarProcedencia('dwc.verbatimCoordinates', rawUtm, 'alta');
+            usadas.add(i);
+          }
         }
       }
 
       // Altitud
       if (dwc.minimumElevationInMeters === undefined) {
-        const mAlt = /(?:alt(?:itud|\.)?\s*[:=]?\s*)?(\d{2,4})(?:\s*[-–a]\s*(\d{2,4}))?\s*m(?:\.?s\.?n\.?m\.?|\b)/i.exec(linea);
-        if (mAlt && (/alt|m\.?s\.?n\.?m/i.test(linea))) {
+        const mAlt =
+          /(?:(?:alt(?:itud|\.)?|elev(?:aci[oó]n|\.)?)\s*[:=]?\s*)?(\d{2,4})(?:\s*[-–a]\s*(\d{2,4}))?\s*(?:m(?:\s*s\.?\s*n\.?\s*m\.?|\s*alt\.?|\b))/i.exec(
+            linea,
+          );
+        if (mAlt && /(?:alt|elev|m\.?\s*s\.?\s*n\.?\s*m)/i.test(linea)) {
           const min = Number(mAlt[1]);
           const max = mAlt[2] ? Number(mAlt[2]) : undefined;
           if (min >= 0 && min <= 6000) {
@@ -411,8 +516,22 @@ export function extraerCamposDeTexto(
         }
       }
 
-      // Localidad
-      const loc = extraerValorEtiqueta(linea, /^(?:localidad|loc\.|procedencia|lugar|sitio)\s*[:=-]?\s*/i);
+      // Municipio / Alcaldía (en cualquier línea no membrete)
+      if (!membrete && !dwc.county) {
+        const mMpio = /\b(?:municipio|mpio\.?|mun\.?|alcald[ií]a|delegaci[oó]n)\s+([A-ZÀ-Ý][A-Za-zÀ-ÿ\s'-]{1,36}?)(?=[.,;]|$)/i.exec(
+          linea,
+        );
+        if (mMpio?.[1]) {
+          dwc.county = mMpio[1].trim();
+          registrarProcedencia('dwc.county', mMpio[0].trim(), 'alta');
+        }
+      }
+
+      // Localidad explícita
+      const loc = extraerValorEtiqueta(
+        linea,
+        /^(?:localidad|loc\.|loc:|procedencia|lugar|sitio|paraje|ubicaci[oó]n)\s*[:=-]?\s*/i,
+      );
       if (loc && !dwc.verbatimLocality) {
         dwc.verbatimLocality = loc;
         dwc.locality = loc;
@@ -420,29 +539,44 @@ export function extraerCamposDeTexto(
         usadas.add(i);
       }
 
-      // Estado / País en cualquier línea relevante
-      if (!dwc.stateProvince) {
-        const edo = detectarEstadoVenezuela(linea);
-        if (edo) {
-          dwc.stateProvince = edo;
+      // Estado / País (ignorando membretes institucionales de herbario/museo)
+      if (!membrete && !dwc.stateProvince) {
+        const det = detectarEstadoYPais(linea, opciones.paisPorDefecto?.codigo);
+        if (det) {
+          dwc.stateProvince = det.estado;
           registrarProcedencia('dwc.stateProvince', linea, 'alta');
           if (!dwc.country) {
-            const pais = opciones.paisPorDefecto ?? { nombre: 'Venezuela', codigo: 'VE' };
-            dwc.country = pais.nombre;
-            dwc.countryCode = pais.codigo;
+            dwc.country = det.pais.nombre;
+            dwc.countryCode = det.pais.codigo;
             registrarProcedencia('dwc.countryCode', linea, 'media', 'Inferido desde el estado detectado.');
           }
+          // Si la línea además describe la localidad tras el estado/municipio, la rescatamos.
+          if (!dwc.locality && linea.length > det.estado.length + 12) {
+            dwc.verbatimLocality = linea;
+            dwc.locality = linea;
+            registrarProcedencia('dwc.verbatimLocality', linea, 'media');
+          }
           usadas.add(i);
-        } else if (/\bvenezuela\b/i.test(linea) && !dwc.country) {
-          dwc.country = 'Venezuela';
-          dwc.countryCode = 'VE';
-          registrarProcedencia('dwc.countryCode', linea, 'alta');
-          usadas.add(i);
+        } else if (!dwc.country) {
+          if (/\bvenezuela\b/i.test(linea)) {
+            dwc.country = 'Venezuela';
+            dwc.countryCode = 'VE';
+            registrarProcedencia('dwc.countryCode', linea, 'alta');
+            usadas.add(i);
+          } else if (/\bm[eé]xico\b/i.test(linea)) {
+            dwc.country = 'México';
+            dwc.countryCode = 'MX';
+            registrarProcedencia('dwc.countryCode', linea, 'alta');
+            usadas.add(i);
+          }
         }
       }
 
       // Fecha de colecta
-      const valFecha = extraerValorEtiqueta(linea, /^(?:fecha(?:\s+de\s+colecta)?|date|colectado)\s*[:=-]?\s*/i);
+      const valFecha = extraerValorEtiqueta(
+        linea,
+        /^(?:fecha(?:\s+de\s+(?:colecta|recolecci[oó]n|captura|hallazgo))?|fec\.|date|colectado(?:\s+el)?|recogido)\s*[:=-]?\s*/i,
+      );
       if (valFecha && !dwc.eventDate && !dwc.verbatimEventDate) {
         const f = parsearFechaTexto(valFecha);
         if (f) {
@@ -453,28 +587,61 @@ export function extraerCamposDeTexto(
         }
       }
 
-      // Colector
-      const valCol = extraerValorEtiqueta(linea, /^(?:colector(?:es)?|recolector(?:es)?|col\.|leg\.|collector)\s*[:=-]?\s*/i);
+      // Colector (soporta fecha al final de la misma línea, ej. "COL: S. Niño, D. Canelón   6 Oct 2019")
+      const valCol = extraerValorEtiqueta(
+        linea,
+        /^(?:colector(?:es)?|recolector(?:es)?|colect[oó]|colectado\s+por|col\.?|leg(?:it)?\.?|rec\.|collector|coll\.)\s*[:=-]\s*|^(?:colector(?:es)?|recolector(?:es)?|col\.|leg\.|collector)\s+/i,
+      );
       if (valCol && (!dwc.recordedBy || dwc.recordedBy.length === 0)) {
-        const personas = dividirPersonas(valCol);
+        let soloColectores = valCol;
+        const mFechaFinal =
+          /\s+(\d{1,2}\s*(?:de\s*)?(?:[A-Za-zÀ-ÿ]{3,12}|[ivx]{1,4})\.?\s*(?:de\s*)?\d{4}|\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{2,4})\s*$/i.exec(
+            valCol,
+          );
+        if (mFechaFinal) {
+          const f = parsearFechaTexto(mFechaFinal[1]!);
+          if (f) {
+            soloColectores = valCol.slice(0, mFechaFinal.index).trim();
+            if (!dwc.eventDate && !dwc.verbatimEventDate) {
+              if (f.iso) dwc.eventDate = f.iso;
+              dwc.verbatimEventDate = f.verbatim;
+              registrarProcedencia(f.iso ? 'dwc.eventDate' : 'dwc.verbatimEventDate', f.verbatim, 'alta');
+            }
+          }
+        }
+        const personas = dividirPersonas(soloColectores);
         if (personas.length > 0) {
           dwc.recordedBy = personas;
-          registrarProcedencia('dwc.recordedBy', valCol, 'alta');
+          registrarProcedencia('dwc.recordedBy', soloColectores, 'alta');
           usadas.add(i);
         }
       }
 
-      // Hábitat
-      const valHab = extraerValorEtiqueta(linea, /^(?:h[aá]bitat|ambiente|ecolog[ií]a)\s*[:=-]?\s*/i);
+      // Hábitat / Vegetación
+      const valHab = extraerValorEtiqueta(
+        linea,
+        /^(?:h[aá]bitat|hab\.|ambiente|ecolog[ií]a|vegetaci[oó]n|veg\.|tipo\s+de\s+vegetaci[oó]n|sustrato|suelo)\s*[:=-]?\s*/i,
+      );
       if (valHab && !dwc.habitat) {
         dwc.habitat = valHab;
         registrarProcedencia('dwc.habitat', valHab, 'alta');
         usadas.add(i);
       }
 
+      // Observaciones / Notas
+      const valObs = extraerValorEtiqueta(linea, /^(?:observaciones|obs\.|notas?|descripci[oó]n)\s*[:=-]?\s*/i);
+      if (valObs && !dwc.occurrenceRemarks) {
+        dwc.occurrenceRemarks = valObs;
+        registrarProcedencia('dwc.occurrenceRemarks', valObs, 'alta');
+        usadas.add(i);
+      }
+
       // Solo biológico / paleontológico
       if (perfil === 'biologico' || perfil === 'paleontologico') {
-        const valTaxon = extraerValorEtiqueta(linea, /^(?:nombre\s+cient[ií]fico|especie|tax[oó]n|sp\.|species)\s*[:=-]?\s*/i);
+        const valTaxon = extraerValorEtiqueta(
+          linea,
+          /^(?:nombre\s+cient[ií]fico|especie|tax[oó]n|sp\.|species|determinaci[oó]n)\s*[:=-]?\s*/i,
+        );
         if (valTaxon && !dwc.scientificName) {
           const bin = extraerBinomioCientifico(valTaxon);
           if (bin) {
@@ -492,7 +659,7 @@ export function extraerCamposDeTexto(
 
         const valFam = extraerValorEtiqueta(linea, /^(?:familia|fam\.)\s*[:=-]?\s*/i);
         if (valFam && !dwc.family) {
-          const fam = valFam.split(/\s+/)[0]!.replace(/[.;,]+$/, '');
+          const fam = normalizarFamilia(valFam.split(/\s+/)[0]!);
           dwc.family = fam;
           registrarProcedencia('dwc.family', valFam, 'alta');
           if (!dwc.kingdom) {
@@ -502,14 +669,20 @@ export function extraerCamposDeTexto(
           usadas.add(i);
         }
 
-        const valComun = extraerValorEtiqueta(linea, /^(?:nombre\s+(?:com[uú]n|vern[aá]culo|vulgar)|n\.?\s*com[uú]n)\s*[:=-]?\s*/i);
+        const valComun = extraerValorEtiqueta(
+          linea,
+          /^(?:nombre\s+(?:com[uú]n|vern[aá]culo|vulgar|local)|n\.?\s*(?:com[uú]n|v\.?|c\.?)|vulgo)\s*[:=-]?\s*/i,
+        );
         if (valComun && !dwc.vernacularName) {
           dwc.vernacularName = valComun;
           registrarProcedencia('dwc.vernacularName', valComun, 'alta');
           usadas.add(i);
         }
 
-        const valDet = extraerValorEtiqueta(linea, /^(?:det\.|determin[oó]|identificado\s+por|ident\.)\s*[:=-]?\s*/i);
+        const valDet = extraerValorEtiqueta(
+          linea,
+          /^(?:det\.?|determin[oó]|determinado\s+por|identific[oó]|identificado\s+por|ident\.|id\.|revis[oó]|rev\.|conf\.)\s*[:=-]\s*|^(?:det\.|determin[oó]|identificado\s+por|ident\.)\s+/i,
+        );
         if (valDet && (!dwc.identifiedBy || dwc.identifiedBy.length === 0)) {
           const personas = dividirPersonas(valDet);
           if (personas.length > 0) {
@@ -519,11 +692,25 @@ export function extraerCamposDeTexto(
           }
         }
 
-        const valPrep = extraerValorEtiqueta(linea, /^(?:preparaci[oó]n|prep\.)\s*[:=-]?\s*/i);
+        const valPrep = extraerValorEtiqueta(
+          linea,
+          /^(?:preparaci[oó]n|prep\.|preservaci[oó]n|conservaci[oó]n|montaje)\s*[:=-]?\s*/i,
+        );
         if (valPrep && !dwc.preparations) {
           dwc.preparations = valPrep;
           registrarProcedencia('dwc.preparations', valPrep, 'alta');
           usadas.add(i);
+        }
+
+        if (!dwc.typeStatus) {
+          const mTipo = /\b(holotipo|holotype|paratipo|paratype|isotipo|isotype|sintipo|syntype|lectotipo|lectotype|neotipo|neotype)\b/i.exec(
+            linea,
+          );
+          if (mTipo) {
+            dwc.typeStatus = mTipo[1]!.toLowerCase();
+            registrarProcedencia('dwc.typeStatus', mTipo[0], 'alta');
+            usadas.add(i);
+          }
         }
 
         const valSexo = extraerValorEtiqueta(linea, /^(?:sexo|sex)\s*[:=-]?\s*/i);
@@ -539,7 +726,10 @@ export function extraerCamposDeTexto(
 
       // Contexto geológico (paleontológico y geológico)
       if (perfil === 'paleontologico' || perfil === 'geologico') {
-        const valForm = extraerValorEtiqueta(linea, /^(?:formaci[oó]n|fm\.)\s*[:=-]?\s*/i);
+        const valForm = extraerValorEtiqueta(
+          linea,
+          /^(?:formaci[oó]n|fm\.|unidad|estrato|miembro|horizonte)\s*[:=-]?\s*/i,
+        );
         if (valForm && !dwc.formation) {
           dwc.formation = valForm;
           registrarProcedencia('dwc.formation', valForm, 'alta');
@@ -558,10 +748,10 @@ export function extraerCamposDeTexto(
       }
     }
 
-    // Heurística de respaldo: binomio científico y familia sin etiqueta (muy común en etiquetas de herbario)
+    // Heurística de respaldo: binomio científico y familia sin etiqueta (también ALL CAPS como ROSACEAE)
     if ((perfil === 'biologico' || perfil === 'paleontologico') && !dwc.scientificName) {
       for (let i = 0; i < lineas.length; i++) {
-        if (usadas.has(i)) continue;
+        if (usadas.has(i) || esLineaMembrete(lineas[i]!, i, lineas)) continue;
         const bin = extraerBinomioCientifico(lineas[i]!);
         if (bin) {
           dwc.scientificName = bin.scientificName;
@@ -578,9 +768,9 @@ export function extraerCamposDeTexto(
 
     if ((perfil === 'biologico' || perfil === 'paleontologico') && !dwc.family) {
       for (let i = 0; i < lineas.length; i++) {
-        const mFam = /\b([A-Z][a-z]{3,}(?:idae|aceae))\b/.exec(lineas[i]!);
+        const mFam = /\b([A-Za-z]{2,}(?:idae|aceae))\b/i.exec(lineas[i]!);
         if (mFam) {
-          const fam = mFam[1]!;
+          const fam = normalizarFamilia(mFam[1]!);
           dwc.family = fam;
           if (!dwc.kingdom) {
             dwc.kingdom = /idae$/i.test(fam) ? 'Animalia' : 'Plantae';
@@ -669,7 +859,10 @@ export function extraerCamposDeTexto(
     for (let i = 0; i < lineas.length; i++) {
       const linea = lineas[i]!;
 
-      const valTitulo = extraerValorEtiqueta(linea, /^(?:t[ií]tulo|obra|nombre\s+de\s+la\s+obra)\s*[:=-]?\s*/i);
+      const valTitulo = extraerValorEtiqueta(
+        linea,
+        /^(?:t[ií]tulo|obra|pieza|denominaci[oó]n|nombre\s+de\s+la\s+obra)\s*[:=-]?\s*/i,
+      );
       if (valTitulo && !dc.title) {
         dc.title = valTitulo;
         registrarProcedencia('dc.title', valTitulo, 'alta');
@@ -677,7 +870,10 @@ export function extraerCamposDeTexto(
         continue;
       }
 
-      const valAutor = extraerValorEtiqueta(linea, /^(?:autor|artista|pintor|escultor|creador|fabricante|taller)\s*[:=-]?\s*/i);
+      const valAutor = extraerValorEtiqueta(
+        linea,
+        /^(?:autor(?:a|es)?|artista|pintor(?:a)?|escultor(?:a)?|grabador(?:a)?|fot[oó]grafo|creador(?:a)?|fabricante|taller|escuela|atribuido\s+a)\s*[:=-]?\s*/i,
+      );
       if (valAutor && (!dc.creator || dc.creator.length === 0)) {
         const creador = parsearCreadorConAnios(valAutor);
         if (creador.nombre) {
@@ -688,7 +884,7 @@ export function extraerCamposDeTexto(
         }
       }
 
-      const valTipo = extraerValorEtiqueta(linea, /^(?:tipo(?:\s+de\s+objeto)?|objeto|categor[ií]a)\s*[:=-]?\s*/i);
+      const valTipo = extraerValorEtiqueta(linea, /^(?:tipo(?:\s+de\s+objeto)?|objeto|categor[ií]a|g[eé]nero)\s*[:=-]?\s*/i);
       if (valTipo && !dc.type) {
         dc.type = valTipo.toLowerCase();
         registrarProcedencia('dc.type', valTipo, 'alta');
@@ -696,7 +892,10 @@ export function extraerCamposDeTexto(
         continue;
       }
 
-      const valFecha = extraerValorEtiqueta(linea, /^(?:fecha(?:\s+de\s+creaci[oó]n)?|a[nñ]o|dataci[oó]n|creado)\s*[:=-]?\s*/i);
+      const valFecha = extraerValorEtiqueta(
+        linea,
+        /^(?:fecha(?:\s+de\s+creaci[oó]n)?|a[nñ]o|dataci[oó]n|[eé]poca|per[ií]odo|creado)\s*[:=-]?\s*/i,
+      );
       if (valFecha && !dc.created && !dc.fechaVerbatim) {
         const f = parsearFechaTexto(valFecha);
         if (f) {
@@ -722,7 +921,7 @@ export function extraerCamposDeTexto(
         continue;
       }
 
-      const valInsc = extraerValorEtiqueta(linea, /^(?:inscripci[oó]n(?:es)?|firma|marca)\s*[:=-]?\s*/i);
+      const valInsc = extraerValorEtiqueta(linea, /^(?:inscripci[oó]n(?:es)?|firma|marca|sello|leyenda)\s*[:=-]?\s*/i);
       if (valInsc) {
         dc.inscripciones = [...(dc.inscripciones ?? []), { texto: valInsc, idioma: 'es' }];
         registrarProcedencia('dc.inscripciones', valInsc, 'alta');

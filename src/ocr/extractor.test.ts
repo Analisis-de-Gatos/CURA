@@ -143,6 +143,70 @@ describe('extraerCamposDeTexto por perfil', () => {
     expect(res.camposSugeridos.dwc?.stateProvince).toBe('Bolívar');
   });
 
+  it('extrae una ficha real del Herbario PORT (ignora estado del membrete y separa líneas compuestas)', () => {
+    const ficha = `
+      Plantas de Venezuela
+      HERBARIO (PORT), BIOCENTRO DE LA UNELLEZ
+      GUANARE, ESTADO PORTUGUESA
+      Nº 6203                          ROSACEAE
+      Rubus guyanensis Focke
+      Hierba trepadora. Frutos morados
+      ESTADO TRUJILLO. Municipio Boconó. Parque Nacional Guaramacal, Lagunas del Pumar.
+      Coord UTM. 367964-1018814        Altitud: 2977 msnm
+      COL: S. Niño, D. Canelón, R. Caracas y M. Hidalgo   6 Oct 2019
+    `;
+
+    const res = extraerCamposDeTexto(ficha, 'biologico', {
+      confianzaOcr: 85,
+      paisPorDefecto: { nombre: 'Venezuela', codigo: 'VE' },
+    });
+
+    expect(res.camposSugeridos.numeroCatalogo).toBe('6203');
+    expect(res.camposSugeridos.dwc?.family).toBe('Rosaceae');
+    expect(res.camposSugeridos.dwc?.kingdom).toBe('Plantae');
+    expect(res.camposSugeridos.dwc?.scientificName).toBe('Rubus guyanensis Focke');
+    expect(res.camposSugeridos.dwc?.stateProvince).toBe('Trujillo');
+    expect(res.camposSugeridos.dwc?.county).toBe('Boconó');
+    expect(res.camposSugeridos.dwc?.countryCode).toBe('VE');
+    expect(res.camposSugeridos.dwc?.minimumElevationInMeters).toBe(2977);
+    expect(res.camposSugeridos.dwc?.verbatimCoordinates).toContain('367964-1018814');
+    expect(res.camposSugeridos.dwc?.eventDate).toBe('2019-10-06');
+    expect(res.camposSugeridos.dwc?.recordedBy).toEqual([
+      { nombre: 'S. Niño' },
+      { nombre: 'D. Canelón' },
+      { nombre: 'R. Caracas' },
+      { nombre: 'M. Hidalgo' },
+    ]);
+  });
+
+  it('reconoce estados, municipios y abreviaturas de México (perfil biológico)', () => {
+    const fichaMx = `
+      HERBARIO NACIONAL DE MÉXICO (MEXU), UNAM
+      Ejemplar: MEXU-91402
+      Familia: Cactaceae
+      Especie: Mammillaria huitzilopochtli D.R. Hunt
+      Oax., Mpio. San Juan Bautista Cuicatlán, cañón seco
+      Elev. 650 m s.n.m.
+      Veg.: Selva baja caducifolia
+      Leg.: R. Torres y L. Cortés   12 Nov 1998
+    `;
+
+    const res = extraerCamposDeTexto(fichaMx, 'biologico', {
+      confianzaOcr: 90,
+      paisPorDefecto: { nombre: 'México', codigo: 'MX' },
+    });
+
+    expect(res.camposSugeridos.numeroCatalogo).toBe('MEXU-91402');
+    expect(res.camposSugeridos.dwc?.country).toBe('México');
+    expect(res.camposSugeridos.dwc?.countryCode).toBe('MX');
+    expect(res.camposSugeridos.dwc?.stateProvince).toBe('Oaxaca');
+    expect(res.camposSugeridos.dwc?.county).toBe('San Juan Bautista Cuicatlán');
+    expect(res.camposSugeridos.dwc?.minimumElevationInMeters).toBe(650);
+    expect(res.camposSugeridos.dwc?.habitat).toBe('Selva baja caducifolia');
+    expect(res.camposSugeridos.dwc?.eventDate).toBe('1998-11-12');
+    expect(res.camposSugeridos.dwc?.recordedBy).toEqual([{ nombre: 'R. Torres' }, { nombre: 'L. Cortés' }]);
+  });
+
   it('avisa sin inventar datos cuando el OCR devuelve texto escaso o de baja confianza', () => {
     const res = extraerCamposDeTexto('... ~~ ?', 'biologico', { confianzaOcr: 28 });
     expect(res.camposSugeridos.dwc).toBeUndefined();

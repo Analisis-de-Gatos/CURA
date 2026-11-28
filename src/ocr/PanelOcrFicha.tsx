@@ -92,7 +92,6 @@ export function PanelOcrFicha({ archivo }: { archivo: Archivo }) {
       if (controlador.signal.aborted) return;
 
       const pre = await preprocesarImagenOcr(original, {
-        maxLado: 1300,
         rotacion,
         escalaGrises: true,
         mejorarContraste: true,
@@ -119,6 +118,10 @@ export function PanelOcrFicha({ archivo }: { archivo: Archivo }) {
       const lectura = extraerCamposDeTexto(salida.texto, e.registro.perfil, {
         archivoFuenteId: archivo.id,
         confianzaOcr: salida.confianza,
+        paisPorDefecto:
+          e.config.jurisdiccion === 'MX'
+            ? { nombre: 'México', codigo: 'MX' }
+            : { nombre: 'Venezuela', codigo: 'VE' },
       });
 
       const lista = construirSugerenciasOcr(lectura, (ruta) => e.valor(ruta));
