@@ -1,0 +1,105 @@
+{
+  "id": "bfdb078d-253d-4c75-8248-0a97cb766844",
+  "perfil": "cultural",
+  "institucion": {
+    "nombre": "Museo de Ciencias Naturales de Ejemplo",
+    "codigo": "MCNE"
+  },
+  "coleccion": {
+    "nombre": "Colección de Instrumentos Científicos",
+    "codigo": "HIST"
+  },
+  "numeroCatalogo": "HIST-0031",
+  "archivos": [
+    {
+      "id": "e6a4b6ef-9e96-42e7-9b1f-220691ee8955",
+      "rol": "especimen",
+      "nombreOriginal": "IMG_5120.jpg",
+      "mime": "image/jpeg",
+      "fechaCaptura": "2026-11-18",
+      "derechos": {
+        "jurisdiccion": "VE",
+        "tipoToma": "fotografia",
+        "autoriaToma": "personal_museo",
+        "autorToma": {
+          "nombre": "Ana Pérez"
+        },
+        "cesionToma": true,
+        "contenido": "objeto_3d",
+        "autorContenido": {
+          "tipo": "desconocido",
+          "anioCreacion": 1890,
+          "anioPublicacion": 1890
+        }
+      },
+      "licencia": {
+        "id": "cc-by-4.0",
+        "titularDerechos": "Museo de Ciencias Naturales de Ejemplo",
+        "atribucion": "Foto: Ana Pérez / Museo de Ciencias Naturales de Ejemplo",
+        "confirmadaPor": "Luis Gómez",
+        "fechaConfirmacion": "2026-11-20T15:00:00-04:00"
+      }
+    }
+  ],
+  "procedencia": {
+    "fuente": "ficha_papel",
+    "metodo": "transcripcion_manual",
+    "referenciaFuente": "Gaveta 3, ficha 104",
+    "archivoFuenteIds": [],
+    "transcritoPor": {
+      "nombre": "María Rodríguez"
+    },
+    "fechaTranscripcion": "2026-11-20T15:00:00-04:00"
+  },
+  "ingreso": {
+    "forma": "transferencia",
+    "fechaVerbatim": "década de 1960"
+  },
+  "revision": {
+    "estado": "aprobado",
+    "historial": [
+      {
+        "estado": "en_revision",
+        "fecha": "2026-11-20T15:00:00-04:00",
+        "persona": "María Rodríguez"
+      },
+      {
+        "estado": "aprobado",
+        "fecha": "2026-11-20T15:00:00-04:00",
+        "persona": "Luis Gómez",
+        "comentario": "Revisado contra la ficha."
+      }
+    ]
+  },
+  "notasInternas": "EJEMPLO FICTICIO para pruebas; no corresponde a una pieza real.",
+  "creado": "2026-11-20T15:00:00-04:00",
+  "modificado": "2026-11-20T15:00:00-04:00",
+  "dc": {
+    "type": "microscopio",
+    "description": "Microscopio óptico monocular de latón con estuche de madera.",
+    "created": "1885/1895",
+    "fechaVerbatim": "ca. 1890",
+    "medium": [
+      {
+        "nombre": "latón"
+      },
+      {
+        "nombre": "vidrio"
+      }
+    ],
+    "extent": [
+      {
+        "tipo": "alto",
+        "valor": 32,
+        "unidad": "cm"
+      }
+    ],
+    "inscripciones": [
+      {
+        "texto": "N.º 1234",
+        "ubicacion": "base",
+        "idioma": "es"
+      }
+    ]
+  }
+}

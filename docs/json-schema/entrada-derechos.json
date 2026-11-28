@@ -1,0 +1,157 @@
+{
+  "$id": "clisi/entrada-derechos/0.1.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "jurisdiccion": {
+      "default": "VE",
+      "title": "País cuya ley aplica",
+      "type": "string",
+      "enum": [
+        "VE",
+        "MX"
+      ]
+    },
+    "tipoToma": {
+      "type": "string",
+      "enum": [
+        "fotografia",
+        "reproduccion_plana"
+      ],
+      "title": "Tipo de imagen",
+      "description": "\"Reproducción plana\" = escaneo o foto frontal fiel de algo plano (ficha, etiqueta, ilustración). Cualquier foto de un objeto con volumen es \"fotografía\"."
+    },
+    "autoriaToma": {
+      "type": "string",
+      "enum": [
+        "personal_museo",
+        "voluntario",
+        "tercero",
+        "desconocida"
+      ],
+      "title": "¿Quién tomó la foto o el escaneo?"
+    },
+    "autorToma": {
+      "title": "Autor de la foto o escaneo",
+      "type": "object",
+      "properties": {
+        "nombre": {
+          "type": "string",
+          "minLength": 1,
+          "title": "Nombre"
+        },
+        "wikidataQid": {
+          "title": "Elemento en Wikidata",
+          "type": "string",
+          "pattern": "^Q[1-9]\\d*$"
+        },
+        "orcid": {
+          "title": "ORCID",
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[\\dX]$"
+        }
+      },
+      "required": [
+        "nombre"
+      ]
+    },
+    "cesionToma": {
+      "default": false,
+      "title": "Autorización del autor de la foto",
+      "description": "El autor aceptó por escrito publicarla con licencia libre (o es personal con cesión institucional).",
+      "type": "boolean"
+    },
+    "contenido": {
+      "type": "string",
+      "enum": [
+        "natural",
+        "documento",
+        "obra_2d",
+        "objeto_3d"
+      ],
+      "title": "Qué se ve en la imagen",
+      "description": "natural: espécimen, fósil o mineral. documento: ficha, etiqueta, libro. obra_2d: ilustración, pintura, foto antigua. objeto_3d: objeto hecho por personas."
+    },
+    "autorContenido": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "persona",
+            "institucional",
+            "gobierno",
+            "desconocido"
+          ],
+          "title": "Autoría del contenido",
+          "description": "persona: autor conocido. institucional: entidad privada (p. ej. el propio museo). gobierno: organismo público. desconocido: anónimo."
+        },
+        "nombre": {
+          "title": "Nombre del autor",
+          "type": "string"
+        },
+        "anioFallecimiento": {
+          "title": "Año de fallecimiento del autor",
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 9007199254740991
+        },
+        "anioCreacion": {
+          "title": "Año de creación",
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 9007199254740991
+        },
+        "anioPublicacion": {
+          "title": "Año de publicación",
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 9007199254740991
+        },
+        "esFotografia": {
+          "default": false,
+          "title": "El contenido es una fotografía antigua",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "tipo"
+      ],
+      "title": "Autor del contenido"
+    },
+    "autorizacionContenido": {
+      "default": false,
+      "title": "Autorización del titular del contenido",
+      "description": "Solo si lo que aparece (ficha, ilustración, objeto) aún tiene derechos y su titular autorizó.",
+      "type": "boolean"
+    },
+    "personasIdentificables": {
+      "default": false,
+      "title": "Aparecen personas reconocibles",
+      "type": "boolean"
+    },
+    "consentimientoPersonas": {
+      "default": false,
+      "title": "Las personas dieron su consentimiento",
+      "type": "boolean"
+    },
+    "licenciaPreferida": {
+      "title": "Licencia que prefiere el autor o el museo",
+      "type": "string",
+      "enum": [
+        "cc0-1.0",
+        "cc-by-4.0",
+        "cc-by-sa-4.0",
+        "cc-by-nc-4.0",
+        "dominio-publico",
+        "restringido"
+      ]
+    }
+  },
+  "required": [
+    "tipoToma",
+    "autoriaToma",
+    "contenido"
+  ],
+  "title": "Datos para evaluar derechos"
+}
