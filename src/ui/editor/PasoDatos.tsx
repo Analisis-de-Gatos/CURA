@@ -3,7 +3,8 @@
  * Usa acordeones nativos (<details>) con indicador a la izquierda del rótulo y animación
  * suave a tamaño intrínseco.
  */
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { ETIQUETAS_ROL_ARCHIVO, type Archivo } from '../../schema/index.ts';
 import {
   CampoFecha,
   CampoNumero,
@@ -19,6 +20,7 @@ import {
 } from './campos.tsx';
 import { useEdicionActual } from './edicion.tsx';
 import { OPC_AMENAZA, OPC_BASIS, OPC_RANGO, OPC_REINO, OPC_SEXO, OPC_TIPO_MUESTRA } from './opciones.ts';
+import { PanelFichaPrevia, VisorFichaModal } from './PasoFicha.tsx';
 
 function Seccion({
   numero,
@@ -55,20 +57,70 @@ const Dos = ({ children }: { children: ReactNode }) => <div className="grid gap-
 
 export function PasoDatos() {
   const { registro } = useEdicionActual();
+  const fichas = registro.archivos.filter((a) => a.rol === 'ficha' || a.rol === 'etiqueta' || a.rol === 'libro_catalogo');
+  const [fichaActivaIdx, setFichaActivaIdx] = useState(0);
+  const [visorArchivo, setVisorArchivo] = useState<Archivo | null>(null);
+
+  const fichaSeleccionada = fichas[fichaActivaIdx] ?? fichas[0];
+  const tieneFichas = fichas.length > 0;
+
+  let contenido: ReactNode;
   switch (registro.perfil) {
     case 'biologico':
     case 'paleontologico':
-      return <DatosEspecimen fosil={registro.perfil === 'paleontologico'} />;
+      contenido = <DatosEspecimen fosil={registro.perfil === 'paleontologico'} />;
+      break;
     case 'geologico':
-      return <DatosGeologicos />;
+      contenido = <DatosGeologicos />;
+      break;
     case 'cultural':
-      return <DatosCulturales />;
+      contenido = <DatosCulturales />;
+      break;
   }
+
+  if (!tieneFichas) return contenido;
+
+  return (
+    <>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)]">
+        {/* Columna izquierda (fija en escritorio): foto de la ficha con zoom in-place */}
+        <aside className="space-y-3 lg:sticky lg:top-28">
+          {fichas.length > 1 && (
+            <div className="flex flex-wrap gap-1.5">
+              {fichas.map((f, idx) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setFichaActivaIdx(idx)}
+                  className={`min-h-9 cursor-pointer rounded-md border px-3 font-mono text-xs font-medium transition-colors ${
+                    idx === fichaActivaIdx
+                      ? 'border-tinta bg-tinta text-papel'
+                      : 'border-borde bg-marfil text-tinta-suave hover:border-borde-fuerte hover:text-tinta'
+                  }`}
+                >
+                  {ETIQUETAS_ROL_ARCHIVO[f.rol]} {idx + 1}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {fichaSeleccionada && (
+            <PanelFichaPrevia archivo={fichaSeleccionada} onAmpliar={() => setVisorArchivo(fichaSeleccionada)} />
+          )}
+        </aside>
+
+        {/* Columna derecha: campos estándar por perfil */}
+        <div>{contenido}</div>
+      </div>
+
+      <VisorFichaModal archivo={visorArchivo} onCerrar={() => setVisorArchivo(null)} />
+    </>
+  );
 }
 
 function Lugar({ numero }: { numero: string }) {
   return (
-    <Seccion numero={numero} titulo="Lugar" subtitulo="Localidad y coordenadas">
+    <Seccion numero={numero} titulo="Lugar" subtitulo="Localidad, coordenadas y altitud">
       <CampoPais rutaNombre={['dwc', 'country']} rutaCodigo={['dwc', 'countryCode']} />
       <Dos>
         <CampoTexto ruta={['dwc', 'stateProvince']} />
@@ -80,6 +132,10 @@ function Lugar({ numero }: { numero: string }) {
         <CampoNumero ruta={['dwc', 'decimalLongitude']} />
       </Dos>
       <CampoNumero ruta={['dwc', 'coordinateUncertaintyInMeters']} />
+      <Dos>
+        <CampoNumero ruta={['dwc', 'minimumElevationInMeters']} />
+        <CampoNumero ruta={['dwc', 'maximumElevationInMeters']} />
+      </Dos>
     </Seccion>
   );
 }

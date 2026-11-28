@@ -168,7 +168,7 @@ export function PasoFicha() {
   );
 }
 
-function PanelFichaPrevia({ archivo, onAmpliar }: { archivo: Archivo; onAmpliar: () => void }) {
+export function PanelFichaPrevia({ archivo, onAmpliar }: { archivo: Archivo; onAmpliar: () => void }) {
   const [url, setUrl] = useState<string>();
 
   useEffect(() => {
@@ -226,7 +226,7 @@ function PanelFichaPrevia({ archivo, onAmpliar }: { archivo: Archivo; onAmpliar:
 
 const NIVELES_ZOOM = [1, 1.75, 2.5] as const;
 
-function VisorFichaModal({ archivo, onCerrar }: { archivo: Archivo | null; onCerrar: () => void }) {
+export function VisorFichaModal({ archivo, onCerrar }: { archivo: Archivo | null; onCerrar: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [url, setUrl] = useState<string>();
   const [zoom, setZoom] = useState<number>(1);

@@ -204,6 +204,22 @@ export function PasoFotos() {
                     ))}
                   </select>
                 </div>
+                <div className="space-y-1 border-t border-borde/70 pt-2.5">
+                  <label
+                    htmlFor={`alt-foto-${a.id}`}
+                    className="flex flex-wrap items-baseline justify-between gap-1 text-xs font-semibold text-tinta"
+                  >
+                    <span>Descripción accesible (texto alternativo)</span>
+                    <span className="font-mono text-[10.5px] font-normal text-tinta-suave/80">alt</span>
+                  </label>
+                  <input
+                    id={`alt-foto-${a.id}`}
+                    className="min-h-9 w-full rounded-md border border-borde bg-papel/80 px-2.5 py-1.5 text-xs text-tinta placeholder:text-tinta-suave/60 transition-colors focus:border-herbario focus:bg-marfil focus:outline-none focus:ring-2 focus:ring-herbario/15"
+                    placeholder="Describe brevemente qué se ve (para personas con discapacidad visual)…"
+                    value={a.descripcion ?? ''}
+                    onChange={(ev) => e.cambiar(['archivos', i, 'descripcion'], ev.target.value || undefined)}
+                  />
+                </div>
               </figcaption>
             </figure>
           ))}

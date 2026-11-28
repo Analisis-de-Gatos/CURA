@@ -90,7 +90,7 @@ export function App() {
   const esAncha =
     ruta.pantalla === 'inicio' ||
     ruta.pantalla === 'exportar' ||
-    (ruta.pantalla === 'pieza' && ruta.paso === 'ficha');
+    (ruta.pantalla === 'pieza' && (ruta.paso === 'ficha' || ruta.paso === 'datos'));
   const anchoContenido = esAncha ? 'max-w-5xl' : 'max-w-3xl';
 
   return (
