@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Verificar tipos, pruebas y compilación
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26.13.1'
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Comprobar tipos (TypeScript)
+        run: pnpm typecheck
+
+      - name: Ejecutar pruebas (Vitest)
+        run: pnpm test
+
+      - name: Compilar aplicación PWA
+        run: pnpm build
+
+      - name: Verificar exportación de ejemplos
+        run: pnpm exportar:ejemplos
+
+      - name: Verificar evaluación de prueba de uso
+        run: pnpm evaluar data/prueba-uso/referencia data/prueba-uso/participante-ejemplo
