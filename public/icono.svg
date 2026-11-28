@@ -1,8 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="#142D35"/>
-  <rect x="11" y="30" width="42" height="22" rx="3" fill="#F7F4EC"/>
-  <rect x="25" y="38.5" width="14" height="3.5" rx="1.75" fill="#142D35"/>
-  <path d="M18 30 L23 14 H45 L46 30" fill="none" stroke="#C88A1E" stroke-width="3.5" stroke-linejoin="round"/>
-  <line x1="27" y1="20" x2="40" y2="20" stroke="#1F6E5C" stroke-width="3" stroke-linecap="round"/>
-  <line x1="26" y1="25" x2="36" y2="25" stroke="#1F6E5C" stroke-width="2.5" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="CURA · Cultura y Registro Abierto">
+  <rect width="128" height="128" rx="26" fill="#F7F4EC" />
+
+  <!-- Aro exterior -->
+  <circle cx="64" cy="64" r="47" fill="none" stroke="#183830" stroke-width="2.6" />
+
+  <!-- Borde superior e interior del cajón -->
+  <polygon points="64,62 98,79 64,96 30,79" fill="#F7F4EC" stroke="#183830" stroke-width="2.6" stroke-linejoin="round" />
+  <polygon points="64,66.5 91,79 64,91.5 37,79" fill="#183830" />
+
+  <!-- Halo crema donde la hoja superior cruza el aro -->
+  <path d="M55 57 C52 38, 60 21, 72 11 C76 26, 70 44, 56 59 Z" fill="#F7F4EC" stroke="#F7F4EC" stroke-width="7" stroke-linejoin="round" />
+
+  <!-- Rama botánica -->
+  <g stroke="#183830" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Hoja superior -->
+    <path d="M55 57 C52 38, 60 21, 72 11 C76 26, 70 44, 56 59 Z" fill="#2A594C" stroke-width="2.4" />
+    <path d="M56 57 C59 42, 65 27, 70 16" fill="none" stroke-width="1.8" />
+
+    <!-- Hoja media izquierda -->
+    <path d="M56 72 C42 62, 36 47, 39 34 C51 41, 58 55, 57 72 Z" fill="#2A594C" stroke-width="2.4" />
+    <path d="M56 71 C50 58, 45 48, 41 39" fill="none" stroke-width="1.8" />
+
+    <!-- Hoja media derecha -->
+    <path d="M56 71 C57 54, 67 42, 80 36 C81 50, 72 64, 57 73 Z" fill="#2E6253" stroke-width="2.4" />
+    <path d="M57 71 C63 59, 70 49, 77 41" fill="none" stroke-width="1.8" />
+
+    <!-- Hoja inferior izquierda -->
+    <path d="M57 84 C43 79, 35 70, 34 60 C45 61, 54 70, 58 83 Z" fill="#2A594C" stroke-width="2.4" />
+    <path d="M56 82 C49 75, 43 69, 38 64" fill="none" stroke-width="1.8" />
+
+    <!-- Tallo central -->
+    <path d="M56 57 C56 68, 56.5 77, 57.5 86" fill="none" stroke-width="2.4" />
+  </g>
+
+  <!-- Fósil de amonites dorado -->
+  <g stroke="#183830" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 85 C61 78, 63 67, 72 63 C81 59, 91 66, 90 77 C89 83, 84 87, 78 88 L64 85 Z" fill="#D8A73C" stroke-width="2.4" />
+    <path d="M86 78 C87 71, 82 66, 75 66 C69 66, 65 71, 66 77 C67 82, 72 85, 77 83 C81 82, 82 77, 80 74 C78 71, 74 71, 72 74 C71 76, 73 79, 76 78" fill="none" stroke-width="2.1" />
+    <path d="M72 63.5 L73 66.5 M78 62.5 L77.5 66 M84 65 L81.5 68 M88.5 70.5 L85 72 M66 68.5 L68.5 70.5 M63.5 75.5 L66.5 75.5 M64.5 81.5 L67.5 80" fill="none" stroke-width="1.6" />
+  </g>
+
+  <!-- Halo crema donde la esquina inferior del cajón cruza el aro -->
+  <polygon points="30,79 64,96 98,79 98,99 64,116 30,99" fill="none" stroke="#F7F4EC" stroke-width="6" stroke-linejoin="round" />
+
+  <!-- Labio frontal claro del cajón -->
+  <path d="M30 79 L64 96 L98 79" fill="none" stroke="#F7F4EC" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M35 79 L64 93.2 L93 79" fill="none" stroke="#183830" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Caras frontales isométricas del cajón -->
+  <polygon points="30,79 64,96 64,116 30,99" fill="#1E4339" stroke="#183830" stroke-width="2.6" stroke-linejoin="round" />
+  <polygon points="64,96 98,79 98,99 64,116" fill="#2A594C" stroke="#183830" stroke-width="2.6" stroke-linejoin="round" />
+
+  <!-- Perilla dorada -->
+  <ellipse cx="79.5" cy="97.5" rx="4.6" ry="5.6" fill="#B88728" stroke="#183830" stroke-width="2.2" />
+  <ellipse cx="82.8" cy="97.5" rx="5.2" ry="6.1" fill="#D8A73C" stroke="#183830" stroke-width="2.2" />
 </svg>
