@@ -6,7 +6,13 @@
  * 100 % offline, sin dependencias externas, testeable en Node/Vitest.
  */
 import type { Dimension, Perfil, ProcedenciaCampo } from '../schema/index.ts';
-import type { CamposSugeridos, OpcionesExtractor, ResultadoLecturaFicha } from './tipos.ts';
+import type {
+  CamposSugeridos,
+  OpcionesExtractor,
+  ReglaLocalidadOcr,
+  ReglaPrefijoOcr,
+  ResultadoLecturaFicha,
+} from './tipos.ts';
 
 type Confianza = NonNullable<ProcedenciaCampo['confianza']>;
 
@@ -293,11 +299,85 @@ export function parsearDimensiones(texto: string): Dimension[] {
   return resultado;
 }
 
+function escaparRegex(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function inferirPaisDeEstado(
+  estado: string,
+  codigoPais?: string,
+  pais?: string,
+  preferenciaPais?: string,
+): { nombre: string; codigo: string } {
+  if (pais && codigoPais) return { nombre: pais, codigo: codigoPais.toUpperCase() };
+  if (codigoPais) {
+    const cod = codigoPais.toUpperCase();
+    if (cod === 'MX') return { nombre: pais ?? 'México', codigo: 'MX' };
+    if (cod === 'VE') return { nombre: pais ?? 'Venezuela', codigo: 'VE' };
+    return { nombre: pais ?? cod, codigo: cod };
+  }
+  const normEstado = sinTildes(estado);
+  if (ESTADOS_MEXICO.some((e) => sinTildes(e.nombre) === normEstado)) {
+    return { nombre: 'México', codigo: 'MX' };
+  }
+  if (ESTADOS_VENEZUELA.some((e) => sinTildes(e.nombre) === normEstado)) {
+    return { nombre: 'Venezuela', codigo: 'VE' };
+  }
+  if (preferenciaPais === 'MX') return { nombre: 'México', codigo: 'MX' };
+  return { nombre: 'Venezuela', codigo: 'VE' };
+}
+
+function extraerPorPrefijoLocal(linea: string, regla: ReglaPrefijoOcr): string | null {
+  const prefijo = regla.prefijo.trim();
+  if (!prefijo) return null;
+  const normLinea = sinTildes(linea);
+  const normPref = sinTildes(prefijo);
+  if (!normLinea.startsWith(normPref)) return null;
+
+  const restoOriginal = linea.slice(prefijo.length);
+  const terminaEnSeparador = /[:#=\-\s.]$/.test(prefijo);
+
+  if (regla.conservarPrefijo) {
+    // Si el prefijo no termina en separador (ej. "MCN"), exigir separador o dígito inmediatamente después.
+    if (!terminaEnSeparador && restoOriginal.length > 0 && !/^[\s:#=\-0-9]/.test(restoOriginal)) {
+      return null;
+    }
+    const completo = linea.trim();
+    return completo.length > prefijo.length ? completo : null;
+  }
+
+  // Sin conservar prefijo: exigir separador o espacio después del prefijo (o que el prefijo ya termine en separador)
+  if (!terminaEnSeparador && !/^[\s:#=\-.]/.test(restoOriginal)) {
+    return null;
+  }
+  const valor = restoOriginal.replace(/^[\s:#=\-]+/, '').trim();
+  return valor.length > 0 ? valor : null;
+}
+
 function detectarEstadoYPais(
   texto: string,
   preferenciaPais?: string,
-): { estado: string; pais: { nombre: string; codigo: string } } | undefined {
+  localidadesExtra?: readonly ReglaLocalidadOcr[],
+): { estado: string; pais: { nombre: string; codigo: string }; personalizada?: boolean } | undefined {
   const norm = sinTildes(texto);
+
+  if (localidadesExtra && localidadesExtra.length > 0) {
+    const ordenadas = [...localidadesExtra]
+      .filter((r) => r.termino.trim() && r.estado.trim())
+      .sort((a, b) => b.termino.length - a.termino.length);
+    for (const loc of ordenadas) {
+      const clave = escaparRegex(sinTildes(loc.termino.trim()));
+      const re = new RegExp(`(?:^|[^a-z0-9])${clave}(?:$|[^a-z0-9])`, 'i');
+      if (re.test(norm)) {
+        return {
+          estado: loc.estado.trim(),
+          pais: inferirPaisDeEstado(loc.estado, loc.codigoPais, loc.pais, preferenciaPais),
+          personalizada: true,
+        };
+      }
+    }
+  }
+
   const buscarVE = () => {
     for (const e of ESTADOS_VENEZUELA) {
       const re = new RegExp(`(?:^|[^a-z])${e.clave}(?:$|[^a-z])`, 'i');
@@ -321,10 +401,22 @@ function detectarEstadoYPais(
   return buscarVE() ?? buscarMX();
 }
 
-function esLineaMembrete(linea: string, indice: number, lineas: readonly string[]): boolean {
-  if (indice > 3) return false;
+function esLineaMembrete(
+  linea: string,
+  indice: number,
+  lineas: readonly string[],
+  membretesExtra?: readonly string[],
+): boolean {
+  if (indice > 4) return false;
   if (/^(?:localidad|loc\.|mpio\.|municipio|sitio|paraje)\b/i.test(linea)) return false;
   const norm = sinTildes(linea);
+  if (membretesExtra && membretesExtra.length > 0) {
+    for (const m of membretesExtra) {
+      const mNorm = sinTildes(m.trim());
+      if (mNorm && norm.includes(mNorm)) return true;
+    }
+  }
+  if (indice > 3) return false;
   if (PATRON_MEMBRETE.test(norm)) return true;
   // Línea inmediatamente debajo de un membrete de herbario/museo que solo trae ciudad y estado de la sede.
   if (indice > 0 && PATRON_MEMBRETE.test(sinTildes(lineas[indice - 1]!))) {
@@ -389,7 +481,9 @@ function extraerBinomioCientifico(texto: string): {
   authorship?: string;
 } | null {
   // Género (Mayúscula + minúsculas) + epíteto (minúsculas) + autoría opcional
-  const re = /\b([A-Z][a-z]{2,})\s+([a-z]{3,})(?:\s+((?:\([A-Z][^,;\n]{1,40}\)\s*)?[A-Z][A-Za-z.\s&-]{1,40}(?:,\s*\d{4})?))?/;
+  // Soporta autoría zoológica entre paréntesis "(Olfers, 1818)", botánica "(Ruiz & Pav.) G. Don" y tildes ("Née").
+  const re =
+    /\b([A-Z][a-z]{2,})\s+([a-z]{3,})(?:\s+(\([A-ZÀ-Ý][^;\n]{1,45}\)(?:\s+[A-ZÀ-Ý][A-Za-zÀ-ÿ.\s&-]{1,40}(?:,\s*\d{4})?)?|[A-ZÀ-Ý][A-Za-zÀ-ÿ.\s&-]{1,40}(?:,\s*\d{4})?))?/;
   const m = re.exec(texto);
   if (!m) return null;
   const genus = m[1]!;
@@ -441,9 +535,36 @@ export function extraerCamposDeTexto(
     procedenciaPorCampo[ruta] = entrada;
   };
 
+  const reglasLocales = opciones.reglasLocales;
+  const prefijosLocales = reglasLocales?.prefijos ?? [];
+  const localidadesLocales = reglasLocales?.localidades ?? [];
+  const membretesLocales = reglasLocales?.membretesIgnorados ?? [];
+
   // -------------------------------------------------------------------------
   // 1. Campo común a todos los perfiles: número de catálogo / inventario
   // -------------------------------------------------------------------------
+  const prefijosCatalogo = prefijosLocales.filter((p) => p.destino === 'numeroCatalogo');
+  if (prefijosCatalogo.length > 0) {
+    for (let i = 0; i < lineas.length; i++) {
+      if (camposSugeridos.numeroCatalogo) break;
+      const linea = lineas[i]!;
+      for (const regla of prefijosCatalogo) {
+        const val = extraerPorPrefijoLocal(linea, regla);
+        if (!val) continue;
+        const sinFamilia = val.replace(/\s+[A-Z]{2,}(?:ACEAE|IDAE)\b.*$/i, '').trim();
+        const codigo = sinFamilia.split(/\s{2,}|\|/)[0]?.trim() ?? sinFamilia;
+        if (codigo) {
+          camposSugeridos.numeroCatalogo = codigo;
+          registrarProcedencia('numeroCatalogo', linea, 'alta', 'Detectado mediante convención local del museo.');
+          if (!/\b[A-Z]{2,}(?:ACEAE|IDAE)\b/i.test(linea)) {
+            usadas.add(i);
+          }
+          break;
+        }
+      }
+    }
+  }
+
   for (let i = 0; i < lineas.length; i++) {
     const linea = lineas[i]!;
     if (camposSugeridos.numeroCatalogo) break;
@@ -474,7 +595,93 @@ export function extraerCamposDeTexto(
 
     for (let i = 0; i < lineas.length; i++) {
       const linea = lineas[i]!;
-      const membrete = esLineaMembrete(linea, i, lineas);
+      const membrete = esLineaMembrete(linea, i, lineas, membretesLocales);
+
+      // Reglas de prefijos personalizados del museo (prioridad sobre reglas genéricas)
+      for (const regla of prefijosLocales) {
+        if (regla.destino === 'numeroCatalogo') continue;
+        const val = extraerPorPrefijoLocal(linea, regla);
+        if (!val) continue;
+        const notaLocal = 'Detectado mediante convención local del museo.';
+        if (regla.destino === 'localidad' && !dwc.verbatimLocality) {
+          dwc.verbatimLocality = val;
+          dwc.locality = val;
+          registrarProcedencia('dwc.verbatimLocality', val, 'alta', notaLocal);
+          usadas.add(i);
+        } else if (regla.destino === 'colector' && (!dwc.recordedBy || dwc.recordedBy.length === 0)) {
+          const personas = dividirPersonas(val);
+          if (personas.length > 0) {
+            dwc.recordedBy = personas;
+            registrarProcedencia('dwc.recordedBy', val, 'alta', notaLocal);
+            usadas.add(i);
+          }
+        } else if (
+          regla.destino === 'determinador' &&
+          (perfil === 'biologico' || perfil === 'paleontologico') &&
+          (!dwc.identifiedBy || dwc.identifiedBy.length === 0)
+        ) {
+          const personas = dividirPersonas(val);
+          if (personas.length > 0) {
+            dwc.identifiedBy = personas;
+            registrarProcedencia('dwc.identifiedBy', val, 'alta', notaLocal);
+            usadas.add(i);
+          }
+        } else if (regla.destino === 'fecha' && !dwc.eventDate && !dwc.verbatimEventDate) {
+          const f = parsearFechaTexto(val);
+          if (f) {
+            if (f.iso) dwc.eventDate = f.iso;
+            dwc.verbatimEventDate = f.verbatim;
+            registrarProcedencia(f.iso ? 'dwc.eventDate' : 'dwc.verbatimEventDate', f.verbatim, 'alta', notaLocal);
+            usadas.add(i);
+          }
+        } else if (
+          regla.destino === 'especie' &&
+          (perfil === 'biologico' || perfil === 'paleontologico') &&
+          !dwc.scientificName
+        ) {
+          const bin = extraerBinomioCientifico(val);
+          if (bin) {
+            dwc.scientificName = bin.scientificName;
+            dwc.genus = bin.genus;
+            dwc.specificEpithet = bin.specificEpithet;
+            dwc.taxonRank = 'species';
+            if (bin.authorship) dwc.scientificNameAuthorship = bin.authorship;
+          } else {
+            dwc.scientificName = val;
+          }
+          registrarProcedencia('dwc.scientificName', val, 'alta', notaLocal);
+          usadas.add(i);
+        } else if (
+          regla.destino === 'familia' &&
+          (perfil === 'biologico' || perfil === 'paleontologico') &&
+          !dwc.family
+        ) {
+          const fam = normalizarFamilia(val.split(/\s+/)[0]!);
+          dwc.family = fam;
+          registrarProcedencia('dwc.family', val, 'alta', notaLocal);
+          if (!dwc.kingdom) {
+            if (/idae$/i.test(fam)) dwc.kingdom = 'Animalia';
+            else if (/aceae$/i.test(fam)) dwc.kingdom = 'Plantae';
+          }
+          usadas.add(i);
+        } else if (
+          regla.destino === 'nombreComun' &&
+          (perfil === 'biologico' || perfil === 'paleontologico') &&
+          !dwc.vernacularName
+        ) {
+          dwc.vernacularName = val;
+          registrarProcedencia('dwc.vernacularName', val, 'alta', notaLocal);
+          usadas.add(i);
+        } else if (regla.destino === 'habitat' && !dwc.habitat) {
+          dwc.habitat = val;
+          registrarProcedencia('dwc.habitat', val, 'alta', notaLocal);
+          usadas.add(i);
+        } else if (regla.destino === 'observaciones' && !dwc.occurrenceRemarks) {
+          dwc.occurrenceRemarks = val;
+          registrarProcedencia('dwc.occurrenceRemarks', val, 'alta', notaLocal);
+          usadas.add(i);
+        }
+      }
 
       // Coordenadas (decimales/DMS o UTM)
       if (dwc.decimalLatitude === undefined) {
@@ -541,17 +748,22 @@ export function extraerCamposDeTexto(
 
       // Estado / País (ignorando membretes institucionales de herbario/museo)
       if (!membrete && !dwc.stateProvince) {
-        const det = detectarEstadoYPais(linea, opciones.paisPorDefecto?.codigo);
+        const det = detectarEstadoYPais(linea, opciones.paisPorDefecto?.codigo, localidadesLocales);
         if (det) {
           dwc.stateProvince = det.estado;
-          registrarProcedencia('dwc.stateProvince', linea, 'alta');
+          registrarProcedencia(
+            'dwc.stateProvince',
+            linea,
+            'alta',
+            det.personalizada ? 'Mapeado con localidad/abreviatura local del museo.' : undefined,
+          );
           if (!dwc.country) {
             dwc.country = det.pais.nombre;
             dwc.countryCode = det.pais.codigo;
             registrarProcedencia('dwc.countryCode', linea, 'media', 'Inferido desde el estado detectado.');
           }
           // Si la línea además describe la localidad tras el estado/municipio, la rescatamos.
-          if (!dwc.locality && linea.length > det.estado.length + 12) {
+          if (!dwc.locality && (det.personalizada || linea.length > det.estado.length + 12)) {
             dwc.verbatimLocality = linea;
             dwc.locality = linea;
             registrarProcedencia('dwc.verbatimLocality', linea, 'media');
@@ -751,7 +963,7 @@ export function extraerCamposDeTexto(
     // Heurística de respaldo: binomio científico y familia sin etiqueta (también ALL CAPS como ROSACEAE)
     if ((perfil === 'biologico' || perfil === 'paleontologico') && !dwc.scientificName) {
       for (let i = 0; i < lineas.length; i++) {
-        if (usadas.has(i) || esLineaMembrete(lineas[i]!, i, lineas)) continue;
+        if (usadas.has(i) || esLineaMembrete(lineas[i]!, i, lineas, membretesLocales)) continue;
         const bin = extraerBinomioCientifico(lineas[i]!);
         if (bin) {
           dwc.scientificName = bin.scientificName;
@@ -858,6 +1070,64 @@ export function extraerCamposDeTexto(
 
     for (let i = 0; i < lineas.length; i++) {
       const linea = lineas[i]!;
+
+      // Reglas de prefijos personalizados del museo para perfil cultural
+      let manejadaPorReglaLocal = false;
+      for (const regla of prefijosLocales) {
+        if (regla.destino === 'numeroCatalogo') continue;
+        const val = extraerPorPrefijoLocal(linea, regla);
+        if (!val) continue;
+        const notaLocal = 'Detectado mediante convención local del museo.';
+        if (regla.destino === 'titulo' && !dc.title) {
+          dc.title = val;
+          registrarProcedencia('dc.title', val, 'alta', notaLocal);
+          usadas.add(i);
+          manejadaPorReglaLocal = true;
+          break;
+        }
+        if (regla.destino === 'autor' && (!dc.creator || dc.creator.length === 0)) {
+          const creador = parsearCreadorConAnios(val);
+          if (creador.nombre) {
+            dc.creator = [creador];
+            registrarProcedencia('dc.creator', val, 'alta', notaLocal);
+            usadas.add(i);
+            manejadaPorReglaLocal = true;
+            break;
+          }
+        }
+        if (regla.destino === 'fecha' && !dc.created && !dc.fechaVerbatim) {
+          const f = parsearFechaTexto(val);
+          if (f) {
+            if (f.iso) dc.created = f.iso;
+            dc.fechaVerbatim = f.verbatim;
+            registrarProcedencia(f.iso ? 'dc.created' : 'dc.fechaVerbatim', f.verbatim, 'alta', notaLocal);
+            usadas.add(i);
+            manejadaPorReglaLocal = true;
+            break;
+          }
+        }
+        if (regla.destino === 'tecnica') {
+          tecnicasSet.add(val);
+          for (const mat of MATERIALES_COMUNES) {
+            if (mat.patron.test(val)) {
+              materialesSet.add(mat.material);
+              if (!dc.type && mat.tipoObjeto) dc.type = mat.tipoObjeto;
+            }
+          }
+          registrarProcedencia('dc.medium', val, 'alta', notaLocal);
+          usadas.add(i);
+          manejadaPorReglaLocal = true;
+          break;
+        }
+        if (regla.destino === 'observaciones' && !dc.description) {
+          dc.description = val;
+          registrarProcedencia('dc.description', val, 'alta', notaLocal);
+          usadas.add(i);
+          manejadaPorReglaLocal = true;
+          break;
+        }
+      }
+      if (manejadaPorReglaLocal) continue;
 
       const valTitulo = extraerValorEtiqueta(
         linea,

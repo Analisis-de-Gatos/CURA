@@ -79,6 +79,54 @@ export interface MotorOcr {
   liberar?(): Promise<void>;
 }
 
+/** Campo destino al que un prefijo personalizado del museo puede asignar texto. */
+export type DestinoPrefijoOcr =
+  | 'numeroCatalogo'
+  | 'localidad'
+  | 'colector'
+  | 'determinador'
+  | 'fecha'
+  | 'especie'
+  | 'familia'
+  | 'nombreComun'
+  | 'habitat'
+  | 'observaciones'
+  | 'titulo'
+  | 'autor'
+  | 'tecnica';
+
+/** Mapeo personalizado de prefijo/etiqueta de ficha → campo destino. */
+export interface ReglaPrefijoOcr {
+  /** Texto del prefijo tal como aparece en la ficha (ej. "MCN-", "Cat. Int.", "Sitio"). */
+  prefijo: string;
+  /** Campo al que se asignará el valor extraído. */
+  destino: DestinoPrefijoOcr;
+  /** Si true (útil para prefijos de código de catálogo como "MCN-"), conserva el prefijo en el valor final. */
+  conservarPrefijo?: boolean;
+}
+
+/** Equivalencia local de localidad o abreviatura → estado/provincia (y país opcional). */
+export interface ReglaLocalidadOcr {
+  /** Término o abreviatura tal como aparece en la ficha (ej. "Acapulco", "Pto. Ayacucho"). */
+  termino: string;
+  /** Estado o provincia destino (ej. "Guerrero", "Amazonas"). */
+  estado: string;
+  /** Código de país ISO-2 opcional (ej. "MX", "VE"). */
+  codigoPais?: string;
+  /** Nombre de país opcional (ej. "México", "Venezuela"). */
+  pais?: string;
+}
+
+/** Convenciones locales del museo guardadas únicamente en este dispositivo. */
+export interface ReglasLocalesOcr {
+  /** Prefijos propios de catálogo o etiquetas de campo. */
+  prefijos: ReglaPrefijoOcr[];
+  /** Equivalencias de localidades/abreviaturas → estado/país. */
+  localidades: ReglaLocalidadOcr[];
+  /** Membretes institucionales propios del museo a ignorar en las primeras líneas. */
+  membretesIgnorados: string[];
+}
+
 export interface OpcionesExtractor {
   /** UUID del archivo de la ficha en `registro.archivos[]`, para trazabilidad en `procedencia.porCampo`. */
   archivoFuenteId?: string;
@@ -86,6 +134,8 @@ export interface OpcionesExtractor {
   confianzaOcr?: number;
   /** País por defecto si se detecta un estado venezolano (por defecto Venezuela / VE). */
   paisPorDefecto?: { nombre: string; codigo: string };
+  /** Convenciones locales del museo (prefijos, localidades/abreviaturas y membretes). */
+  reglasLocales?: ReglasLocalesOcr;
 }
 
 export type DwcSugerido = Partial<

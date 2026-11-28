@@ -39,3 +39,13 @@ export {
   type SugerenciaCampoOcr,
   type OpcionesAplicarOcr,
 } from './sugerencias.ts';
+export {
+  CLAVE_REGLAS_LOCALES_OCR,
+  DESTINOS_PREFIJO_OCR,
+  ETIQUETAS_DESTINO_PREFIJO,
+  reglasLocalesVacias,
+  sanitizarReglasLocales,
+  cargarReglasLocalesOcr,
+  guardarReglasLocalesOcr,
+  contarReglasLocalesOcr,
+} from './reglasLocales.ts';

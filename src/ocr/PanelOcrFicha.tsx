@@ -8,14 +8,17 @@
  * - Muestra vista previa editable + checklist de campos detectados sin sobrescribir
  *   trabajo manual (los campos con dato previo aparecen desmarcados por defecto).
  */
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import type { Archivo } from '../schema/index.ts';
 import { obtenerOriginal } from '../db/database.ts';
 import { Aviso, Boton, CLASE_ENTRADA } from '../ui/componentes/basicos.tsx';
 import { useEdicionActual } from '../ui/editor/edicion.tsx';
 import type { RotacionGrados } from './preproceso.ts';
 import type { SugerenciaCampoOcr } from './sugerencias.ts';
-import type { ResultadoLecturaFicha } from './tipos.ts';
+import type { CuatroEsquinas, ReglasLocalesOcr, ResultadoLecturaFicha } from './tipos.ts';
+
+const ModalReglasOcrLazy = lazy(() => import('./ModalReglasOcr.tsx'));
+const ModalRecorteOcrLazy = lazy(() => import('./ModalRecorteOcr.tsx'));
 
 const BADGE_CONFIANZA: Record<'alta' | 'media' | 'baja', { texto: string; clase: string }> = {
   alta: { texto: 'Alta', clase: 'border-herbario-borde bg-herbario-claro text-herbario' },
@@ -36,6 +39,10 @@ export function PanelOcrFicha({ archivo }: { archivo: Archivo }) {
   const [sugerencias, setSugerencias] = useState<SugerenciaCampoOcr[]>([]);
   const [seleccionadas, setSeleccionadas] = useState<Set<string>>(() => new Set());
   const [aplicadoMsg, setAplicadoMsg] = useState<string>();
+  const [modalReglasAbierto, setModalReglasAbierto] = useState(false);
+  const [totalReglasLocales, setTotalReglasLocales] = useState<number>(0);
+  const [modalRecorteAbierto, setModalRecorteAbierto] = useState(false);
+  const [esquinasRecorte, setEsquinasRecorte] = useState<CuatroEsquinas | null>(null);
   const controladorRef = useRef<AbortController | null>(null);
 
   // Al cambiar de archivo de ficha o desmontar, cancelamos cualquier lectura en curso.
@@ -44,6 +51,7 @@ export function PanelOcrFicha({ archivo }: { archivo: Archivo }) {
     setError(undefined);
     setAplicadoMsg(undefined);
     setRotacion(0);
+    setEsquinasRecorte(null);
     return () => {
       controladorRef.current?.abort();
       controladorRef.current = null;
@@ -57,6 +65,32 @@ export function PanelOcrFicha({ archivo }: { archivo: Archivo }) {
   function cancelar() {
     controladorRef.current?.abort();
     controladorRef.current = null;
+  }
+
+  async function reanalizarTexto(texto: string, confianza?: number, reglasExplicita?: ReglasLocalesOcr) {
+    const [{ extraerCamposDeTexto }, { construirSugerenciasOcr }, { cargarReglasLocalesOcr, contarReglasLocalesOcr }] =
+      await Promise.all([
+        import('./extractor.ts'),
+        import('./sugerencias.ts'),
+        import('./reglasLocales.ts'),
+      ]);
+    const reglasLocales = reglasExplicita ?? cargarReglasLocalesOcr();
+    setTotalReglasLocales(contarReglasLocalesOcr(reglasLocales));
+
+    const lectura = extraerCamposDeTexto(texto, e.registro.perfil, {
+      archivoFuenteId: archivo.id,
+      ...(confianza !== undefined ? { confianzaOcr: confianza } : {}),
+      paisPorDefecto:
+        e.config.jurisdiccion === 'MX'
+          ? { nombre: 'México', codigo: 'MX' }
+          : { nombre: 'Venezuela', codigo: 'VE' },
+      reglasLocales,
+    });
+
+    const lista = construirSugerenciasOcr(lectura, (ruta) => e.valor(ruta));
+    setResultado(lectura);
+    setSugerencias(lista);
+    setSeleccionadas(new Set(lista.filter((s) => s.marcadaPorDefecto).map((s) => s.clave)));
   }
 
   async function iniciarLectura() {
@@ -78,12 +112,14 @@ export function PanelOcrFicha({ archivo }: { archivo: Archivo }) {
         { leerImagenConTesseract },
         { extraerCamposDeTexto },
         { construirSugerenciasOcr },
+        { cargarReglasLocalesOcr, contarReglasLocalesOcr },
       ] = await Promise.all([
         obtenerOriginal(archivo.id),
         import('./preproceso.ts'),
         import('./motor.ts'),
         import('./extractor.ts'),
         import('./sugerencias.ts'),
+        import('./reglasLocales.ts'),
       ]);
       if (!original) {
         setError('No se encontró la imagen original de la ficha en este dispositivo.');
@@ -91,14 +127,38 @@ export function PanelOcrFicha({ archivo }: { archivo: Archivo }) {
       }
       if (controlador.signal.aborted) return;
 
-      const pre = await preprocesarImagenOcr(original, {
-        rotacion,
-        escalaGrises: true,
-        mejorarContraste: true,
-      });
+      let imagenLista: Blob;
+      if (esquinasRecorte) {
+        setEstadoProgreso('Enderezando perspectiva de la ficha…');
+        const { rectificarPerspectiva } = await import('./perspectiva.ts');
+        const rect = await rectificarPerspectiva(original, esquinasRecorte, {
+          maxLado: 1600,
+          mime: 'image/png',
+          escalaGrises: true,
+          mejorarContraste: true,
+        });
+        if (controlador.signal.aborted) return;
+        if (rotacion !== 0) {
+          const preRot = await preprocesarImagenOcr(rect.blob, {
+            rotacion,
+            escalaGrises: false,
+            mejorarContraste: false,
+          });
+          imagenLista = preRot.blob;
+        } else {
+          imagenLista = rect.blob;
+        }
+      } else {
+        const pre = await preprocesarImagenOcr(original, {
+          rotacion,
+          escalaGrises: true,
+          mejorarContraste: true,
+        });
+        imagenLista = pre.blob;
+      }
       if (controlador.signal.aborted) return;
 
-      const salida = await leerImagenConTesseract(pre.blob, {
+      const salida = await leerImagenConTesseract(imagenLista, {
         idioma: 'spa',
         signal: controlador.signal,
         enProgreso: (pct, msg) => {
@@ -115,6 +175,9 @@ export function PanelOcrFicha({ archivo }: { archivo: Archivo }) {
         return;
       }
 
+      const reglasLocales = cargarReglasLocalesOcr();
+      setTotalReglasLocales(contarReglasLocalesOcr(reglasLocales));
+
       const lectura = extraerCamposDeTexto(salida.texto, e.registro.perfil, {
         archivoFuenteId: archivo.id,
         confianzaOcr: salida.confianza,
@@ -122,6 +185,7 @@ export function PanelOcrFicha({ archivo }: { archivo: Archivo }) {
           e.config.jurisdiccion === 'MX'
             ? { nombre: 'México', codigo: 'MX' }
             : { nombre: 'Venezuela', codigo: 'VE' },
+        reglasLocales,
       });
 
       const lista = construirSugerenciasOcr(lectura, (ruta) => e.valor(ruta));
@@ -185,15 +249,52 @@ export function PanelOcrFicha({ archivo }: { archivo: Archivo }) {
       className="ficha-gabinete space-y-3 rounded-lg border-dashed border-borde-fuerte/80 p-3.5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="min-w-0">
-          <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-herbario">
-            Asistente opcional · OCR offline
-          </p>
+        <div className="min-w-0 space-y-0.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-herbario">
+              Asistente OCR offline
+            </p>
+            <span className="rounded border border-ambar-borde bg-ambar-claro px-1.5 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.06em] text-ambar-tinta">
+              Beta · Opcional
+            </span>
+          </div>
           <p className="text-xs text-tinta-suave">
-            Extrae el texto en tu dispositivo y sugiere campos sin borrar lo que ya escribiste.
+            Lee el texto en este dispositivo sin sobrescribir lo que ya escribiste. Si falla o prefieres hacerlo manual, puedes ignorarlo.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={leyendo}
+            onClick={() => setModalRecorteAbierto(true)}
+            title="Marcar las 4 esquinas de la ficha para corregir perspectiva si la foto está en ángulo"
+            className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+              esquinasRecorte
+                ? 'border-herbario-borde bg-herbario-claro/65 text-herbario'
+                : 'border-borde bg-papel text-tinta hover:border-borde-fuerte hover:bg-archivo'
+            }`}
+          >
+            <span>Recortar</span>
+            {esquinasRecorte && (
+              <span className="rounded bg-herbario px-1.5 py-0.5 font-mono text-[10px] font-semibold text-marfil">
+                4 pts
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            disabled={leyendo}
+            onClick={() => setModalReglasAbierto(true)}
+            title="Configurar prefijos, abreviaturas y localidades propias del museo"
+            className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md border border-borde bg-papel px-2.5 text-xs font-medium text-tinta transition-colors hover:border-borde-fuerte hover:bg-archivo disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <span>Convenciones</span>
+            {totalReglasLocales > 0 && (
+              <span className="rounded bg-herbario-claro px-1.5 py-0.5 font-mono text-[10px] font-semibold text-herbario">
+                {totalReglasLocales}
+              </span>
+            )}
+          </button>
           <button
             type="button"
             disabled={leyendo}
@@ -267,6 +368,15 @@ export function PanelOcrFicha({ archivo }: { archivo: Archivo }) {
               value={textoEditado}
               onChange={(ev) => setTextoEditado(ev.target.value)}
             />
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => void reanalizarTexto(textoEditado, resultado.confianzaGlobal)}
+                className="cursor-pointer rounded px-2 py-1 text-[11px] font-semibold text-herbario hover:bg-herbario-claro/60"
+              >
+                Re-analizar texto editado con las reglas
+              </button>
+            </div>
           </div>
 
           {/* Lista de campos sugeridos */}
@@ -349,6 +459,43 @@ export function PanelOcrFicha({ archivo }: { archivo: Archivo }) {
             </Boton>
           </div>
         </div>
+      )}
+
+      {modalReglasAbierto && (
+        <Suspense fallback={null}>
+          <ModalReglasOcrLazy
+            abierto={modalReglasAbierto}
+            onCerrar={() => setModalReglasAbierto(false)}
+            onCambioReglas={(nuevas) => {
+              const total =
+                nuevas.prefijos.length +
+                nuevas.localidades.length +
+                nuevas.membretesIgnorados.length;
+              setTotalReglasLocales(total);
+              if (resultado && textoEditado.trim()) {
+                void reanalizarTexto(textoEditado, resultado.confianzaGlobal, nuevas);
+              }
+            }}
+          />
+        </Suspense>
+      )}
+      {modalRecorteAbierto && (
+        <Suspense fallback={null}>
+          <ModalRecorteOcrLazy
+            abierto={modalRecorteAbierto}
+            archivoId={archivo.id}
+            esquinasIniciales={esquinasRecorte}
+            onCerrar={() => setModalRecorteAbierto(false)}
+            onConfirmar={(esquinas) => {
+              setEsquinasRecorte(esquinas);
+              setModalRecorteAbierto(false);
+            }}
+            onQuitarRecorte={() => {
+              setEsquinasRecorte(null);
+              setModalRecorteAbierto(false);
+            }}
+          />
+        </Suspense>
       )}
     </section>
   );

@@ -212,4 +212,196 @@ describe('extraerCamposDeTexto por perfil', () => {
     expect(res.camposSugeridos.dwc).toBeUndefined();
     expect(res.advertencias.length).toBeGreaterThanOrEqual(2);
   });
+
+  it('aplica convenciones locales del museo: prefijos propios, localidades/abreviaturas y membretes', () => {
+    const fichaPropia = `
+      FUNDACIÓN LA SALLE · SEDE CARACAS
+      MCN-04281
+      Acapulco, bahía rocosa
+      Recogió: M. Pérez y A. Gómez
+      Fec. Ing.: 14/05/1982
+    `;
+
+    const res = extraerCamposDeTexto(fichaPropia, 'biologico', {
+      confianzaOcr: 88,
+      paisPorDefecto: { nombre: 'México', codigo: 'MX' },
+      reglasLocales: {
+        prefijos: [
+          { prefijo: 'MCN-', destino: 'numeroCatalogo', conservarPrefijo: true },
+          { prefijo: 'Recogió', destino: 'colector' },
+          { prefijo: 'Fec. Ing.', destino: 'fecha' },
+        ],
+        localidades: [{ termino: 'Acapulco', estado: 'Guerrero' }],
+        membretesIgnorados: ['FUNDACIÓN LA SALLE'],
+      },
+    });
+
+    expect(res.camposSugeridos.numeroCatalogo).toBe('MCN-04281');
+    expect(res.camposSugeridos.dwc?.stateProvince).toBe('Guerrero');
+    expect(res.camposSugeridos.dwc?.country).toBe('México');
+    expect(res.camposSugeridos.dwc?.countryCode).toBe('MX');
+    expect(res.camposSugeridos.dwc?.locality).toBe('Acapulco, bahía rocosa');
+    expect(res.camposSugeridos.dwc?.recordedBy).toEqual([{ nombre: 'M. Pérez' }, { nombre: 'A. Gómez' }]);
+    expect(res.camposSugeridos.dwc?.eventDate).toBe('1982-05-14');
+    expect(res.procedenciaPorCampo['numeroCatalogo']?.nota).toContain('convención local');
+  });
+
+  it('aplica prefijos locales en perfil cultural sin conservar prefijo', () => {
+    const cartelaPropia = `
+      Ref. Sala: GAN-1902
+      Pieza Histórica: El Ávila al amanecer
+      Pintor Principal: Arturo Michelena (1863-1898)
+      Soporte Físico: Óleo sobre lienzo
+    `;
+
+    const res = extraerCamposDeTexto(cartelaPropia, 'cultural', {
+      confianzaOcr: 92,
+      reglasLocales: {
+        prefijos: [
+          { prefijo: 'Ref. Sala', destino: 'numeroCatalogo', conservarPrefijo: false },
+          { prefijo: 'Pieza Histórica', destino: 'titulo' },
+          { prefijo: 'Pintor Principal', destino: 'autor' },
+          { prefijo: 'Soporte Físico', destino: 'tecnica' },
+        ],
+        localidades: [],
+        membretesIgnorados: [],
+      },
+    });
+
+    expect(res.camposSugeridos.numeroCatalogo).toBe('GAN-1902');
+    expect(res.camposSugeridos.dc?.title).toBe('El Ávila al amanecer');
+    expect(res.camposSugeridos.dc?.creator?.[0]).toEqual({
+      nombre: 'Arturo Michelena',
+      anioNacimiento: 1863,
+      anioFallecimiento: 1898,
+    });
+    expect(res.camposSugeridos.dc?.tecnicas).toContain('Óleo sobre lienzo');
+  });
+
+  it('extrae una ficha real de zoología venezolana (sexo, preparación, holotipo, DMS y mes romano)', () => {
+    const fichaZoo = `
+      MUSEO DE HISTORIA NATURAL LA SALLE (MHNLS)
+      Caracas, Venezuela
+      Cat.: MHNLS-19196
+      Familia: Phyllostomidae
+      Artibeus lituratus (Olfers, 1818)
+      Localidad: Rancho Grande, Parque Nacional Henri Pittier, Estado Aragua
+      10° 21' 00" N, 67° 41' 00" W
+      Altitud: 1100 msnm
+      Sexo: Macho
+      Preparación: Piel y cráneo
+      Holotipo
+      Colector: O. Linares
+      Fecha: 12 V 1974
+    `;
+
+    const res = extraerCamposDeTexto(fichaZoo, 'biologico', {
+      confianzaOcr: 86,
+      paisPorDefecto: { nombre: 'Venezuela', codigo: 'VE' },
+    });
+
+    expect(res.camposSugeridos.numeroCatalogo).toBe('MHNLS-19196');
+    expect(res.camposSugeridos.dwc?.family).toBe('Phyllostomidae');
+    expect(res.camposSugeridos.dwc?.kingdom).toBe('Animalia');
+    expect(res.camposSugeridos.dwc?.scientificName).toBe('Artibeus lituratus (Olfers, 1818)');
+    expect(res.camposSugeridos.dwc?.stateProvince).toBe('Aragua');
+    expect(res.camposSugeridos.dwc?.countryCode).toBe('VE');
+    expect(res.camposSugeridos.dwc?.minimumElevationInMeters).toBe(1100);
+    expect(res.camposSugeridos.dwc?.decimalLatitude).toBeCloseTo(10.35, 2);
+    expect(res.camposSugeridos.dwc?.decimalLongitude).toBeCloseTo(-67.68333, 2);
+    expect(res.camposSugeridos.dwc?.sex).toBe('male');
+    expect(res.camposSugeridos.dwc?.preparations).toBe('Piel y cráneo');
+    expect(res.camposSugeridos.dwc?.typeStatus).toBe('holotipo');
+    expect(res.camposSugeridos.dwc?.eventDate).toBe('1974-05-12');
+    expect(res.camposSugeridos.dwc?.recordedBy).toEqual([{ nombre: 'O. Linares' }]);
+  });
+
+  it('extrae una ficha real de herbario mexicano con abreviatura estatal y determinador', () => {
+    const fichaIeb = `
+      INSTITUTO DE ECOLOGÍA, A.C. (IEB)
+      FLORA DEL BAJÍO
+      Voucher: IEB-44821
+      Fagaceae
+      Quercus rugosa Née
+      Nombre común: Encino quebracho
+      Mich., Municipio Pátzcuaro, Cerro El Estribo
+      Alt.: 2150 m s.n.m.
+      Hab.: Bosque de pino-encino
+      Col.: E. Pérez Calix y S. Zamudio   18 Ago 1995
+      Det.: J. Rzedowski
+    `;
+
+    const res = extraerCamposDeTexto(fichaIeb, 'biologico', {
+      confianzaOcr: 84,
+      paisPorDefecto: { nombre: 'México', codigo: 'MX' },
+    });
+
+    expect(res.camposSugeridos.numeroCatalogo).toBe('IEB-44821');
+    expect(res.camposSugeridos.dwc?.family).toBe('Fagaceae');
+    expect(res.camposSugeridos.dwc?.kingdom).toBe('Plantae');
+    expect(res.camposSugeridos.dwc?.scientificName).toBe('Quercus rugosa Née');
+    expect(res.camposSugeridos.dwc?.vernacularName).toBe('Encino quebracho');
+    expect(res.camposSugeridos.dwc?.stateProvince).toBe('Michoacán');
+    expect(res.camposSugeridos.dwc?.county).toBe('Pátzcuaro');
+    expect(res.camposSugeridos.dwc?.countryCode).toBe('MX');
+    expect(res.camposSugeridos.dwc?.minimumElevationInMeters).toBe(2150);
+    expect(res.camposSugeridos.dwc?.habitat).toBe('Bosque de pino-encino');
+    expect(res.camposSugeridos.dwc?.eventDate).toBe('1995-08-18');
+    expect(res.camposSugeridos.dwc?.identifiedBy).toEqual([{ nombre: 'J. Rzedowski' }]);
+  });
+
+  it('extrae una cartela real de escultura en bronce con medidas 3D y fecha aproximada', () => {
+    const cartelaEscultura = `
+      Inv.: MBB-0318
+      Título: Busto de Simón Bolívar
+      Escultor: Pietro Tenerani (1789-1869)
+      Época: ca. 1844
+      Material: Bronce fundido
+      45 x 22 x 18 cm
+      Inscripción: P. TENERANI F. ROMA
+    `;
+
+    const res = extraerCamposDeTexto(cartelaEscultura, 'cultural', { confianzaOcr: 87 });
+
+    expect(res.camposSugeridos.numeroCatalogo).toBe('MBB-0318');
+    expect(res.camposSugeridos.dc?.title).toBe('Busto de Simón Bolívar');
+    expect(res.camposSugeridos.dc?.creator).toEqual([
+      { nombre: 'Pietro Tenerani', anioNacimiento: 1789, anioFallecimiento: 1869 },
+    ]);
+    expect(res.camposSugeridos.dc?.created).toBeUndefined();
+    expect(res.camposSugeridos.dc?.fechaVerbatim).toBe('ca. 1844');
+    expect(res.camposSugeridos.dc?.medium).toEqual([{ nombre: 'bronce' }]);
+    expect(res.camposSugeridos.dc?.extent).toEqual([
+      { tipo: 'alto', valor: 45, unidad: 'cm' },
+      { tipo: 'ancho', valor: 22, unidad: 'cm' },
+      { tipo: 'profundidad', valor: 18, unidad: 'cm' },
+    ]);
+    expect(res.camposSugeridos.dc?.inscripciones).toEqual([{ texto: 'P. TENERANI F. ROMA', idioma: 'es' }]);
+  });
+
+  it('extrae una ficha geológica real con formación, periodo, fórmula química y peso', () => {
+    const fichaGeo = `
+      Catálogo: GEO-0891
+      Mineral: Pirita
+      Fórmula química: FeS2
+      Formación: La Luna
+      Cretácico superior
+      Localidad: Sierra de Perijá, Estado Zulia
+      Peso: 420 g
+    `;
+
+    const res = extraerCamposDeTexto(fichaGeo, 'geologico', {
+      confianzaOcr: 89,
+      paisPorDefecto: { nombre: 'Venezuela', codigo: 'VE' },
+    });
+
+    expect(res.camposSugeridos.numeroCatalogo).toBe('GEO-0891');
+    expect(res.camposSugeridos.muestra?.tipo).toBe('mineral');
+    expect(res.camposSugeridos.muestra?.nombre).toBe('Pirita');
+    expect(res.camposSugeridos.muestra?.formulaQuimica).toBe('FeS2');
+    expect(res.camposSugeridos.muestra?.dimensiones).toEqual([{ tipo: 'peso', valor: 420, unidad: 'g' }]);
+    expect(res.camposSugeridos.dwc?.formation).toBe('La Luna');
+    expect(res.camposSugeridos.dwc?.earliestPeriodOrLowestSystem).toBe('Cretácico');
+    expect(res.camposSugeridos.dwc?.stateProvince).toBe('Zulia');
+  });
 });
