@@ -1,6 +1,7 @@
 // src/db/backup.ts
 import JSZip from 'jszip';
-import { db, type BinarioArchivo, type RegistroAlmacenado } from './database';
+import { validarBorrador, type ErrorCampo } from '../schema/index.ts';
+import { db, type BinarioArchivo, type RegistroAlmacenado } from './database.ts';
 
 interface ManifiestoRespaldo {
   version: string;
@@ -54,8 +55,13 @@ export async function exportarRespaldoCompleto(): Promise<Blob> {
 export async function importarRespaldoCompleto(
   archivoZip: File | Blob,
   sobrescribir = false
-): Promise<{ registrosImportados: number; archivosImportados: number }> {
-  const { generarMiniatura } = await import('./fileUtils');
+): Promise<{
+  registrosImportados: number;
+  archivosImportados: number;
+  /** Registros del respaldo que no superan la validación (no se importan). */
+  rechazados: { id: string; errores: ErrorCampo[] }[];
+}> {
+  const { generarMiniatura } = await import('./fileUtils.ts');
   const zip = await JSZip.loadAsync(archivoZip);
 
   const archivoManifiesto = zip.file('respaldo_catalogo.json');
@@ -66,9 +72,20 @@ export async function importarRespaldoCompleto(
   const contenidoJson = await archivoManifiesto.async('string');
   const manifiesto: ManifiestoRespaldo = JSON.parse(contenidoJson);
 
+  // Validar cada registro: un respaldo puede venir de otra versión o haberse editado a mano.
+  const registrosValidos: RegistroAlmacenado[] = [];
+  const rechazados: { id: string; errores: ErrorCampo[] }[] = [];
+  for (const r of manifiesto.registros as unknown[]) {
+    const v = validarBorrador(r);
+    if (v.ok) registrosValidos.push(v.datos);
+    else rechazados.push({ id: String((r as { id?: unknown })?.id ?? '?'), errores: v.errores });
+  }
+  const idsValidos = new Set(registrosValidos.map((r) => r.id));
+
   const binariosARestaurar: BinarioArchivo[] = [];
 
   for (const meta of manifiesto.archivos) {
+    if (!idsValidos.has(meta.registroId)) continue;
     const entrada = zip.file(meta.rutaEnZip);
     if (!entrada) continue;
 
@@ -90,12 +107,13 @@ export async function importarRespaldoCompleto(
       await db.registros.clear();
       await db.binarios.clear();
     }
-    await db.registros.bulkPut(manifiesto.registros);
+    await db.registros.bulkPut(registrosValidos);
     await db.binarios.bulkPut(binariosARestaurar);
   });
 
   return {
-    registrosImportados: manifiesto.registros.length,
+    registrosImportados: registrosValidos.length,
     archivosImportados: binariosARestaurar.length,
+    rechazados,
   };
 }
