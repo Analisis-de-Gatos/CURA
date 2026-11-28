@@ -9,6 +9,7 @@ import { LICENCIAS } from '../derechos/licencias.ts';
 import { evaluarDerechos } from '../derechos/motor.ts';
 import type { Archivo } from '../nucleo/archivo.ts';
 import type { Registro } from '../perfiles/registro-perfiles.ts';
+import { nombreCanonico } from '../enlazado/diccionario.ts';
 
 export interface PaginaCommons {
   nombreArchivo: string;
@@ -36,7 +37,7 @@ function tituloPieza(r: Registro): string {
   switch (r.perfil) {
     case 'biologico':
     case 'paleontologico':
-      return r.dwc.scientificName ?? 'Espécimen';
+      return r.dwc.scientificName ? nombreCanonico(r.dwc.scientificName) : 'Espécimen';
     case 'geologico':
       return r.muestra.nombre ?? 'Muestra geológica';
     case 'cultural':

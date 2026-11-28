@@ -9,7 +9,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "schemas:json": "node scripts/generar-json-schema.ts"
+    "schemas:json": "node scripts/generar-json-schema.ts",
+    "exportar:ejemplos": "node scripts/exportar-ejemplos.ts",
+    "evaluar": "node scripts/evaluar-prueba-uso.ts"
   },
   "devEngines": {
     "runtime": {
@@ -19,6 +21,7 @@
     }
   },
   "dependencies": {
+    "jszip": "^3.10.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {

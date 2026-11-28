@@ -8,6 +8,7 @@
 import { LICENCIAS } from '../derechos/licencias.ts';
 import { rangoDeFecha, type Dimension } from '../comun/primitivos.ts';
 import type { Registro } from '../perfiles/registro-perfiles.ts';
+import { nombreCanonico } from '../enlazado/diccionario.ts';
 
 export const PROPIEDADES = {
   instanciaDe: 'P31',
@@ -118,7 +119,8 @@ function nombreVisible(r: Registro): string {
   switch (r.perfil) {
     case 'biologico':
     case 'paleontologico':
-      return r.dwc.scientificName ?? r.dwc.verbatimIdentification ?? 'Espécimen';
+      // Sin el autor del nombre: "Didelphis marsupialis", no "Didelphis marsupialis Linnaeus, 1758".
+      return r.dwc.scientificName ? nombreCanonico(r.dwc.scientificName) : (r.dwc.verbatimIdentification ?? 'Espécimen');
     case 'geologico':
       return r.muestra.nombre ?? 'Muestra geológica';
     case 'cultural':

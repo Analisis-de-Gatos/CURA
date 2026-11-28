@@ -1,0 +1,72 @@
+{
+  "$id": "clisi/diccionario-wikidata/0.1.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "descripcion": {
+      "type": "string"
+    },
+    "entradas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "taxon",
+              "lugar",
+              "material",
+              "tipoObjeto",
+              "persona",
+              "institucion",
+              "coleccion"
+            ]
+          },
+          "etiqueta": {
+            "type": "string",
+            "minLength": 1
+          },
+          "qid": {
+            "type": "string",
+            "pattern": "^Q[1-9]\\d*$"
+          },
+          "alias": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "nivel": {
+            "type": "string",
+            "enum": [
+              "pais",
+              "estado",
+              "municipio",
+              "ciudad",
+              "region",
+              "sitio"
+            ]
+          },
+          "verificado": {
+            "description": "Fecha en que se comprobó el QID en wikidata.org.",
+            "type": "string"
+          },
+          "nota": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tipo",
+          "etiqueta",
+          "qid"
+        ]
+      }
+    }
+  },
+  "required": [
+    "entradas"
+  ]
+}
