@@ -108,8 +108,8 @@ export default {
         code: body.code,
         code_verifier: body.code_verifier,
         redirect_uri: body.redirect_uri,
-        client_id: env.WIKIMEDIA_CLIENT_ID,
-        client_secret: env.WIKIMEDIA_CLIENT_SECRET,
+        client_id: (env.WIKIMEDIA_CLIENT_ID || '').trim(),
+        client_secret: (env.WIKIMEDIA_CLIENT_SECRET || '').trim(),
       });
 
       const resp = await fetch(WIKIMEDIA_TOKEN_URL, {
