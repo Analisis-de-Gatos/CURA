@@ -567,6 +567,12 @@
                 "nombre"
               ]
             },
+            "publicarProcedente": {
+              "default": false,
+              "title": "Publicar el nombre del donante o vendedor",
+              "description": "Marque solo si la persona o institución aceptó que su nombre aparezca. Por defecto el nombre se queda en el museo (protección de datos personales).",
+              "type": "boolean"
+            },
             "numeroIngreso": {
               "title": "Número de ingreso o acta",
               "type": "string"
@@ -1671,6 +1677,12 @@
               "required": [
                 "nombre"
               ]
+            },
+            "publicarProcedente": {
+              "default": false,
+              "title": "Publicar el nombre del donante o vendedor",
+              "description": "Marque solo si la persona o institución aceptó que su nombre aparezca. Por defecto el nombre se queda en el museo (protección de datos personales).",
+              "type": "boolean"
             },
             "numeroIngreso": {
               "title": "Número de ingreso o acta",
@@ -2857,6 +2869,12 @@
                 "nombre"
               ]
             },
+            "publicarProcedente": {
+              "default": false,
+              "title": "Publicar el nombre del donante o vendedor",
+              "description": "Marque solo si la persona o institución aceptó que su nombre aparezca. Por defecto el nombre se queda en el museo (protección de datos personales).",
+              "type": "boolean"
+            },
             "numeroIngreso": {
               "title": "Número de ingreso o acta",
               "type": "string"
@@ -3940,6 +3958,12 @@
               "required": [
                 "nombre"
               ]
+            },
+            "publicarProcedente": {
+              "default": false,
+              "title": "Publicar el nombre del donante o vendedor",
+              "description": "Marque solo si la persona o institución aceptó que su nombre aparezca. Por defecto el nombre se queda en el museo (protección de datos personales).",
+              "type": "boolean"
             },
             "numeroIngreso": {
               "title": "Número de ingreso o acta",

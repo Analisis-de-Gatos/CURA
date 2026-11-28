@@ -185,7 +185,7 @@ export function aElementoWikidata(r: Registro): ElementoWikidata {
   if (r.institucion?.wikidataQid) {
     declaraciones.push({ propiedad: PROPIEDADES.ubicacion, valor: { tipo: 'item', qid: r.institucion.wikidataQid } });
   }
-  if (r.ingreso?.forma === 'donacion' && r.ingreso.procedenteDe?.wikidataQid) {
+  if (r.ingreso?.forma === 'donacion' && r.ingreso.publicarProcedente && r.ingreso.procedenteDe?.wikidataQid) {
     declaraciones.push({ propiedad: PROPIEDADES.donadoPor, valor: { tipo: 'item', qid: r.ingreso.procedenteDe.wikidataQid } });
   }
 

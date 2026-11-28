@@ -123,7 +123,8 @@ export function aDublinCore(r: Registro, opciones: OpcionesDC = {}): Descripcion
   // Procedencia (historia de la pieza) y fuente de los datos
   if (r.ingreso) {
     const partes = [FORMA_INGRESO[r.ingreso.forma] ?? r.ingreso.forma];
-    if (r.ingreso.procedenteDe) partes.push(`de ${r.ingreso.procedenteDe.nombre}`);
+    // El nombre de un donante o vendedor particular solo se publica con su permiso.
+    if (r.ingreso.procedenteDe && r.ingreso.publicarProcedente) partes.push(`de ${r.ingreso.procedenteDe.nombre}`);
     if (r.ingreso.fecha ?? r.ingreso.fechaVerbatim) partes.push(`(${r.ingreso.fecha ?? r.ingreso.fechaVerbatim})`);
     agregar(dc, 'provenance', `Ingreso al museo: ${partes.join(' ')}.`);
     agregar(dc, 'dateAccepted', r.ingreso.fecha);

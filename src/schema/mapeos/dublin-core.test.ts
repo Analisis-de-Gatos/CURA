@@ -76,4 +76,11 @@ describe('Dublin Core', () => {
     const fila = aFilaDublinCoreCsv(aDublinCore(cargar('cultural-valido')));
     expect(fila['dcterms:medium']).toBe('latón||vidrio');
   });
+
+  it('no publica el nombre de un donante particular sin su permiso', () => {
+    const geo = cargar('geologico-valido');
+    expect(aDublinCore(geo).provenance?.[0]).not.toMatch(/Donante de ejemplo/);
+    const conPermiso = { ...geo, ingreso: { ...geo.ingreso!, publicarProcedente: true } };
+    expect(aDublinCore(conPermiso).provenance?.[0]).toMatch(/Donante de ejemplo/);
+  });
 });
