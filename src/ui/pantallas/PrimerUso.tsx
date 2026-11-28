@@ -119,15 +119,17 @@ export function PrimerUso({ configuracionActual }: { configuracionActual?: Confi
           ...(f.ciudad.trim() ? { ciudad: f.ciudad } : { ciudad: undefined }),
         },
         jurisdiccion: f.jurisdiccion,
-        colecciones: indices.map((i) => {
-          const c = f.colecciones[i]!;
-          return {
-            nombre: c.nombre,
-            codigo: c.codigo.trim(),
-            perfilPredeterminado: c.perfil,
-            ...(c.wikidataQid ? { wikidataQid: c.wikidataQid } : {}),
-          };
-        }),
+        colecciones: configuracionActual
+          ? configuracionActual.colecciones
+          : indices.map((i) => {
+              const c = f.colecciones[i]!;
+              return {
+                nombre: c.nombre,
+                codigo: c.codigo.trim(),
+                perfilPredeterminado: c.perfil,
+                ...(c.wikidataQid ? { wikidataQid: c.wikidataQid } : {}),
+              };
+            }),
         licencias: { ...(configuracionActual?.licencias ?? {}), fotos: f.licenciaFotos },
         cesionPersonal: {
           documentada: f.cesion,
@@ -267,78 +269,75 @@ export function PrimerUso({ configuracionActual }: { configuracionActual?: Confi
           </fieldset>
         </Tarjeta>
 
-        <Tarjeta className="space-y-4">
-          <h2 className="border-b border-borde pb-2.5 font-serif text-xl font-medium text-tinta">
-            Secciones del catálogo
-          </h2>
-          <p className="text-sm text-tinta-suave">
-            Agrupa piezas de un mismo tipo: colecciones biológicas, fósiles, minerales u obras de arte visual.
-          </p>
-          <ul className="space-y-3">
-            {f.colecciones.map((c, i) => (
-              <li key={i} className="space-y-3 rounded-md border border-borde bg-papel/65 p-4">
-                <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
-                  <Campo etiqueta="Nombre" error={errores[`colecciones.${i}.nombre`]}>
+        {!configuracionActual && (
+          <Tarjeta className="space-y-4">
+            <h2 className="border-b border-borde pb-2.5 font-serif text-xl font-medium text-tinta">
+              Secciones del catálogo
+            </h2>
+            <p className="text-sm text-tinta-suave">
+              Agrupa piezas de un mismo tipo: colecciones biológicas, fósiles, minerales u obras de arte visual.
+            </p>
+            <ul className="space-y-3">
+              {f.colecciones.map((c, i) => (
+                <li key={i} className="space-y-3 rounded-md border border-borde bg-papel/65 p-4">
+                  <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
+                    <Campo etiqueta="Nombre" error={errores[`colecciones.${i}.nombre`]}>
+                      {(p) => (
+                        <input
+                          {...p}
+                          className={CLASE_ENTRADA}
+                          placeholder="Ej. Herbario o Pintura Venezolana"
+                          value={c.nombre}
+                          onChange={(e) => cambiarColeccion(i, { nombre: e.target.value })}
+                        />
+                      )}
+                    </Campo>
+                    <Campo etiqueta="Siglas" error={errores[`colecciones.${i}.codigo`]}>
+                      {(p) => (
+                        <input
+                          {...p}
+                          className={`${CLASE_ENTRADA} font-mono uppercase`}
+                          placeholder="Ej. BOT"
+                          value={c.codigo}
+                          autoCapitalize="characters"
+                          onChange={(e) => cambiarColeccion(i, { codigo: e.target.value })}
+                        />
+                      )}
+                    </Campo>
+                  </div>
+                  <Campo etiqueta="Tipo de piezas (perfil)">
                     {(p) => (
-                      <input
+                      <select
                         {...p}
                         className={CLASE_ENTRADA}
-                        placeholder="Ej. Herbario o Pintura Venezolana"
-                        value={c.nombre}
-                        onChange={(e) => cambiarColeccion(i, { nombre: e.target.value })}
-                      />
+                        value={c.perfil}
+                        onChange={(e) => cambiarColeccion(i, { perfil: e.target.value as Perfil })}
+                      >
+                        {PERFILES.map((x) => (
+                          <option key={x} value={x}>
+                            {ETIQUETAS_PERFIL[x]}
+                          </option>
+                        ))}
+                      </select>
                     )}
                   </Campo>
-                  <Campo etiqueta="Siglas" error={errores[`colecciones.${i}.codigo`]}>
-                    {(p) => (
-                      <input
-                        {...p}
-                        className={`${CLASE_ENTRADA} font-mono uppercase`}
-                        placeholder="Ej. BOT"
-                        value={c.codigo}
-                        autoCapitalize="characters"
-                        onChange={(e) => cambiarColeccion(i, { codigo: e.target.value })}
-                      />
-                    )}
-                  </Campo>
-                </div>
-                <Campo etiqueta="Tipo de piezas (perfil)">
-                  {(p) => (
-                    <select
-                      {...p}
-                      className={CLASE_ENTRADA}
-                      value={c.perfil}
-                      onChange={(e) => cambiarColeccion(i, { perfil: e.target.value as Perfil })}
+                  {f.colecciones.length > 1 && (
+                    <Boton
+                      variante="enlacePeligro"
+                      className="min-h-9 text-xs"
+                      onClick={() => cambiar('colecciones', f.colecciones.filter((_, j) => j !== i))}
                     >
-                      {PERFILES.map((x) => (
-                        <option key={x} value={x}>
-                          {ETIQUETAS_PERFIL[x]}
-                        </option>
-                      ))}
-                    </select>
+                      Quitar esta colección
+                    </Boton>
                   )}
-                </Campo>
-                {f.colecciones.length > 1 && (
-                  <Boton
-                    variante="enlacePeligro"
-                    className="min-h-9 text-xs"
-                    onClick={() => cambiar('colecciones', f.colecciones.filter((_, j) => j !== i))}
-                  >
-                    Quitar esta colección
-                  </Boton>
-                )}
-              </li>
-            ))}
-          </ul>
-          <Boton variante="secundario" onClick={() => cambiar('colecciones', [...f.colecciones, FILA_VACIA])}>
-            + Añadir colección
-          </Boton>
-          {configuracionActual && (
-            <p className="text-xs text-tinta-suave">
-              Quitar una colección no borra sus piezas registradas: conservan el nombre y las siglas que tenían.
-            </p>
-          )}
-        </Tarjeta>
+                </li>
+              ))}
+            </ul>
+            <Boton variante="secundario" onClick={() => cambiar('colecciones', [...f.colecciones, FILA_VACIA])}>
+              + Añadir colección
+            </Boton>
+          </Tarjeta>
+        )}
 
         <Tarjeta className="space-y-3.5">
           <h2 className="border-b border-borde pb-2.5 font-serif text-xl font-medium text-tinta">
