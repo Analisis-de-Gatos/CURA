@@ -5,9 +5,9 @@
  *   light-dismiss con fallback Safari y animación de top-layer sin salir de la pantalla.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ETIQUETAS_ROL_ARCHIVO, type Archivo } from '../../schema/index.ts';
-import { obtenerOriginal } from '../../db/database.ts';
+import { ETIQUETAS_ROL_ARCHIVO, type Archivo, type Registro } from '../../schema/index.ts';
 import { Aviso, Boton, Tarjeta } from '../componentes/basicos.tsx';
+import { usePreviaArchivo } from '../previsualizacion.ts';
 import { CampoSeleccion, CampoSiNo, CampoTexto } from './campos.tsx';
 import { useEdicionActual } from './edicion.tsx';
 import { OPC_FORMA_INGRESO, OPC_FUENTE, OPC_METODO } from './opciones.ts';
@@ -90,7 +90,7 @@ export function PasoFicha() {
             )}
 
             {fichaSeleccionada && (
-              <PanelFichaPrevia archivo={fichaSeleccionada} onAmpliar={() => setVisorArchivo(fichaSeleccionada)} />
+              <PanelFichaPrevia archivo={fichaSeleccionada} registro={r} onAmpliar={() => setVisorArchivo(fichaSeleccionada)} />
             )}
           </aside>
         ) : (
@@ -163,28 +163,21 @@ export function PasoFicha() {
         </div>
       </div>
 
-      <VisorFichaModal archivo={visorArchivo} onCerrar={() => setVisorArchivo(null)} />
+      <VisorFichaModal archivo={visorArchivo} registro={r} onCerrar={() => setVisorArchivo(null)} />
     </div>
   );
 }
 
-export function PanelFichaPrevia({ archivo, onAmpliar }: { archivo: Archivo; onAmpliar: () => void }) {
-  const [url, setUrl] = useState<string>();
-
-  useEffect(() => {
-    let creada: string | undefined;
-    let vigente = true;
-    void obtenerOriginal(archivo.id).then((b) => {
-      if (b && vigente) {
-        creada = URL.createObjectURL(b);
-        setUrl(creada);
-      }
-    });
-    return () => {
-      vigente = false;
-      if (creada) URL.revokeObjectURL(creada);
-    };
-  }, [archivo.id]);
+export function PanelFichaPrevia({
+  archivo,
+  registro,
+  onAmpliar,
+}: {
+  archivo: Archivo;
+  registro?: Registro;
+  onAmpliar: () => void;
+}) {
+  const previa = usePreviaArchivo(archivo, registro, { altaResolucion: true });
 
   return (
     <div className="ficha-gabinete overflow-hidden rounded-lg">
@@ -195,24 +188,27 @@ export function PanelFichaPrevia({ archivo, onAmpliar }: { archivo: Archivo; onA
           </p>
           <p className="truncate font-mono text-xs text-tinta-suave">{archivo.nombreOriginal}</p>
         </div>
-        <Boton variante="secundario" className="min-h-9 shrink-0 px-3 text-xs" onClick={onAmpliar} disabled={!url}>
+        <Boton variante="secundario" className="min-h-9 shrink-0 px-3 text-xs" onClick={onAmpliar} disabled={!previa.url}>
           Ampliar ficha
         </Boton>
       </div>
 
-      {url ? (
+      {previa.url ? (
         <button
           type="button"
           onClick={onAmpliar}
           className="group relative block w-full cursor-zoom-in bg-archivo/40 text-left focus-visible:outline-offset-[-3px]"
         >
           <img
-            src={url}
+            src={previa.url}
             alt={`Ficha física: ${archivo.nombreOriginal}`}
-            className="max-h-[48vh] w-full object-contain lg:max-h-[62vh]"
+            onError={previa.marcarError}
+            className="max-h-[48dvh] w-full object-contain lg:max-h-[62dvh]"
           />
           <span className="block border-t border-borde bg-marfil px-3 py-2 text-center font-mono text-[11px] text-tinta-suave transition-colors group-hover:text-herbario">
-            Toca la ficha para abrir el visor con zoom (sin salir de esta pantalla)
+            {previa.esSimulada
+              ? 'Ficha de referencia de prueba · Toca para ampliar con zoom'
+              : 'Toca la ficha para abrir el visor con zoom (sin salir de esta pantalla)'}
           </span>
         </button>
       ) : (
@@ -226,29 +222,21 @@ export function PanelFichaPrevia({ archivo, onAmpliar }: { archivo: Archivo; onA
 
 const NIVELES_ZOOM = [1, 1.75, 2.5] as const;
 
-export function VisorFichaModal({ archivo, onCerrar }: { archivo: Archivo | null; onCerrar: () => void }) {
+export function VisorFichaModal({
+  archivo,
+  registro,
+  onCerrar,
+}: {
+  archivo: Archivo | null;
+  registro?: Registro;
+  onCerrar: () => void;
+}) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [url, setUrl] = useState<string>();
+  const previa = usePreviaArchivo(archivo ?? undefined, registro, { altaResolucion: true });
   const [zoom, setZoom] = useState<number>(1);
 
   useEffect(() => {
-    if (!archivo) {
-      setUrl(undefined);
-      return;
-    }
-    setZoom(1);
-    let creada: string | undefined;
-    let vigente = true;
-    void obtenerOriginal(archivo.id).then((b) => {
-      if (b && vigente) {
-        creada = URL.createObjectURL(b);
-        setUrl(creada);
-      }
-    });
-    return () => {
-      vigente = false;
-      if (creada) URL.revokeObjectURL(creada);
-    };
+    if (archivo) setZoom(1);
   }, [archivo]);
 
   const pedirCierre = useCallback(() => {
@@ -352,11 +340,12 @@ export function VisorFichaModal({ archivo, onCerrar }: { archivo: Archivo | null
 
           {/* Lienzo desplazable para inspeccionar caligrafía (sin animar width para evitar layout thrashing) */}
           <div className="flex-1 overflow-auto overscroll-contain bg-[#0D1E24] p-4">
-            {url ? (
+            {previa.url ? (
               <div className="grid min-h-full place-items-center">
                 <img
-                  src={url}
+                  src={previa.url}
                   alt={`Ficha física ampliada: ${archivo.nombreOriginal}`}
+                  onError={previa.marcarError}
                   style={{ width: `${zoom * 100}%`, maxWidth: zoom === 1 ? '100%' : 'none' }}
                   className="rounded border border-papel/10 object-contain"
                 />

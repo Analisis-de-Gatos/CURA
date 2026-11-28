@@ -91,11 +91,19 @@ html[data-letra-grande="true"] {
     caret-color: var(--color-herbario);
     scrollbar-color: rgba(20, 45, 53, 0.28) transparent;
     scrollbar-width: thin;
+    scroll-padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  @media (min-width: 640px) {
+    html {
+      scroll-padding-bottom: 1.5rem;
+    }
   }
 
   body {
     font-size: calc(1rem * var(--escala-ui));
     line-height: 1.55;
+    overflow-wrap: break-word;
     background-color: var(--color-papel);
     /* Papel cuadriculado de ficha archival + baño suave de luz cálida cenital */
     background-image:
@@ -117,6 +125,10 @@ html[data-letra-grande="true"] {
   h2,
   h3 {
     text-wrap: balance;
+  }
+
+  fieldset {
+    min-inline-size: 0;
   }
 
   button,
@@ -468,15 +480,15 @@ html[data-letra-grande="true"] {
 }
 
 .animar-paso {
-  animation: pasoEntrar 190ms var(--ease-out) both;
+  animation: pasoEntrar 190ms var(--ease-out) backwards;
 }
 
 .animar-paso-adelante {
-  animation: pasoAdelante 190ms var(--ease-out) both;
+  animation: pasoAdelante 190ms var(--ease-out) backwards;
 }
 
 .animar-paso-atras {
-  animation: pasoAtras 190ms var(--ease-out) both;
+  animation: pasoAtras 190ms var(--ease-out) backwards;
 }
 
 .animar-veredicto {

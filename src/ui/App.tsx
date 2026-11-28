@@ -143,7 +143,7 @@ export function App() {
   const debeAceptarTerminos = !fechaTerminos;
 
   return (
-    <div className="min-h-dvh overflow-x-clip pb-24 sm:pb-14">
+    <div className="min-h-dvh overflow-x-clip pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] sm:pb-12">
       <header className="cabecera-gabinete sticky top-0 z-20 border-b border-papel/15 text-papel">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
           <a href="#/inicio" className="group flex min-w-0 flex-1 items-center gap-3 focus-visible:rounded-lg">
@@ -234,7 +234,7 @@ export function App() {
         )}
       </header>
 
-      <main className={`mx-auto ${anchoContenido} px-4 py-6 transition-[max-width] duration-200 sm:px-6 sm:py-8`}>
+      <main className={`mx-auto min-w-0 ${anchoContenido} px-4 py-6 transition-[max-width] duration-200 sm:px-6 sm:py-8`}>
         <div key={clavePantalla(ruta)} className="animar-paso">
           {!config ? (
             <PrimerUso />

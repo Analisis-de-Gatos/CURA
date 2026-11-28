@@ -3,9 +3,9 @@
  * Superficies con profundidad física, botones táctiles (scale 0.97 al pulsar),
  * áreas táctiles >= 44px y cero ruido visual (sin emojis ni kickers decorativos).
  */
-import { useEffect, useId, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
-import type { EstadoRevision, Registro } from '../../schema/index.ts';
-import { obtenerMiniatura } from '../../db/database.ts';
+import { useId, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import type { Archivo, EstadoRevision, Registro } from '../../schema/index.ts';
+import { usePreviaArchivo } from '../previsualizacion.ts';
 import { ESTILO_SIGLA_PERFIL, ETIQUETAS_ESTADO, SIGLA_PERFIL, humanizarErrorCampo } from '../utilidades.ts';
 
 type VarianteBoton = 'principal' | 'secundario' | 'peligro' | 'enlace' | 'enlacePeligro';
@@ -188,36 +188,19 @@ export function SelloPerfil({ perfil, tamano = 'md' }: { perfil: Registro['perfi
  * Prioriza la fotografía real sobre las siglas de perfil; si no hay foto, muestra el sello curatorial.
  */
 export function MiniaturaPieza({
-  archivoId,
+  archivo,
+  registro,
   perfil,
   tamano = 'md',
   conSigla = false,
 }: {
-  archivoId?: string;
+  archivo?: Archivo;
+  registro?: Registro;
   perfil: Registro['perfil'];
   tamano?: 'sm' | 'md' | 'lg';
   conSigla?: boolean;
 }) {
-  const [url, setUrl] = useState<string>();
-
-  useEffect(() => {
-    let vigente = true;
-    let creada: string | undefined;
-    if (archivoId) {
-      void obtenerMiniatura(archivoId).then((blob) => {
-        if (blob && vigente) {
-          creada = URL.createObjectURL(blob);
-          setUrl(creada);
-        }
-      });
-    } else {
-      setUrl(undefined);
-    }
-    return () => {
-      vigente = false;
-      if (creada) URL.revokeObjectURL(creada);
-    };
-  }, [archivoId]);
+  const previa = usePreviaArchivo(archivo, registro);
 
   const dimCaja =
     tamano === 'lg'
@@ -226,7 +209,7 @@ export function MiniaturaPieza({
         ? 'size-11 rounded-lg'
         : 'size-14 rounded-xl';
 
-  if (!url) {
+  if (!previa.url) {
     return <SelloPerfil perfil={perfil} tamano={tamano === 'sm' ? 'md' : 'lg'} />;
   }
 
@@ -234,7 +217,13 @@ export function MiniaturaPieza({
     <span
       className={`relative block shrink-0 overflow-clip border border-borde/80 bg-[#121D22] shadow-[0_2px_8px_-3px_rgba(14,34,41,0.28)] ${dimCaja}`}
     >
-      <img src={url} alt="" className="block size-full object-cover" />
+      <img
+        src={previa.url}
+        alt=""
+        loading="lazy"
+        onError={previa.marcarError}
+        className="block size-full object-cover"
+      />
       {conSigla && (
         <span
           aria-hidden

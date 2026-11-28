@@ -426,7 +426,8 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
                   />
                   <div className="flex min-w-0 items-center gap-3">
                     <MiniaturaPieza
-                      archivoId={r.archivos.find((a) => a.rol === 'especimen')?.id ?? r.archivos[0]?.id}
+                      archivo={r.archivos.find((a) => a.rol === 'especimen') ?? r.archivos[0]}
+                      registro={r}
                       perfil={r.perfil}
                       tamano="sm"
                       conSigla
