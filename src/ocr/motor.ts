@@ -10,8 +10,16 @@
  */
 import type { MotorOcr, OpcionesMotorOcr, SalidaMotorOcr } from './tipos.ts';
 
-/** Modelo liviano `tessdata_fast` (Tesseract.js lo cachea en IndexedDB tras la primera descarga). */
-const RUTA_TESSDATA_FAST = 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/spa/4.0.0_fast';
+/**
+ * Resuelve la carpeta local `./tesseract` donde vive `spa.traineddata.gz` (~1.1 MB, `tessdata_fast`),
+ * funcionando tanto en localhost como en la subruta de GitHub Pages sin depender de CDN externo.
+ */
+function rutaTessdataLocal(): string {
+  if (typeof window !== 'undefined' && window.location?.href) {
+    return new URL('./tesseract', window.location.href).href.replace(/\/$/, '');
+  }
+  return 'https://tessdata.projectnaptha.com/4.0.0_fast';
+}
 
 const ESTADOS_ES: Record<string, string> = {
   'loading tesseract core': 'Cargando motor de lectura…',
@@ -75,7 +83,13 @@ export function crearMotorTesseract(): MotorOcr {
 
       try {
         worker = await createWorker(idioma, 1, {
-          langPath: idioma === 'spa' ? RUTA_TESSDATA_FAST : undefined,
+          langPath: idioma === 'spa' ? rutaTessdataLocal() : undefined,
+          gzip: true,
+          errorHandler: (err: unknown) => {
+            // Evita que un error interno del worker quede colgado en silencio.
+            if (worker) void worker.terminate().catch(() => undefined);
+            throw err instanceof Error ? err : new Error(String(err));
+          },
           logger: (m: { status?: string; progress?: number }) => {
             if (signal?.aborted) return;
             const pct = typeof m.progress === 'number' ? Math.max(8, Math.min(99, Math.round(m.progress * 100))) : 15;
