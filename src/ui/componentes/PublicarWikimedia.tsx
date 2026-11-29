@@ -105,11 +105,14 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
 
   useEffect(() => {
     const actualizarRed = () => setEnLinea(navigator.onLine);
+    const alMostrarPagina = () => setConectando(false);
     window.addEventListener('online', actualizarRed);
     window.addEventListener('offline', actualizarRed);
+    window.addEventListener('pageshow', alMostrarPagina);
     return () => {
       window.removeEventListener('online', actualizarRed);
       window.removeEventListener('offline', actualizarRed);
+      window.removeEventListener('pageshow', alMostrarPagina);
     };
   }, []);
 
@@ -139,7 +142,9 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
   }, [aprobadas]);
 
   const infoEntorno = ENTORNOS_WIKIMEDIA[entorno];
-  const sesionValida = Boolean(sesion) && sesion?.entorno === entorno;
+  // El token OAuth 2.0 de Meta-Wiki (applicable_project: *) sirve tanto en Sitio de pruebas como en Publicación real.
+  const sesionValida = Boolean(sesion);
+  const sesionActiva: SesionWikimedia | null = sesion ? { ...sesion, entorno } : null;
   const requiereConfirmacionPublica = entorno === 'produccion';
 
   // Comprobar si la cuenta global de Wikimedia ya tiene perfil local creado en los wikis destino (SUL CentralAuth)
@@ -295,7 +300,7 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
     setProgresoLote({ actual: 0, total: piezasMarcadas.length });
     try {
       const diccionario = diccionarioIncluido();
-      const cliente = crearClienteWikimediaReal(sesion!);
+      const cliente = crearClienteWikimediaReal(sesionActiva!);
 
       const nuevosTrabajos: TrabajoPublicacion[] = [];
       for (const item of piezasMarcadas) {
@@ -339,7 +344,7 @@ export function PublicarWikimedia({ aprobadas, avisoOAuth, onDescartarAvisoOAuth
     setProgresoLote({ actual: 0, total: lista.length });
     try {
       const diccionario = diccionarioIncluido();
-      const cliente = crearClienteWikimediaReal(sesion!);
+      const cliente = crearClienteWikimediaReal(sesionActiva!);
       for (let i = 0; i < lista.length; i++) {
         setProgresoLote({ actual: i + 1, total: lista.length });
         await ejecutarTrabajoPublicacion(lista[i]!, cliente, {
