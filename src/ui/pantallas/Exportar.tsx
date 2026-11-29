@@ -5,7 +5,7 @@
  *   Incluye piezas aprobadas y también las ya publicadas en Wikimedia para descargar antes o después de subir.
  */
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { evaluarPublicacion } from '../../schema/index.ts';
 import { listarRegistros } from '../../db/database.ts';
 import { descargarBlob, generarPaqueteExportacion, type ResultadoExportacion } from '../../export/zipBuilder.ts';
@@ -24,9 +24,13 @@ export function Exportar({
   onDescartarAvisoOAuth?: () => void;
 }) {
   const todosRegistros = useLiveQuery(() => listarRegistros(), []);
-  const aprobadas = todosRegistros?.filter((r) => r.revision.estado === 'aprobado');
-  const exportablesZip = todosRegistros?.filter(
-    (r) => r.revision.estado === 'aprobado' || r.revision.estado === 'exportado',
+  const aprobadas = useMemo(
+    () => todosRegistros?.filter((r) => r.revision.estado === 'aprobado'),
+    [todosRegistros],
+  );
+  const exportablesZip = useMemo(
+    () => todosRegistros?.filter((r) => r.revision.estado === 'aprobado' || r.revision.estado === 'exportado'),
+    [todosRegistros],
   );
 
   const [modo, setModo] = useState<'zip' | 'wikimedia'>(() => (avisoOAuth ? 'wikimedia' : 'wikimedia'));
@@ -43,10 +47,13 @@ export function Exportar({
     if (!exportablesZip) return;
     setSeleccionadas((prev) => {
       const next: Record<string, boolean> = {};
+      let cambio = Object.keys(prev).length !== exportablesZip.length;
       for (const r of exportablesZip) {
-        next[r.id] = prev[r.id] ?? true;
+        const val = prev[r.id] ?? true;
+        next[r.id] = val;
+        if (prev[r.id] !== val) cambio = true;
       }
-      return next;
+      return cambio ? next : prev;
     });
   }, [exportablesZip]);
 
@@ -97,10 +104,11 @@ export function Exportar({
       </Encabezado>
 
       {/* Selector de modalidad: Subida directa Wikimedia vs Paquete ZIP para otras páginas/respaldo */}
-      <nav aria-label="Modalidad de exportación" className="bandeja-gabinete grid grid-cols-2 gap-1.5 rounded-xl p-1.5">
+      <div role="tablist" aria-label="Modalidad de exportación" className="bandeja-gabinete grid grid-cols-2 gap-1.5 rounded-xl p-1.5">
         <button
           type="button"
-          aria-pressed={modo === 'wikimedia'}
+          role="tab"
+          aria-selected={modo === 'wikimedia'}
           onClick={() => setModo('wikimedia')}
           className={`min-h-12 cursor-pointer rounded-lg px-3.5 text-sm font-semibold transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.98] ${
             modo === 'wikimedia'
@@ -112,7 +120,8 @@ export function Exportar({
         </button>
         <button
           type="button"
-          aria-pressed={modo === 'zip'}
+          role="tab"
+          aria-selected={modo === 'zip'}
           onClick={() => setModo('zip')}
           className={`min-h-12 cursor-pointer rounded-lg px-3.5 text-sm font-semibold transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.98] ${
             modo === 'zip'
@@ -122,7 +131,7 @@ export function Exportar({
         >
           Descargar .zip (respaldo y otras páginas)
         </button>
-      </nav>
+      </div>
 
       {/* Siempre montamos PublicarWikimedia en su pestaña para no perder la lista de verificación al terminar de subir */}
       {aprobadas && modo === 'wikimedia' && (

@@ -68,15 +68,28 @@ export async function importarRespaldoCompleto(
   configuracionRestaurada: boolean;
 }> {
   const { generarMiniatura } = await import('./fileUtils.ts');
-  const zip = await JSZip.loadAsync(archivoZip);
+  let zip: JSZip;
+  try {
+    zip = await JSZip.loadAsync(archivoZip);
+  } catch {
+    throw new Error('El archivo seleccionado no es un respaldo .zip válido o está dañado.');
+  }
 
   const archivoManifiesto = zip.file('respaldo_catalogo.json');
   if (!archivoManifiesto) {
-    throw new Error('El archivo ZIP no contiene respaldo_catalogo.json válido.');
+    throw new Error('El archivo .zip no parece ser un respaldo de CURA (falta respaldo_catalogo.json).');
   }
 
-  const contenidoJson = await archivoManifiesto.async('string');
-  const manifiesto: ManifiestoRespaldo = JSON.parse(contenidoJson);
+  let manifiesto: ManifiestoRespaldo;
+  try {
+    const contenidoJson = await archivoManifiesto.async('string');
+    manifiesto = JSON.parse(contenidoJson) as ManifiestoRespaldo;
+    if (!manifiesto || !Array.isArray(manifiesto.registros) || !Array.isArray(manifiesto.archivos)) {
+      throw new Error('Estructura incompleta');
+    }
+  } catch {
+    throw new Error('El archivo de respaldo está dañado o tiene un formato irreconocible.');
+  }
 
   // Validar cada registro: un respaldo puede venir de otra versión o haberse editado a mano.
   const registrosValidos: RegistroAlmacenado[] = [];

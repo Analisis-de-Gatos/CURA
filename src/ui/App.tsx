@@ -261,7 +261,7 @@ export function App() {
       </header>
 
       <main className={`mx-auto min-w-0 ${anchoContenido} px-4 py-6 transition-[max-width] duration-200 sm:px-6 sm:py-8`}>
-        <div key={clavePantalla(ruta)} className="animar-paso">
+        <div key={clavePantalla(ruta)} className="animar-paso min-w-0">
           {!config ? (
             <PrimerUso />
           ) : (

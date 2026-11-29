@@ -76,6 +76,7 @@
     background-color: var(--color-papel);
     color: var(--color-tinta);
     font-family: var(--font-sans);
+    overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
     -webkit-font-smoothing: antialiased;
@@ -96,6 +97,7 @@
   body {
     font-size: calc(1rem * var(--escala-ui));
     line-height: 1.55;
+    overflow-x: clip;
     overflow-wrap: break-word;
     background-color: var(--color-papel);
     /* Papel cuadriculado de ficha archival + baño suave de luz cálida cenital */

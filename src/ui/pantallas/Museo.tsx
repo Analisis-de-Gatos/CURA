@@ -9,6 +9,7 @@ import { exportarRespaldoCompleto } from '../../db/backup.ts';
 import { eliminarRegistro, guardarConfiguracionMuseo, listarRegistros } from '../../db/database.ts';
 import { descargarBlob } from '../../export/zipBuilder.ts';
 import { Aviso, Boton, Encabezado, Tarjeta } from '../componentes/basicos.tsx';
+import { ModalNuevaColeccion } from '../componentes/ModalNuevaColeccion.tsx';
 import { CargarMuestras } from '../componentes/Muestras.tsx';
 import { RestaurarRespaldo } from '../componentes/RestaurarRespaldo.tsx';
 import { solicitarInstalacionPwa, useInstalacionPwa } from '../pwa-instalacion.ts';
@@ -51,6 +52,7 @@ export function Museo({ config }: { config: ConfiguracionMuseo }) {
 function ColeccionesMuseo({ config }: { config: ConfiguracionMuseo }) {
   const registros = useLiveQuery(() => listarRegistros(), [], []);
   const [confirmandoCodigo, setConfirmandoCodigo] = useState<string | null>(null);
+  const [modalNuevaAbierto, setModalNuevaAbierto] = useState(false);
   const [eliminando, setEliminando] = useState(false);
   const [mensaje, setMensaje] = useState<{ tipo: 'exito' | 'error'; texto: string }>();
 
@@ -103,19 +105,31 @@ function ColeccionesMuseo({ config }: { config: ConfiguracionMuseo }) {
   return (
     <Tarjeta className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-borde pb-2.5">
-        <h2 className="font-serif text-xl font-medium text-tinta">Colecciones del museo</h2>
-        <span className="rounded-full border border-borde bg-papel px-2.5 py-0.5 font-mono text-[11px] font-semibold text-tinta-suave">
-          {config.colecciones.length} {config.colecciones.length === 1 ? 'colección' : 'colecciones'}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="font-serif text-xl font-medium text-tinta">Colecciones del museo</h2>
+          <span className="rounded-full border border-borde bg-papel px-2.5 py-0.5 font-mono text-[11px] font-semibold text-tinta-suave">
+            {config.colecciones.length} {config.colecciones.length === 1 ? 'colección' : 'colecciones'}
+          </span>
+        </div>
+        <Boton
+          variante="secundario"
+          className="min-h-10 px-3.5 text-xs"
+          onClick={() => {
+            setMensaje(undefined);
+            setModalNuevaAbierto(true);
+          }}
+        >
+          + Nueva colección
+        </Boton>
       </div>
 
       <p className="text-sm leading-relaxed text-tinta-suave">
-        Puedes quitar colecciones que ya no uses. Si tienen piezas registradas, podrás elegir entre <strong className="text-tinta">conservarlas</strong> o <strong className="text-tinta">borrarlas</strong> junto con la colección.
+        Añade nuevas colecciones o quita las que ya no uses. Al quitar una con piezas registradas, podrás elegir entre <strong className="text-tinta">conservarlas</strong> o <strong className="text-tinta">borrarlas</strong> junto con la colección.
       </p>
 
       {config.colecciones.length === 0 ? (
         <p className="rounded-lg border border-dashed border-borde bg-papel/60 px-4 py-3 text-sm text-tinta-suave">
-          No hay colecciones configuradas en este museo. Puedes crear una desde el catálogo de piezas.
+          No hay colecciones configuradas en este museo todavía. Pulsa «+ Nueva colección» para crear la primera.
         </p>
       ) : (
         <ul className="space-y-2.5">
@@ -208,6 +222,19 @@ function ColeccionesMuseo({ config }: { config: ConfiguracionMuseo }) {
       )}
 
       {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
+
+      <ModalNuevaColeccion
+        abierto={modalNuevaAbierto}
+        config={config}
+        onCerrar={() => setModalNuevaAbierto(false)}
+        onCreada={(nueva) => {
+          setModalNuevaAbierto(false);
+          setMensaje({
+            tipo: 'exito',
+            texto: `Colección «${nueva.nombre}» (${nueva.codigo}) añadida al museo.`,
+          });
+        }}
+      />
     </Tarjeta>
   );
 }

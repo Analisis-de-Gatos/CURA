@@ -22,29 +22,29 @@ export function useEnLinea(): boolean {
 
 export function IndicadorConexion() {
   const enLinea = useEnLinea();
-  const etiqueta = enLinea ? 'En línea' : 'Desconectado';
+  const etiqueta = enLinea ? 'En línea' : 'Sin conexión';
 
   return (
     <span
-      tabIndex={0}
       role="status"
       aria-label={etiqueta}
       title={etiqueta}
-      className={`group relative inline-flex size-8 shrink-0 cursor-default items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 ${
-        enLinea ? 'focus-visible:outline-emerald-400' : 'focus-visible:outline-amber-400'
-      }`}
+      className="group relative inline-flex h-8 shrink-0 cursor-default select-none items-center justify-center gap-1.5 rounded-full border border-papel/15 bg-papel/8 px-2.5 sm:px-3"
     >
       <span
         aria-hidden
         className={
           enLinea
-            ? 'punto-en-linea inline-flex size-2.5 rounded-full bg-emerald-400'
-            : 'inline-flex size-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.72)]'
+            ? 'punto-en-linea inline-flex size-2.5 shrink-0 rounded-full bg-emerald-400'
+            : 'inline-flex size-2.5 shrink-0 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.72)]'
         }
       />
+      <span aria-hidden className="hidden font-mono text-[11px] font-medium text-papel/90 sm:inline">
+        {etiqueta}
+      </span>
       <span
         aria-hidden
-        className="pointer-events-none absolute top-full right-0 z-30 mt-2 translate-y-0.5 whitespace-nowrap rounded-md border border-papel/20 bg-tinta px-2.5 py-1 font-mono text-[11px] font-medium text-papel opacity-0 shadow-lg transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
+        className="pointer-events-none absolute top-full right-0 z-30 mt-2 translate-y-0.5 whitespace-nowrap rounded-md border border-papel/20 bg-tinta px-2.5 py-1 font-mono text-[11px] font-medium text-papel opacity-0 shadow-lg transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100 sm:hidden"
       >
         {etiqueta}
       </span>

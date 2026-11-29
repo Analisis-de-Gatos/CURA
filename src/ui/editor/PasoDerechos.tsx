@@ -3,7 +3,7 @@
  * Cada archivo se evalúa según la ley del país del museo (VE 60 años / MX 100 años)
  * y muestra con claridad si entra al paquete ZIP o queda restringido solo en local.
  */
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import {
   ETIQUETAS_ROL_ARCHIVO,
   LICENCIAS,
@@ -210,6 +210,8 @@ function AsistenteImagen({
   const ev = evaluarDerechos(entrada, { sensibilidad: e.registro.sensibilidad });
   const [elegida, setElegida] = useState<LicenciaId | undefined>(a.licencia?.id);
   const [persona, setPersona] = useState(() => localStorage.getItem('persona') ?? '');
+  const [abierta, setAbierta] = useState(abiertaInicial);
+  const panelId = useId();
   const seleccion: LicenciaId = elegida && ev.licenciasPermitidas.includes(elegida) ? elegida : ev.recomendada;
 
   function responder(cambio: Partial<Entrada>) {
@@ -262,11 +264,19 @@ function AsistenteImagen({
       };
 
   return (
-    <details open={abiertaInicial} className="acordeon-gabinete ficha-gabinete group overflow-hidden rounded-lg">
-      <summary className="flex min-w-0 cursor-pointer items-center gap-3 p-3.5 transition-colors hover:bg-archivo/50 sm:gap-3.5 sm:p-4">
+    <div className="ficha-gabinete overflow-hidden rounded-lg">
+      <button
+        type="button"
+        aria-expanded={abierta}
+        aria-controls={panelId}
+        onClick={() => setAbierta((v) => !v)}
+        className="flex w-full min-w-0 cursor-pointer items-center gap-3 p-3.5 text-left !transform-none transition-colors hover:bg-archivo/50 sm:gap-3.5 sm:p-4"
+      >
         <span
           aria-hidden
-          className="inline-grid size-5 shrink-0 place-items-center font-mono text-xs text-herbario transition-transform duration-200 group-open:rotate-90"
+          className={`inline-grid size-5 shrink-0 place-items-center font-mono text-xs text-herbario transition-transform duration-200 ${
+            abierta ? 'rotate-90' : ''
+          }`}
         >
           ›
         </span>
@@ -286,15 +296,13 @@ function AsistenteImagen({
             </span>
           </div>
         </div>
-        <span className="hidden shrink-0 font-mono text-[11px] font-medium text-tinta-suave group-open:hidden sm:inline">
-          Revisar
+        <span className={`hidden shrink-0 font-mono text-[11px] font-medium sm:inline ${abierta ? 'text-herbario' : 'text-tinta-suave'}`}>
+          {abierta ? 'Contraer' : 'Revisar'}
         </span>
-        <span className="hidden shrink-0 font-mono text-[11px] font-medium text-herbario group-open:sm:inline">
-          Contraer
-        </span>
-      </summary>
+      </button>
 
-      <div className="min-w-0 space-y-6 border-t border-borde p-4 sm:p-5">
+      {abierta && (
+      <div id={panelId} className="min-w-0 space-y-6 border-t border-borde p-4 sm:p-5">
         <Pregunta numero="01" titulo="¿Qué se ve en la imagen?">
           <Opciones
             nombre={`contenido-${a.id}`}
@@ -568,6 +576,7 @@ function AsistenteImagen({
           )}
         </div>
       </div>
-    </details>
+      )}
+    </div>
   );
 }

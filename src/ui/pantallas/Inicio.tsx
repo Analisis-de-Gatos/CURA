@@ -4,7 +4,7 @@
  * y cuadrícula de fichas elevadas (3 columnas en escritorio, 2 en tableta, 1 en móvil).
  */
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useDeferredValue, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { useDeferredValue, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   ESTADOS_REVISION,
   ETIQUETAS_PERFIL,
@@ -14,10 +14,9 @@ import {
   type Archivo,
   type ConfiguracionMuseo,
   type EstadoRevision,
-  type Perfil,
   type Registro,
 } from '../../schema/index.ts';
-import { ErrorValidacion, guardarConfiguracionMuseo, guardarRegistro, listarRegistros } from '../../db/database.ts';
+import { guardarRegistro, listarRegistros } from '../../db/database.ts';
 import {
   Aviso,
   Boton,
@@ -25,7 +24,9 @@ import {
   Campo,
   EtiquetaEstado,
 } from '../componentes/basicos.tsx';
+import { ModalNuevaColeccion } from '../componentes/ModalNuevaColeccion.tsx';
 import { CargarMuestras } from '../componentes/Muestras.tsx';
+import { marcarBorradorRecienCreado } from '../editor/edicion.tsx';
 import { usePreviaArchivo } from '../previsualizacion.ts';
 import {
   CRITERIOS_INICIALES,
@@ -193,6 +194,7 @@ export function Inicio({ config }: { config: ConfiguracionMuseo }) {
         coleccionCodigo ? { coleccion: coleccionCodigo } : { perfil: 'biologico' },
       );
       const id = await guardarRegistro(registro);
+      marcarBorradorRecienCreado(id);
       navegar({ pantalla: 'pieza', id, paso: 'fotos' });
     } catch (e) {
       setErrorCreacion(e instanceof Error ? e.message : 'No se pudo crear la pieza.');
@@ -236,7 +238,9 @@ export function Inicio({ config }: { config: ConfiguracionMuseo }) {
             </p>
             {config.colecciones.length === 0 && (
               <p className="pt-0.5 text-xs text-papel/75">
-                Sin colecciones configuradas: crea una aquí mismo o usa el perfil predeterminado.
+                {otrasColecciones.length > 0
+                  ? 'Colecciones detectadas en las piezas cargadas; puedes crear las propias del museo aquí mismo.'
+                  : 'Sin colecciones configuradas: crea una aquí mismo o usa el perfil predeterminado.'}
               </p>
             )}
           </div>
@@ -286,28 +290,20 @@ export function Inicio({ config }: { config: ConfiguracionMuseo }) {
 
       {total > 0 && (
         <section aria-label="Filtrar y buscar en el catálogo" className="ficha-gabinete space-y-3 rounded-2xl p-3 sm:p-4">
-{/* Pestañas de estado editorial: resumen y filtro principal */}
-          <div className="relative">
-            <nav
-              aria-label="Filtrar por estado"
-              className="bandeja-gabinete barra-estados-scroll flex gap-1 rounded-xl p-1 pb-2 sm:pb-1"
-            >
-              <ChipFiltro activo={criterios.estado === 'todas'} onClick={() => actualizar('estado', 'todas')}>
-                Todas <span className="ml-1 tabular-nums opacity-70">{baseSinEstado.length}</span>
+          {/* Pestañas de estado editorial: resumen y filtro principal (en rejilla limpia en móvil, barra única en escritorio) */}
+          <nav
+            aria-label="Filtrar por estado"
+            className="bandeja-gabinete grid grid-cols-2 gap-1 rounded-xl p-1 min-[360px]:grid-cols-3 sm:flex"
+          >
+            <ChipFiltro activo={criterios.estado === 'todas'} onClick={() => actualizar('estado', 'todas')}>
+              Todas <span className="ml-1 tabular-nums opacity-70">{baseSinEstado.length}</span>
+            </ChipFiltro>
+            {ESTADOS_REVISION.map((e) => (
+              <ChipFiltro key={e} activo={criterios.estado === e} onClick={() => actualizar('estado', e)}>
+                {ETIQUETAS_ESTADO[e]} <span className="ml-1 tabular-nums opacity-70">{conteoEstado[e]}</span>
               </ChipFiltro>
-              {ESTADOS_REVISION.map((e) => (
-                <ChipFiltro key={e} activo={criterios.estado === e} onClick={() => actualizar('estado', e)}>
-                  {ETIQUETAS_ESTADO[e]} <span className="ml-1 tabular-nums opacity-70">{conteoEstado[e]}</span>
-                </ChipFiltro>
-              ))}
-            </nav>
-
-            {/* Indicador visual en móvil de que hay más pestañas hacia la derecha */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-1 right-0 w-9 rounded-r-xl bg-gradient-to-l from-archivo via-archivo/85 to-transparent sm:hidden"
-            />
-          </div>
+            ))}
+          </nav>
 
           {/* Fila única simétrica: búsqueda instantánea + orden + botón de filtros */}
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
@@ -653,7 +649,7 @@ function ChipFiltro({ activo, onClick, children }: { activo: boolean; onClick: (
       type="button"
       aria-pressed={activo}
       onClick={onClick}
-      className={`inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center rounded-lg px-3.5 font-mono text-xs font-medium transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.97] sm:flex-1 ${
+      className={`inline-flex min-h-10 cursor-pointer items-center justify-center whitespace-nowrap rounded-lg px-2.5 font-mono text-xs font-medium transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.97] sm:flex-1 sm:px-3.5 ${
         activo
           ? 'bg-marfil text-tinta shadow-[0_1px_3px_rgba(20,45,53,0.12)] ring-1 ring-borde-fuerte/45'
           : 'text-tinta-suave hover:bg-marfil/55 hover:text-tinta'
@@ -923,174 +919,6 @@ function BotonRegistrarPieza({
         </div>
       </div>
     </div>
-  );
-}
-
-function ModalNuevaColeccion({
-  abierto,
-  config,
-  onCerrar,
-  onCreada,
-}: {
-  abierto: boolean;
-  config: ConfiguracionMuseo;
-  onCerrar: () => void;
-  onCreada: (coleccion: { nombre: string; codigo: string }) => void;
-}) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const [nombre, setNombre] = useState('');
-  const [codigo, setCodigo] = useState('');
-  const [perfil, setPerfil] = useState<Perfil>('biologico');
-  const [guardando, setGuardando] = useState(false);
-  const [error, setError] = useState<string>();
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (abierto && !dialog.open) {
-      setNombre('');
-      setCodigo('');
-      setPerfil('biologico');
-      setError(undefined);
-      dialog.showModal();
-    } else if (!abierto && dialog.open) {
-      dialog.close();
-    }
-  }, [abierto]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    const alCerrar = () => onCerrar();
-    dialog.addEventListener('close', alCerrar);
-    return () => dialog.removeEventListener('close', alCerrar);
-  }, [onCerrar]);
-
-  async function guardar(ev: FormEvent) {
-    ev.preventDefault();
-    setError(undefined);
-    const nombreLimpio = nombre.trim();
-    const codigoLimpio = codigo.trim().toUpperCase();
-    if (!nombreLimpio) {
-      setError('Escribe un nombre para la colección.');
-      return;
-    }
-    if (!codigoLimpio || /\s/.test(codigoLimpio)) {
-      setError('Escribe unas siglas cortas sin espacios (ej. BOT, MAM, PINT).');
-      return;
-    }
-    if (config.colecciones.some((c) => c.codigo.toUpperCase() === codigoLimpio)) {
-      setError(`Ya existe una colección con las siglas «${codigoLimpio}». Elige otras.`);
-      return;
-    }
-
-    setGuardando(true);
-    try {
-      await guardarConfiguracionMuseo({
-        ...config,
-        colecciones: [
-          ...config.colecciones,
-          {
-            nombre: nombreLimpio,
-            codigo: codigoLimpio,
-            perfilPredeterminado: perfil,
-          },
-        ],
-        modificado: new Date().toISOString(),
-      });
-      onCreada({ nombre: nombreLimpio, codigo: codigoLimpio });
-    } catch (e) {
-      if (e instanceof ErrorValidacion) {
-        setError(e.errores[0]?.mensaje ?? e.message);
-      } else {
-        setError(e instanceof Error ? e.message : 'No se pudo guardar la colección.');
-      }
-    } finally {
-      setGuardando(false);
-    }
-  }
-
-  return (
-    <dialog
-      ref={dialogRef}
-      {...({ closedby: 'any' } as Record<string, string>)}
-      aria-label="Crear nueva colección"
-      className="modal-terminos"
-    >
-      <form onSubmit={(ev) => void guardar(ev)} className="flex max-h-[88dvh] flex-col">
-        <header className="flex items-center justify-between gap-3 border-b border-borde bg-papel/80 px-5 py-4">
-          <div>
-            <h2 className="font-serif text-xl font-bold text-tinta">Nueva colección</h2>
-            <p className="text-xs text-tinta-suave">
-              Agrupa piezas de un mismo tipo para organizar el catálogo y elegirla al registrar.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onCerrar}
-            className="inline-flex min-h-10 cursor-pointer items-center rounded-lg border border-borde bg-marfil px-3 text-xs font-semibold text-tinta-suave hover:text-tinta"
-          >
-            Cerrar
-          </button>
-        </header>
-
-        <div className="space-y-4 overflow-y-auto px-5 py-4">
-          <div className="grid gap-3.5 sm:grid-cols-[2fr_1fr]">
-            <Campo etiqueta="Nombre de la colección" obligatorio>
-              {(p) => (
-                <input
-                  {...p}
-                  className={CLASE_ENTRADA}
-                  placeholder="Ej. Herbario o Pintura Venezolana"
-                  value={nombre}
-                  onChange={(e) => setNombre(e.target.value)}
-                />
-              )}
-            </Campo>
-            <Campo etiqueta="Siglas" obligatorio ayuda="Sin espacios.">
-              {(p) => (
-                <input
-                  {...p}
-                  className={`${CLASE_ENTRADA} font-mono uppercase`}
-                  placeholder="Ej. BOT"
-                  value={codigo}
-                  autoCapitalize="characters"
-                  onChange={(e) => setCodigo(e.target.value)}
-                />
-              )}
-            </Campo>
-          </div>
-
-          <Campo etiqueta="Tipo de piezas (perfil predeterminado)">
-            {(p) => (
-              <select
-                {...p}
-                className={CLASE_ENTRADA}
-                value={perfil}
-                onChange={(e) => setPerfil(e.target.value as Perfil)}
-              >
-                {PERFILES.map((x) => (
-                  <option key={x} value={x}>
-                    {ETIQUETAS_PERFIL[x]}
-                  </option>
-                ))}
-              </select>
-            )}
-          </Campo>
-
-          {error && <Aviso tipo="error">{error}</Aviso>}
-        </div>
-
-        <footer className="flex flex-wrap items-center justify-end gap-2.5 border-t border-borde bg-papel/75 px-5 py-3.5">
-          <Boton variante="secundario" className="min-h-11" onClick={onCerrar}>
-            Cancelar
-          </Boton>
-          <Boton type="submit" className="min-h-11" disabled={guardando}>
-            {guardando ? 'Creando…' : 'Crear colección'}
-          </Boton>
-        </footer>
-      </form>
-    </dialog>
   );
 }
 

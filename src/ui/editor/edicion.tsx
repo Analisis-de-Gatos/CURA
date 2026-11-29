@@ -35,6 +35,20 @@ export interface Edicion {
 }
 
 const CLAVE_CODIGOS_TECNICOS = 'museo:mostrarCodigosTecnicos';
+const borradoresRecienCreados = new Set<string>();
+
+/** Marca un borrador recién creado desde el botón «+ Registrar pieza» para limpiar borradores vacíos sin tocar. */
+export function marcarBorradorRecienCreado(id: string): void {
+  borradoresRecienCreados.add(id);
+}
+
+export function esBorradorRecienCreado(id: string): boolean {
+  return borradoresRecienCreados.has(id);
+}
+
+export function desmarcarBorradorRecienCreado(id: string): void {
+  borradoresRecienCreados.delete(id);
+}
 
 function leerPreferenciaCodigos(): boolean {
   try {
@@ -102,8 +116,10 @@ export function ProveedorEdicion({ id, config, children }: { id: string; config:
     try {
       await guardarRegistro(guardable, imagenes);
       const guardado = await obtenerRegistro(r.id);
-      setEstado(v.ok ? 'guardado' : 'con-errores');
-      if (v.ok) pendiente.current = undefined;
+      if (pendiente.current === r || !pendiente.current) {
+        if (v.ok) pendiente.current = undefined;
+        setEstado(v.ok ? 'guardado' : 'con-errores');
+      }
       return v.ok ? guardado : r;
     } catch {
       setEstado('error');
@@ -113,23 +129,37 @@ export function ProveedorEdicion({ id, config, children }: { id: string; config:
 
   const programar = useCallback(
     (r: Registro) => {
+      desmarcarBorradorRecienCreado(r.id);
       pendiente.current = r;
       setEstado('pendiente');
       const v = validarBorrador(r);
       setErrores(v.ok ? [] : v.errores);
       clearTimeout(temporizador.current);
-      temporizador.current = setTimeout(() => void persistir(r), 700);
+      temporizador.current = setTimeout(() => void persistir(r), 300);
     },
     [persistir],
   );
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    const guardarSiPendiente = () => {
+      if (!pendiente.current) return;
+      clearTimeout(temporizador.current);
+      void persistir(pendiente.current);
+    };
+    const alCambiarVisibilidad = () => {
+      if (document.visibilityState === 'hidden') guardarSiPendiente();
+    };
+    window.addEventListener('pagehide', guardarSiPendiente);
+    window.addEventListener('beforeunload', guardarSiPendiente);
+    document.addEventListener('visibilitychange', alCambiarVisibilidad);
+    return () => {
+      window.removeEventListener('pagehide', guardarSiPendiente);
+      window.removeEventListener('beforeunload', guardarSiPendiente);
+      document.removeEventListener('visibilitychange', alCambiarVisibilidad);
       clearTimeout(temporizador.current);
       if (pendiente.current) void persistir(pendiente.current);
-    },
-    [persistir],
-  );
+    };
+  }, [persistir]);
 
   if (!registro) {
     return <p className="py-6 text-center font-mono text-xs uppercase tracking-[0.12em] text-tinta-suave">Cargando ficha…</p>;
@@ -154,7 +184,10 @@ export function ProveedorEdicion({ id, config, children }: { id: string; config:
     cambiarVarios: aplicar,
     guardarAhora: async (imagenes, forzado) => {
       clearTimeout(temporizador.current);
-      const r = forzado ?? pendiente.current ?? registro;
+      const r = forzado ?? pendiente.current ?? ultimo.current ?? registro;
+      if (imagenes?.length || forzado || pendiente.current) {
+        desmarcarBorradorRecienCreado(r.id);
+      }
       const guardado = await persistir(r, imagenes);
       if (guardado) {
         ultimo.current = guardado;
@@ -184,12 +217,12 @@ const INFO_ESTADO: Record<EstadoGuardado, { texto: string; clase: string; punto:
     punto: 'bg-herbario',
   },
   pendiente: {
-    texto: 'Guardando cambios…',
+    texto: 'Cambios pendientes…',
     clase: 'border-ambar-borde bg-ambar-claro/80 text-ambar-tinta',
     punto: 'bg-ambar',
   },
   guardando: {
-    texto: 'Guardando cambios…',
+    texto: 'Guardando en este dispositivo…',
     clase: 'border-ambar-borde bg-ambar-claro/80 text-ambar-tinta',
     punto: 'bg-ambar',
   },

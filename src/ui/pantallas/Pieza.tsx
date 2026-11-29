@@ -22,7 +22,13 @@ import {
 } from '../../schema/index.ts';
 import { eliminarRegistro, guardarRegistro, obtenerRegistro } from '../../db/database.ts';
 import { Aviso, Boton, CLASE_ENTRADA, Campo, EtiquetaEstado, MiniaturaPieza, Tarjeta } from '../componentes/basicos.tsx';
-import { IndicadorGuardado, ProveedorEdicion } from '../editor/edicion.tsx';
+import {
+  IndicadorGuardado,
+  ProveedorEdicion,
+  desmarcarBorradorRecienCreado,
+  esBorradorRecienCreado,
+  type Edicion,
+} from '../editor/edicion.tsx';
 import { PasoDatos } from '../editor/PasoDatos.tsx';
 import { PasoDerechos } from '../editor/PasoDerechos.tsx';
 import { PasoFicha } from '../editor/PasoFicha.tsx';
@@ -74,9 +80,47 @@ function pasosCompletos(r: Registro): Record<PasoPieza, boolean> {
 }
 
 export function Pieza({ id, paso, config }: { id: string; paso: PasoPieza; config: ConfiguracionMuseo }) {
-  const registro = useLiveQuery(() => obtenerRegistro(id), [id], null);
+  const registroDb = useLiveQuery(() => obtenerRegistro(id), [id], null);
+
+  useEffect(() => {
+    const prefijo = `#/pieza/${encodeURIComponent(id)}`;
+    return () => {
+      if (esBorradorRecienCreado(id) && !window.location.hash.startsWith(prefijo)) {
+        desmarcarBorradorRecienCreado(id);
+        void eliminarRegistro(id);
+      }
+    };
+  }, [id]);
+
+  if (registroDb === null) {
+    return (
+      <p className="py-10 text-center font-mono text-xs uppercase tracking-[0.12em] text-tinta-suave">
+        Cargando ficha…
+      </p>
+    );
+  }
+  if (!registroDb) {
+    return (
+      <Aviso tipo="error" titulo="No se encontró la pieza">
+        <a href="#/inicio" className="font-semibold text-herbario underline underline-offset-4">
+          Volver al catálogo de piezas
+        </a>
+      </Aviso>
+    );
+  }
+
+  return (
+    <ProveedorEdicion key={id} id={id} config={config}>
+      {(edicion) => <VistaPieza id={id} paso={paso} edicion={edicion} />}
+    </ProveedorEdicion>
+  );
+}
+
+function VistaPieza({ id, paso, edicion }: { id: string; paso: PasoPieza; edicion: Edicion }) {
+  const registro = edicion.registro;
   const indice = PASOS_PIEZA.indexOf(paso);
   const indicePrevio = useRef(indice);
+  const navPasosRef = useRef<HTMLElement>(null);
   const pasoActivoRef = useRef<HTMLAnchorElement>(null);
   const [direccion, setDireccion] = useState<'adelante' | 'atras' | 'neutra'>('neutra');
   const [recienAprobada, setRecienAprobada] = useState(false);
@@ -89,29 +133,28 @@ export function Pieza({ id, paso, config }: { id: string; paso: PasoPieza; confi
   }, [indice]);
 
   useEffect(() => {
-    pasoActivoRef.current?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    const nav = navPasosRef.current;
+    const activo = pasoActivoRef.current;
+    if (nav && activo && nav.scrollWidth > nav.clientWidth) {
+      const destino = activo.offsetLeft - (nav.clientWidth - activo.offsetWidth) / 2;
+      nav.scrollTo({ left: Math.max(0, destino), behavior: 'smooth' });
+    }
   }, [paso]);
 
-  if (registro === null) {
-    return (
-      <p className="py-10 text-center font-mono text-xs uppercase tracking-[0.12em] text-tinta-suave">
-        Cargando ficha…
-      </p>
-    );
-  }
-  if (!registro) {
-    return (
-      <Aviso tipo="error" titulo="No se encontró la pieza">
-        <a href="#/inicio" className="font-semibold text-herbario underline underline-offset-4">
-          Volver al catálogo de piezas
-        </a>
-      </Aviso>
-    );
-  }
+  useEffect(() => {
+    if (edicion.estado === 'pendiente') {
+      void edicion.guardarAhora();
+    }
+    // Solo al cambiar de paso para asegurar que lo recién escrito quede persistido al navegar.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paso]);
 
   const completos = pasosCompletos(registro);
   const completadosCount = PASOS_PIEZA.filter((p) => completos[p]).length;
-  const ir = (p: PasoPieza) => navegar({ pantalla: 'pieza', id, paso: p });
+  const ir = (p: PasoPieza) => {
+    if (edicion.estado === 'pendiente') void edicion.guardarAhora();
+    navegar({ pantalla: 'pieza', id, paso: p });
+  };
   const cientifico = esNombreCientifico(registro);
   const claseAnimacionPaso =
     direccion === 'adelante'
@@ -121,10 +164,13 @@ export function Pieza({ id, paso, config }: { id: string; paso: PasoPieza; confi
         : 'animar-paso';
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 max-w-full space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <a
           href="#/inicio"
+          onClick={() => {
+            if (edicion.estado === 'pendiente') void edicion.guardarAhora();
+          }}
           className="pastilla-volver inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-tinta hover:text-herbario"
         >
           <span aria-hidden className="flecha-volver font-mono text-sm leading-none text-herbario transition-transform duration-150">
@@ -152,7 +198,7 @@ export function Pieza({ id, paso, config }: { id: string; paso: PasoPieza; confi
               {registro.numeroCatalogo ?? 'Sin número de catálogo'} · {subtituloRegistro(registro)}
             </p>
             <h1
-              className={`text-2xl font-bold leading-tight tracking-[-0.02em] text-papel sm:text-3xl ${
+              className={`break-words text-2xl font-bold leading-tight tracking-[-0.02em] text-papel sm:text-3xl ${
                 cientifico ? 'italic' : ''
               }`}
             >
@@ -165,22 +211,26 @@ export function Pieza({ id, paso, config }: { id: string; paso: PasoPieza; confi
         </div>
       </header>
 
-      {/* Riel conectado de 5 pasos curatoriales */}
+      {/* Riel conectado de 5 pasos curatoriales (envuelve limpio en móvil, 5 columnas en escritorio) */}
       <nav
+        ref={navPasosRef}
         aria-label="Pasos"
-        className="bandeja-gabinete touch-pan-x overflow-x-auto rounded-xl p-1.5 [scrollbar-width:none]"
+        className="bandeja-gabinete w-full max-w-full rounded-xl p-1.5"
       >
-        <ol className="grid min-w-max grid-cols-5 gap-1.5 sm:min-w-0">
+        <ol className="flex flex-wrap gap-1.5 sm:grid sm:grid-cols-5">
           {PASOS_PIEZA.map((p, k) => {
             const esActual = p === paso;
             const hecho = completos[p];
             return (
-              <li key={p}>
+              <li key={p} className="min-w-0 flex-[1_1_30%] sm:flex-none">
                 <a
                   ref={esActual ? pasoActivoRef : undefined}
                   href={rutaAHash({ pantalla: 'pieza', id, paso: p })}
+                  onClick={() => {
+                    if (edicion.estado === 'pendiente') void edicion.guardarAhora();
+                  }}
                   aria-current={esActual ? 'step' : undefined}
-                  className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.97] ${
+                  className={`flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-semibold transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.97] sm:gap-2 sm:px-3 sm:text-sm ${
                     esActual
                       ? 'bg-tinta text-papel shadow-[0_2px_6px_rgba(20,45,53,0.22)]'
                       : hecho
@@ -210,61 +260,66 @@ export function Pieza({ id, paso, config }: { id: string; paso: PasoPieza; confi
       </nav>
 
       {/* Contenido del paso activo con dirección acorde al avance */}
-      <div key={`${id}-${paso}`} className={claseAnimacionPaso}>
+      <div key={`${id}-${paso}`} className={`min-w-0 ${claseAnimacionPaso}`}>
         {paso === 'revisar' ? (
-          <DetallePieza registro={registro} completos={completos} onIrAPaso={ir} onAprobar={() => setRecienAprobada(true)} />
+          <DetallePieza
+            registro={registro}
+            completos={completos}
+            onIrAPaso={ir}
+            onAprobar={() => setRecienAprobada(true)}
+            onCambioRevision={async () => {
+              desmarcarBorradorRecienCreado(id);
+              await edicion.recargar();
+            }}
+          />
         ) : (
-          <ProveedorEdicion key={`${id}-${paso}`} id={id} config={config}>
-            {(e) => (
-              <div className="space-y-5">
-                {(registro.revision.estado === 'aprobado' || registro.revision.estado === 'exportado') && (
-                  <Aviso tipo="alerta" titulo="Esta pieza ya fue aprobada">
-                    Si modificas algún dato, vuelve a enviarla a revisión desde el paso «Revisar».
-                  </Aviso>
-                )}
-                <IndicadorGuardado
-                  estado={e.estado}
-                  derecha={
-                    (paso === 'ficha' || paso === 'datos') && (
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={e.mostrarCodigosTecnicos}
-                        onClick={() => e.setMostrarCodigosTecnicos(!e.mostrarCodigosTecnicos)}
-                        title="Mostrar u ocultar los nombres de campo de los estándares Darwin Core y Dublin Core"
-                        className="inline-flex items-center gap-2 rounded-full px-2 py-1 text-xs text-tinta-suave transition-colors hover:text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-herbario"
-                      >
-                        <span
-                          aria-hidden
-                          className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full border transition-colors duration-150 ${
-                            e.mostrarCodigosTecnicos
-                              ? 'border-herbario bg-herbario'
-                              : 'border-borde-fuerte/70 bg-borde/70'
-                          }`}
-                        >
-                          <span
-                            className={`inline-block size-2.5 rounded-full bg-marfil shadow-xs transition-transform duration-150 ${
-                              e.mostrarCodigosTecnicos ? 'translate-x-3.5' : 'translate-x-0.5'
-                            }`}
-                          />
-                        </span>
-                        <span className="font-mono text-[11px]">Códigos estándar</span>
-                      </button>
-                    )
-                  }
-                />
-                {paso === 'fotos' && <PasoFotos />}
-                {paso === 'ficha' && <PasoFicha />}
-                {paso === 'datos' && <PasoDatos />}
-                {paso === 'derechos' && <PasoDerechos />}
-              </div>
+          <div className="min-w-0 space-y-5">
+            {(registro.revision.estado === 'aprobado' || registro.revision.estado === 'exportado') && (
+              <Aviso tipo="alerta" titulo="Esta pieza ya fue aprobada">
+                Seguirá disponible para exportar; si modificas datos importantes, vuelve a revisarla desde el paso «Revisar».
+              </Aviso>
             )}
-          </ProveedorEdicion>
+            <IndicadorGuardado
+              estado={edicion.estado}
+              derecha={
+                (paso === 'ficha' || paso === 'datos') && (
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={edicion.mostrarCodigosTecnicos}
+                    onClick={() => edicion.setMostrarCodigosTecnicos(!edicion.mostrarCodigosTecnicos)}
+                    title="Mostrar u ocultar los nombres de campo de los estándares Darwin Core y Dublin Core"
+                    className="inline-flex items-center gap-2 rounded-full px-2 py-1 text-xs text-tinta-suave transition-colors hover:text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-herbario"
+                  >
+                    <span
+                      aria-hidden
+                      className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full border transition-colors duration-150 ${
+                        edicion.mostrarCodigosTecnicos
+                          ? 'border-herbario bg-herbario'
+                          : 'border-borde-fuerte/70 bg-borde/70'
+                      }`}
+                    >
+                      <span
+                        className={`inline-block size-2.5 rounded-full bg-marfil shadow-xs transition-transform duration-150 ${
+                          edicion.mostrarCodigosTecnicos ? 'translate-x-3.5' : 'translate-x-0.5'
+                        }`}
+                      />
+                    </span>
+                    <span className="font-mono text-[11px]">Códigos estándar</span>
+                  </button>
+                )
+              }
+            />
+            {paso === 'fotos' && <PasoFotos />}
+            {paso === 'ficha' && <PasoFicha />}
+            {paso === 'datos' && <PasoDatos />}
+            {paso === 'derechos' && <PasoDerechos />}
+          </div>
         )}
       </div>
 
       {/* Navegación entre pasos */}
-      <div className="flex items-center justify-between gap-3 border-t border-borde pt-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-borde pt-5">
         {indice > 0 ? (
           <Boton variante="secundario" onClick={() => ir(PASOS_PIEZA[indice - 1]!)}>
             ← {NOMBRE_PASO[PASOS_PIEZA[indice - 1]!]}
@@ -289,16 +344,20 @@ function DetallePieza({
   completos,
   onIrAPaso,
   onAprobar,
+  onCambioRevision,
 }: {
   registro: Registro;
   completos: Record<PasoPieza, boolean>;
   onIrAPaso: (paso: PasoPieza) => void;
   onAprobar: () => void;
+  onCambioRevision: () => Promise<void>;
 }) {
   const validacion = validarParaExportar(r);
   const publicacion = evaluarPublicacion(r);
   const fotosAptas = r.archivos.filter((a) => a.licencia && aptitudDeLicencia(a.licencia.id).commons).length;
   const pasosPrevios: readonly PasoPieza[] = ['fotos', 'ficha', 'datos', 'derechos'];
+  const yaAprobada = r.revision.estado === 'aprobado';
+  const yaExportada = r.revision.estado === 'exportado';
 
   return (
     <div className="space-y-5">
@@ -318,7 +377,13 @@ function DetallePieza({
             }`}
           >
             <span aria-hidden className={`size-2 rounded-full ${validacion.ok ? 'bg-herbario' : 'bg-terracota'}`} />
-            {validacion.ok ? 'Lista para aprobar' : `${validacion.errores.length} ${validacion.errores.length === 1 ? 'pendiente' : 'pendientes'}`}
+            {yaExportada
+              ? 'Exportada'
+              : yaAprobada
+                ? 'Aprobada'
+                : validacion.ok
+                  ? 'Lista para aprobar'
+                  : `${validacion.errores.length} ${validacion.errores.length === 1 ? 'pendiente' : 'pendientes'}`}
           </span>
         </div>
 
@@ -348,9 +413,27 @@ function DetallePieza({
         </ul>
 
         {validacion.ok ? (
-          <Aviso tipo="exito" titulo="Cumple todos los requisitos obligatorios">
-            Ya puedes aprobarla abajo en «Revisión y aprobación» para incluirla en el paquete ZIP o subirla a Wikimedia.
-          </Aviso>
+          yaExportada ? (
+            <Aviso tipo="exito" titulo="Pieza exportada y verificada">
+              Esta pieza ya fue publicada o exportada. Puedes volver a descargar el paquete <code className="font-mono text-xs">.zip</code> o consultar sus enlaces desde{' '}
+              <a href="#/exportar" className="font-semibold text-herbario underline underline-offset-4">
+                Exportar
+              </a>
+              .
+            </Aviso>
+          ) : yaAprobada ? (
+            <Aviso tipo="exito" titulo="Pieza aprobada y lista para exportar">
+              Cumple todos los requisitos obligatorios y ya fue aprobada. Ve a{' '}
+              <a href="#/exportar" className="font-semibold text-herbario underline underline-offset-4">
+                Exportar
+              </a>{' '}
+              para subirla a Wikimedia o descargar el paquete <code className="font-mono text-xs">.zip</code>.
+            </Aviso>
+          ) : (
+            <Aviso tipo="exito" titulo="Cumple todos los requisitos obligatorios">
+              Ya puedes aprobarla abajo en «Revisión y aprobación» para incluirla en el paquete ZIP o subirla a Wikimedia.
+            </Aviso>
+          )
         ) : (
           <div className="space-y-2.5">
             <p className="text-sm font-medium text-tinta">Completa estos puntos antes de aprobar:</p>
@@ -528,7 +611,7 @@ function DetallePieza({
         )}
       </Tarjeta>
 
-      <Revision registro={r} listaParaAprobar={validacion.ok} onAprobar={onAprobar} />
+      <Revision registro={r} listaParaAprobar={validacion.ok} onAprobar={onAprobar} onCambioRevision={onCambioRevision} />
 
       <Historial registro={r} />
     </div>
@@ -539,10 +622,12 @@ function Revision({
   registro: r,
   listaParaAprobar,
   onAprobar,
+  onCambioRevision,
 }: {
   registro: Registro;
   listaParaAprobar: boolean;
   onAprobar: () => void;
+  onCambioRevision: () => Promise<void>;
 }) {
   const [persona, setPersona] = useState(() => localStorage.getItem('persona') ?? '');
   const [comentario, setComentario] = useState('');
@@ -563,6 +648,7 @@ function Revision({
       localStorage.setItem('persona', persona.trim());
       const revision = transicionar(r.revision, hacia, persona.trim(), comentario);
       await guardarRegistro({ ...r, revision });
+      await onCambioRevision();
       if (hacia === 'aprobado') onAprobar();
       setComentario('');
     } catch (e) {
@@ -635,8 +721,16 @@ function Historial({ registro: r }: { registro: Registro }) {
 
 function ZonaPeligro({ registro: r }: { registro: Registro }) {
   const [confirmar, setConfirmar] = useState(false);
+  const confirmacionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (confirmar) {
+      confirmacionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [confirmar]);
+
   return (
-    <div className="pt-2 text-center">
+    <div ref={confirmacionRef} className="pt-2 pb-6 text-center">
       {!confirmar ? (
         <Boton variante="enlacePeligro" onClick={() => setConfirmar(true)}>
           Eliminar esta pieza del dispositivo
@@ -644,10 +738,13 @@ function ZonaPeligro({ registro: r }: { registro: Registro }) {
       ) : (
         <Aviso tipo="alerta" titulo="¿Eliminar la pieza y sus fotos de este dispositivo?">
           <p>Esta acción borra el registro de la memoria local y no se puede deshacer.</p>
-          <div className="mt-3 flex flex-wrap gap-3">
+          <div className="mt-3 flex flex-wrap justify-center gap-3">
             <Boton
               variante="peligro"
-              onClick={() => void eliminarRegistro(r.id).then(() => navegar({ pantalla: 'inicio' }))}
+              onClick={() => {
+                desmarcarBorradorRecienCreado(r.id);
+                void eliminarRegistro(r.id).then(() => navegar({ pantalla: 'inicio' }));
+              }}
             >
               Sí, eliminar definitivamente
             </Boton>

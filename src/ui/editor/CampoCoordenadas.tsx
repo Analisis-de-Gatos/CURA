@@ -143,11 +143,22 @@ export function CampoCoordenadas() {
   const verbatim = typeof verbatimVal === 'string' ? verbatimVal : '';
 
   const tieneDecimales = typeof lat === 'number' && typeof lon === 'number';
+  const errorLat = e.errorDe(['dwc', 'decimalLatitude']);
+  const errorLon = e.errorDe(['dwc', 'decimalLongitude']);
+  const decimalesValidos =
+    tieneDecimales &&
+    !errorLat &&
+    !errorLon &&
+    lat >= -90 &&
+    lat <= 90 &&
+    lon >= -180 &&
+    lon <= 180;
+
   const [formato, setFormato] = useState<FormatoCoordenada>(() => formatoInicial(verbatim));
-  const [dmm, setDmm] = useState<BorradorDmm>(() => (tieneDecimales ? borradorDmmDesdeDecimal(lat, lon) : DMM_VACIO));
-  const [dms, setDms] = useState<BorradorDms>(() => (tieneDecimales ? borradorDmsDesdeDecimal(lat, lon) : DMS_VACIO));
+  const [dmm, setDmm] = useState<BorradorDmm>(() => (decimalesValidos ? borradorDmmDesdeDecimal(lat, lon) : DMM_VACIO));
+  const [dms, setDms] = useState<BorradorDms>(() => (decimalesValidos ? borradorDmsDesdeDecimal(lat, lon) : DMS_VACIO));
   const [utm, setUtm] = useState<BorradorUtm>(() => {
-    if (tieneDecimales) return borradorUtmDesdeDecimal(lat, lon);
+    if (decimalesValidos) return borradorUtmDesdeDecimal(lat, lon);
     const sinZona = verbatim ? parsearUtmSinZona(verbatim) : null;
     if (sinZona) {
       return { zona: '', hemisferio: 'N', este: String(Math.round(sinZona.este)), norte: String(Math.round(sinZona.norte)) };
@@ -155,21 +166,60 @@ export function CampoCoordenadas() {
     return UTM_VACIO;
   });
 
-  const errorLat = e.errorDe(['dwc', 'decimalLatitude']);
-  const errorLon = e.errorDe(['dwc', 'decimalLongitude']);
+  const utmZonaVal = utm.zona.trim() !== '' ? numONull(utm.zona) : undefined;
+  const utmEsteVal = utm.este.trim() !== '' ? numONull(utm.este) : undefined;
+  const utmNorteVal = utm.norte.trim() !== '' ? numONull(utm.norte) : undefined;
+  const utmZonaInvalida =
+    utmZonaVal !== undefined && (utmZonaVal === null || !Number.isInteger(utmZonaVal) || utmZonaVal < 1 || utmZonaVal > 60);
+  const utmEsteInvalido =
+    utmEsteVal !== undefined && (utmEsteVal === null || utmEsteVal < 100_000 || utmEsteVal > 900_000);
+  const utmNorteInvalido =
+    utmNorteVal !== undefined && (utmNorteVal === null || utmNorteVal < 0 || utmNorteVal > 10_000_000);
+
+  const erroresFormato: string[] = [];
+  if (formato === 'utm') {
+    if (utmZonaInvalida) erroresFormato.push('La zona UTM debe ser un número entero entre 1 y 60.');
+    if (utmEsteInvalido) erroresFormato.push('La coordenada Este (m E) debe estar entre 100 000 y 900 000 m.');
+    if (utmNorteInvalido) erroresFormato.push('La coordenada Norte (m N) debe estar entre 0 y 10 000 000 m.');
+  } else if (formato === 'dmm') {
+    const lg = dmm.latGrados.trim() !== '' ? numONull(dmm.latGrados) : undefined;
+    const lm = dmm.latMinutos.trim() !== '' ? numONull(dmm.latMinutos) : undefined;
+    const og = dmm.lonGrados.trim() !== '' ? numONull(dmm.lonGrados) : undefined;
+    const om = dmm.lonMinutos.trim() !== '' ? numONull(dmm.lonMinutos) : undefined;
+    if (lg !== undefined && (lg === null || lg < 0 || lg > 90)) erroresFormato.push('Los grados de latitud deben estar entre 0 y 90.');
+    if (og !== undefined && (og === null || og < 0 || og > 180)) erroresFormato.push('Los grados de longitud deben estar entre 0 y 180.');
+    if ((lm !== undefined && (lm === null || lm < 0 || lm >= 60)) || (om !== undefined && (om === null || om < 0 || om >= 60))) {
+      erroresFormato.push('Los minutos deben estar entre 0 y 59.9999.');
+    }
+  } else if (formato === 'dms') {
+    const lg = dms.latGrados.trim() !== '' ? numONull(dms.latGrados) : undefined;
+    const lm = dms.latMinutos.trim() !== '' ? numONull(dms.latMinutos) : undefined;
+    const ls = dms.latSegundos.trim() !== '' ? numONull(dms.latSegundos) : undefined;
+    const og = dms.lonGrados.trim() !== '' ? numONull(dms.lonGrados) : undefined;
+    const om = dms.lonMinutos.trim() !== '' ? numONull(dms.lonMinutos) : undefined;
+    const os = dms.lonSegundos.trim() !== '' ? numONull(dms.lonSegundos) : undefined;
+    if (lg !== undefined && (lg === null || lg < 0 || lg > 90)) erroresFormato.push('Los grados de latitud deben estar entre 0 y 90.');
+    if (og !== undefined && (og === null || og < 0 || og > 180)) erroresFormato.push('Los grados de longitud deben estar entre 0 y 180.');
+    if ((lm !== undefined && (lm === null || lm < 0 || lm >= 60)) || (om !== undefined && (om === null || om < 0 || om >= 60))) {
+      erroresFormato.push('Los minutos deben estar entre 0 y 59.');
+    }
+    if ((ls !== undefined && (ls === null || ls < 0 || ls >= 60)) || (os !== undefined && (os === null || os < 0 || os >= 60))) {
+      erroresFormato.push('Los segundos deben estar entre 0 y 59.99.');
+    }
+  }
 
   const sugerenciaTexto = verbatim.trim() ? parsearCoordenadasTexto(verbatim, { estricto: false }) : null;
   const difiereDeActual =
     sugerenciaTexto !== null &&
-    (!tieneDecimales ||
+    (!decimalesValidos ||
       Math.abs(sugerenciaTexto.lat - lat) > 0.00002 ||
       Math.abs(sugerenciaTexto.lon - lon) > 0.00002);
 
-  const utmSinZona = !sugerenciaTexto && !tieneDecimales && verbatim.trim() ? parsearUtmSinZona(verbatim) : null;
+  const utmSinZona = !sugerenciaTexto && !decimalesValidos && verbatim.trim() ? parsearUtmSinZona(verbatim) : null;
 
   function seleccionarFormato(nuevo: FormatoCoordenada) {
     setFormato(nuevo);
-    if (tieneDecimales) {
+    if (decimalesValidos) {
       if (nuevo === 'dmm') setDmm(borradorDmmDesdeDecimal(lat, lon));
       if (nuevo === 'dms') setDms(borradorDmsDesdeDecimal(lat, lon));
       if (nuevo === 'utm') setUtm(borradorUtmDesdeDecimal(lat, lon));
@@ -351,6 +401,7 @@ export function CampoCoordenadas() {
               inputMode="decimal"
               step="any"
               placeholder="8.5897"
+              aria-invalid={Boolean(errorLat) || undefined}
               className={`${CLASE_ENTRADA} font-mono`}
               value={typeof lat === 'number' ? lat : ''}
               onChange={(ev) => {
@@ -366,6 +417,7 @@ export function CampoCoordenadas() {
               inputMode="decimal"
               step="any"
               placeholder="-71.1561"
+              aria-invalid={Boolean(errorLon) || undefined}
               className={`${CLASE_ENTRADA} font-mono`}
               value={typeof lon === 'number' ? lon : ''}
               onChange={(ev) => {
@@ -585,6 +637,7 @@ export function CampoCoordenadas() {
               min={1}
               max={60}
               placeholder="19"
+              aria-invalid={utmZonaInvalida || undefined}
               className={`${CLASE_ENTRADA} font-mono`}
               value={utm.zona}
               onChange={(ev) => actualizarUtm({ zona: ev.target.value })}
@@ -608,6 +661,7 @@ export function CampoCoordenadas() {
               inputMode="decimal"
               step="any"
               placeholder="262381"
+              aria-invalid={utmEsteInvalido || undefined}
               className={`${CLASE_ENTRADA} font-mono`}
               value={utm.este}
               onChange={(ev) => actualizarUtm({ este: ev.target.value })}
@@ -620,6 +674,7 @@ export function CampoCoordenadas() {
               inputMode="decimal"
               step="any"
               placeholder="950294"
+              aria-invalid={utmNorteInvalido || undefined}
               className={`${CLASE_ENTRADA} font-mono`}
               value={utm.norte}
               onChange={(ev) => actualizarUtm({ norte: ev.target.value })}
@@ -628,8 +683,8 @@ export function CampoCoordenadas() {
         </div>
       )}
 
-      {/* Vista previa WGS84 cuando el formato activo no es DD */}
-      {tieneDecimales && (
+      {/* Vista previa WGS84 solo cuando las coordenadas son válidas */}
+      {decimalesValidos && erroresFormato.length === 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-borde bg-marfil/70 px-3 py-2 text-xs">
           <span className="text-tinta-suave">
             WGS84 guardado:{' '}
@@ -644,6 +699,14 @@ export function CampoCoordenadas() {
           >
             Limpiar
           </button>
+        </div>
+      )}
+
+      {erroresFormato.length > 0 && (
+        <div role="alert" className="space-y-1 rounded-md border border-terracota-borde bg-terracota-claro/65 px-3 py-2 text-[13px] font-semibold text-terracota">
+          {erroresFormato.map((msg) => (
+            <p key={msg}>{msg}</p>
+          ))}
         </div>
       )}
 
@@ -689,8 +752,23 @@ export function CampoCoordenadas() {
         </div>
       )}
 
-      {errorLat && <p className="text-[13px] font-semibold text-terracota">{errorLat}</p>}
-      {errorLon && errorLon !== errorLat && <p className="text-[13px] font-semibold text-terracota">{errorLon}</p>}
+      {(errorLat || errorLon) && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-terracota-borde bg-terracota-claro/65 px-3 py-2 text-[13px] font-semibold text-terracota">
+          <div className="space-y-0.5">
+            {errorLat && <p>{errorLat}</p>}
+            {errorLon && errorLon !== errorLat && <p>{errorLon}</p>}
+          </div>
+          {tieneDecimales && (
+            <button
+              type="button"
+              onClick={limpiarCoordenadas}
+              className="cursor-pointer text-xs font-semibold text-terracota underline underline-offset-2 hover:text-tinta"
+            >
+              Limpiar
+            </button>
+          )}
+        </div>
+      )}
     </fieldset>
   );
 }

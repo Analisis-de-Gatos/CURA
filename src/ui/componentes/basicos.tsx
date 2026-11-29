@@ -71,7 +71,7 @@ export function Aviso({ tipo = 'info', titulo, children }: { tipo?: TipoAviso; t
   const e = ESTILO_AVISO[tipo];
   return (
     <div
-      role={tipo === 'error' ? 'alert' : 'status'}
+      role={tipo === 'error' ? 'alert' : tipo === 'exito' ? 'status' : undefined}
       className={`animar-veredicto rounded-xl border px-4 py-3.5 shadow-[0_1px_2px_rgba(20,45,53,0.04)] ${e.caja}`}
     >
       <div className="space-y-1.5">

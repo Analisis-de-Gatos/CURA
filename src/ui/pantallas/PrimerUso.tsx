@@ -2,7 +2,7 @@
  * Configuración del museo: se completa una sola vez en el primer uso y se puede
  * editar después desde la pantalla «Museo».
  */
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import {
   ETIQUETAS_PERFIL,
   JURISDICCIONES,
@@ -71,6 +71,7 @@ export function PrimerUso({ configuracionActual }: { configuracionActual?: Confi
   const [errorGeneral, setErrorGeneral] = useState<string>();
   const [guardado, setGuardado] = useState(false);
   const [guardando, setGuardando] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const cambiar = <K extends keyof Formulario>(k: K, v: Formulario[K]) => {
     setGuardado(false);
     setF((x) => ({ ...x, [k]: v }));
@@ -97,6 +98,13 @@ export function PrimerUso({ configuracionActual }: { configuracionActual?: Confi
         }
         setErrores(porRuta);
         setErrorGeneral(otros.length ? otros.join(' ') : 'Revise los campos marcados.');
+        requestAnimationFrame(() => {
+          const primero = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+          if (primero) {
+            primero.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            primero.focus({ preventScroll: true });
+          }
+        });
       } else {
         setErrorGeneral(e instanceof Error ? e.message : 'No se pudo guardar.');
       }
@@ -135,12 +143,16 @@ export function PrimerUso({ configuracionActual }: { configuracionActual?: Confi
           documentada: f.cesion,
           ...(f.cesionReferencia.trim() ? { referencia: f.cesionReferencia } : {}),
         },
-        contactos: f.contactoNombre.trim()
-          ? [
-              { nombre: f.contactoNombre, ...(f.contactoCorreo.trim() ? { correo: f.contactoCorreo.trim() } : {}) },
-              ...(configuracionActual?.contactos.slice(1) ?? []),
-            ]
-          : [],
+        contactos:
+          f.contactoNombre.trim() || f.contactoCorreo.trim()
+            ? [
+                {
+                  nombre: f.contactoNombre.trim(),
+                  ...(f.contactoCorreo.trim() ? { correo: f.contactoCorreo.trim() } : {}),
+                },
+                ...(configuracionActual?.contactos.slice(1) ?? []),
+              ]
+            : [],
         ...(configuracionActual?.publicacion ? { publicacion: configuracionActual.publicacion } : {}),
         creado: configuracionActual?.creado ?? ahora,
         modificado: ahora,
@@ -191,7 +203,7 @@ export function PrimerUso({ configuracionActual }: { configuracionActual?: Confi
         </>
       )}
 
-      <form onSubmit={enviar} className="space-y-5" noValidate>
+      <form ref={formRef} onSubmit={enviar} className="space-y-5" noValidate>
         <Tarjeta className="space-y-4">
           <h2 className="border-b border-borde pb-2.5 font-serif text-xl font-medium text-tinta">
             El museo o colección
@@ -272,11 +284,16 @@ export function PrimerUso({ configuracionActual }: { configuracionActual?: Confi
         {!configuracionActual && (
           <Tarjeta className="space-y-4">
             <h2 className="border-b border-borde pb-2.5 font-serif text-xl font-medium text-tinta">
-              Secciones del catálogo
+              Secciones del catálogo (opcional)
             </h2>
             <p className="text-sm text-tinta-suave">
-              Agrupa piezas de un mismo tipo: colecciones biológicas, fósiles, minerales u obras de arte visual.
+              Agrupa piezas de un mismo tipo (colecciones biológicas, fósiles, minerales u obras). Puedes definirlas ahora o crearlas más tarde desde el catálogo o «Museo».
             </p>
+            {f.colecciones.length === 0 ? (
+              <p className="rounded-md border border-dashed border-borde bg-papel/60 px-4 py-3 text-sm text-tinta-suave">
+                Sin colecciones iniciales. Podrás añadirlas en cualquier momento después de abrir el gabinete.
+              </p>
+            ) : (
             <ul className="space-y-3">
               {f.colecciones.map((c, i) => (
                 <li key={i} className="space-y-3 rounded-md border border-borde bg-papel/65 p-4">
@@ -321,18 +338,17 @@ export function PrimerUso({ configuracionActual }: { configuracionActual?: Confi
                       </select>
                     )}
                   </Campo>
-                  {f.colecciones.length > 1 && (
-                    <Boton
-                      variante="enlacePeligro"
-                      className="min-h-9 text-xs"
-                      onClick={() => cambiar('colecciones', f.colecciones.filter((_, j) => j !== i))}
-                    >
-                      Quitar esta colección
-                    </Boton>
-                  )}
+                  <Boton
+                    variante="enlacePeligro"
+                    className="min-h-9 text-xs"
+                    onClick={() => cambiar('colecciones', f.colecciones.filter((_, j) => j !== i))}
+                  >
+                    Quitar esta colección
+                  </Boton>
                 </li>
               ))}
             </ul>
+            )}
             <Boton variante="secundario" onClick={() => cambiar('colecciones', [...f.colecciones, FILA_VACIA])}>
               + Añadir colección
             </Boton>
@@ -431,11 +447,12 @@ export function PrimerUso({ configuracionActual }: { configuracionActual?: Confi
             <Campo etiqueta="Nombre" error={errores['contactos.0.nombre']}>
               {(p) => <input {...p} className={CLASE_ENTRADA} value={f.contactoNombre} onChange={(e) => cambiar('contactoNombre', e.target.value)} />}
             </Campo>
-            <Campo etiqueta="Correo" error={errores['contactos.0.correo']}>
+            <Campo etiqueta="Correo electrónico" error={errores['contactos.0.correo']}>
               {(p) => (
                 <input
                   {...p}
                   type="email"
+                  placeholder="Ej. curaduria@museo.org"
                   className={CLASE_ENTRADA}
                   value={f.contactoCorreo}
                   onChange={(e) => cambiar('contactoCorreo', e.target.value)}

@@ -98,9 +98,17 @@ export function humanizarErrorCampo(mensaje: string): string {
   if (minNum) {
     return `El valor debe ser mayor o igual a ${minNum[1]}.`;
   }
+  const gtNum = limpio.match(/^Demasiado pequeño:.*>(-?\d+(?:\.\d+)?)/i);
+  if (gtNum) {
+    return `El valor debe ser mayor que ${gtNum[1]}.`;
+  }
   const maxNum = limpio.match(/^Demasiado grande:.*<=(-?\d+(?:\.\d+)?)/i);
   if (maxNum) {
     return `El valor debe ser menor o igual a ${maxNum[1]}.`;
+  }
+  const ltNum = limpio.match(/^Demasiado grande:.*<(-?\d+(?:\.\d+)?)/i);
+  if (ltNum) {
+    return `El valor debe ser menor que ${ltNum[1]}.`;
   }
   if (/correo electrónico inválido|invalid email/i.test(limpio)) {
     return 'Escribe un correo electrónico válido (ej. nombre@museo.org).';
