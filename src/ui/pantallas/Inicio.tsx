@@ -248,7 +248,7 @@ export function Inicio({ config }: { config: ConfiguracionMuseo }) {
                 setColeccionRecienCreada(undefined);
                 setModalColeccionAbierto(true);
               }}
-              className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-papel/30 bg-papel/10 px-4 text-sm font-semibold text-papel transition-[background-color,border-color,transform] duration-150 hover:bg-papel/20 active:scale-[0.97] sm:w-auto"
+              className="btn-tactil-ambar inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-semibold tracking-[0.005em] text-tinta sm:w-auto"
             >
               + Nueva colección
             </button>
@@ -256,10 +256,6 @@ export function Inicio({ config }: { config: ConfiguracionMuseo }) {
               config={config}
               coleccionActiva={criteriosVigentes.coleccion !== 'todas' ? criteriosVigentes.coleccion : undefined}
               onCrear={(codigo) => void crearPieza(codigo)}
-              onNuevaColeccion={() => {
-                setColeccionRecienCreada(undefined);
-                setModalColeccionAbierto(true);
-              }}
             />
           </div>
         </div>
@@ -724,12 +720,10 @@ function BotonRegistrarPieza({
   config,
   coleccionActiva,
   onCrear,
-  onNuevaColeccion,
 }: {
   config: ConfiguracionMuseo;
   coleccionActiva?: string;
   onCrear: (coleccionCodigo?: string) => void;
-  onNuevaColeccion: () => void;
 }) {
   const idBase = useId();
   const triggerId = `${idBase}-trigger`;
@@ -926,18 +920,6 @@ function BotonRegistrarPieza({
               </button>
             );
           })}
-          <div className="mt-1 border-t border-borde/80 pt-1">
-            <button
-              type="button"
-              onClick={() => {
-                popoverRef.current?.hidePopover?.();
-                onNuevaColeccion();
-              }}
-              className="flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-semibold text-herbario transition-colors duration-100 hover:bg-herbario-claro/70"
-            >
-              <span>+ Crear nueva colección</span>
-            </button>
-          </div>
         </div>
       </div>
     </div>
