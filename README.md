@@ -205,3 +205,4 @@ pnpm evaluar data/prueba-uso/referencia data/prueba-uso/participante-ejemplo
 
 **Organización:** [Analisis-de-Gatos](https://github.com/Analisis-de-Gatos)  
 **Equipo:** [Juan Mendoza (`Jcosmic`)](https://github.com/Jcosmic) · [Eugenia Ramírez](https://github.com/eunight) · [Daniel Mendoza](https://github.com/Vzkey0) · [Angel Contreras](https://github.com/aangcontreras)
+licencia: ccby
