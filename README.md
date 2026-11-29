@@ -12,6 +12,7 @@
 [![Tests](https://img.shields.io/badge/tests-222%20pasando%20(20%20suites)-1f6e5c?style=for-the-badge)](.github/workflows/ci.yml)
 [![Offline-First](https://img.shields.io/badge/Offline--First-100%25%20Local%20%2B%20%240-b45309?style=for-the-badge)](https://analisis-de-gatos.github.io/CURA/)
 [![Licencia MIT](https://img.shields.io/badge/Licencia-MIT-2563eb?style=for-the-badge)](LICENSE)
+[![Licencia CC-BY 4.0](https://img.shields.io/badge/Licencia-CC--BY%204.0-2563eb?style=for-the-badge)](LICENSE%20CC-BY%204.0)
 
 🌐 **[Abrir aplicación en vivo (PWA sin instalación)](https://analisis-de-gatos.github.io/CURA/)** · 🎬 **[Ver video de presentación](#video-de-presentación)** · 🚀 **[Probar en 30 segundos](#probar-en-30-segundos-sin-instalar-nada)**
 
