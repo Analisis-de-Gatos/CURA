@@ -149,11 +149,12 @@ export function App() {
     );
   }
 
+  const esFicha = ruta.pantalla === 'pieza' && ruta.paso === 'ficha';
   const esAncha =
     ruta.pantalla === 'inicio' ||
     ruta.pantalla === 'exportar' ||
     (ruta.pantalla === 'pieza' && (ruta.paso === 'ficha' || ruta.paso === 'datos'));
-  const anchoContenido = esAncha ? 'max-w-6xl' : 'max-w-4xl';
+  const anchoContenido = esFicha ? 'max-w-[84rem]' : esAncha ? 'max-w-6xl' : 'max-w-4xl';
   const debeAceptarTerminos = !fechaTerminos;
 
   return (

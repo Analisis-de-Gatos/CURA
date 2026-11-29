@@ -151,7 +151,7 @@ export default function ModalReglasOcr({
     <dialog
       ref={dialogRef}
       {...({ closedby: 'any' } as Record<string, string>)}
-      aria-label="Convenciones locales del museo para OCR"
+      aria-label="Diccionario OCR del museo"
       className="modal-terminos"
     >
       <div className="flex max-h-[88dvh] flex-col">
@@ -160,9 +160,9 @@ export default function ModalReglasOcr({
             <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-herbario">
               Asistente OCR · Configuración local
             </p>
-            <h2 className="font-serif text-xl font-bold text-tinta">Convenciones del museo</h2>
+            <h2 className="font-serif text-xl font-bold text-tinta">Diccionario OCR del museo</h2>
             <p className="text-xs leading-relaxed text-tinta-suave">
-              Define prefijos, abreviaturas y localidades propias en este dispositivo. Se guardan al instante y complementan las reglas por defecto sin afectar el flujo manual.
+              Define prefijos de catálogo, abreviaturas, localidades y membretes propios en este dispositivo. Se guardan al instante y mejoran la lectura automática sin afectar el flujo manual.
             </p>
           </div>
           <button

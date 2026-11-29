@@ -84,8 +84,8 @@ export function PasoDatos() {
   return (
     <>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)]">
-        {/* Columna izquierda (fija en escritorio): foto de la ficha con zoom in-place */}
-        <aside className="space-y-3 lg:sticky lg:top-28">
+        {/* Columna izquierda (fija en escritorio con scroll independiente): foto de la ficha con zoom in-place */}
+        <aside className="space-y-3 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-6.75rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
           {fichas.length > 1 && (
             <div className="flex flex-wrap gap-1.5">
               {fichas.map((f, idx) => (

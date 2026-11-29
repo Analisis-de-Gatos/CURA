@@ -67,10 +67,10 @@ export function PasoFicha() {
         Copia la ficha <strong>tal cual aparece en papel</strong>, respetando abreviaturas, grafías y fechas originales. No corrijas ni normalices aquí: eso se hace en el paso siguiente para conservar intacta la fuente histórica.
       </p>
 
-      <div className={tieneFichas ? 'grid items-start gap-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)]' : 'space-y-5'}>
-        {/* Columna izquierda (fija en escritorio): foto de la ficha con zoom in-place */}
+      <div className={tieneFichas ? 'grid items-start gap-6 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1.08fr)]' : 'space-y-5'}>
+        {/* Columna izquierda (fija en escritorio con scroll independiente): visor integrado de ficha + OCR */}
         {tieneFichas ? (
-          <aside className="space-y-3 lg:sticky lg:top-28">
+          <aside className="space-y-3 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-6.75rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
             {fichas.length > 1 && (
               <div className="flex flex-wrap gap-1.5">
                 {fichas.map((f, idx) => (
@@ -91,10 +91,11 @@ export function PasoFicha() {
             )}
 
             {fichaSeleccionada && (
-              <>
-                <PanelFichaPrevia archivo={fichaSeleccionada} registro={r} onAmpliar={() => setVisorArchivo(fichaSeleccionada)} />
-                <PanelOcrFicha archivo={fichaSeleccionada} />
-              </>
+              <PanelOcrFicha
+                archivo={fichaSeleccionada}
+                registro={r}
+                onAmpliar={() => setVisorArchivo(fichaSeleccionada)}
+              />
             )}
           </aside>
         ) : (
