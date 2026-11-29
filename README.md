@@ -2,9 +2,9 @@
 
 > **Reto 06 · CLISI — CoAfina 2026**  
 > *Cultura y Registro Abierto · Patrimonio científico y cultural en Wikimedia y GBIF*  
-> 🌐 **[Abrir aplicación en vivo (PWA Offline-First)](https://analisis-de-gatos.github.io/del-cajon-del-museo-a-los-datos-abiertos/)**
+> 🌐 **[Abrir aplicación en vivo (PWA Offline-First)](https://analisis-de-gatos.github.io/CURA/)**
 
-[![Tests](https://img.shields.io/badge/tests-210%20pasando-2e7d32)]()
+[![Tests](https://img.shields.io/badge/tests-215%20pasando-2e7d32)]()
 [![Offline-First](https://img.shields.io/badge/PWA-100%25%20Offline--First-1b4332)]()
 [![Licencia](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 
@@ -28,7 +28,7 @@ En los depósitos de museos, herbarios universitarios y archivos locales se cons
 
 - **100 % Offline-First y portable (PWA + IndexedDB):** Funciona sin internet desde cualquier teléfono o computadora. Incluye **respaldo portátil en `.zip`** (registros + fotografías originales), buscador/filtros combinables por colección, estado y perfil 100 % offline, e indicador discreto de conectividad en cabecera (punto verde parpadeante *En línea* / punto ámbar *Desconectado*).
 - **Equilibrio entre ciencias naturales y patrimonio cultural:** Soporta perfiles especializados para **especímenes biológicos, paleontológicos y geológicos** (Darwin Core) y **obras de arte 2D / patrimonio cultural** (Dublin Core), gestión flexible de colecciones (crear desde *Piezas* o quitar desde *Museo* sin borrar piezas registradas) y muestras reales curadas de **GBIF Venezuela** y la **Galería de Arte Nacional (GAN)** con imágenes locales offline.
-- **Asistente OCR liviano 100 % offline (Beta · rama dedicada `feat/lectura-ficha-ocr`):** Módulo aislado y opcional que extrae texto de fotos de fichas en papel directamente en el dispositivo con Tesseract (`tessdata_fast`, 1.1 MB en local, carga diferida con `0 KB` en el bundle inicial) para teléfonos modestos (1–2 GB RAM). Incluye:
+- **Asistente OCR liviano 100 % offline (`Beta · Opcional`):** Integrado de forma aislada y opcional para extraer texto de fotos de fichas en papel directamente en el dispositivo con Tesseract (`tessdata_fast`, 1.1 MB en local, carga diferida con `0 KB` en el bundle inicial) en teléfonos modestos (1–2 GB RAM). Incluye:
   - **Recorte interactivo de 4 esquinas** con corrección de perspectiva 3×3 para fichas fotografiadas en ángulo.
   - **Menú local de convenciones del museo** (guardado en el navegador) para definir prefijos propios de catálogo/campos, equivalencias de localidades/abreviaturas (ej. `Acapulco → Guerrero`) y membretes institucionales a ignorar.
   - **Vista previa editable + checklist con confianza** que nunca sobrescribe trabajo manual y registra trazabilidad en `procedencia`.
@@ -64,7 +64,7 @@ En los depósitos de museos, herbarios universitarios y archivos locales se cons
 | `src/schema/` | Contratos de datos (Darwin Core, Dublin Core, procedencia), validaciones Zod, diccionarios Wikidata y motor legal de derechos (`VE` / `MX`). |
 | `src/db/` | Capa de persistencia offline en IndexedDB (`Dexie.js`), cálculo de integridad `SHA-256`, miniaturas, cola de publicación y respaldo portátil `.zip`. |
 | `src/export/` | Generación del paquete `.zip` final (`occurrence.csv`, `commons.csv`, `quickstatements.txt`, wikitexto y `LEEME.txt`). |
-| `src/ocr/` | *(Rama `feat/lectura-ficha-ocr`)* Módulo aislado y 100 % lazy de lectura de fichas offline: preprocesamiento `<canvas>`, homografía 3×3 (`perspectiva.ts`), recorte de 4 esquinas, convenciones locales del museo, motor Tesseract y extractor determinista por perfil. |
+| `src/ocr/` | Módulo aislado y 100 % lazy de lectura de fichas offline: preprocesamiento `<canvas>`, homografía 3×3 (`perspectiva.ts`), recorte de 4 esquinas, convenciones locales del museo, motor Tesseract y extractor determinista por perfil. |
 | `src/wikimedia/` | Cliente OAuth, subida directa a Wikimedia Commons y creación/enlace de ítems en Wikidata con orquestador reanudable. |
 | `src/ui/` | Interfaz *Herbario de Gabinete* en React: editor de 5 pasos, visor con zoom, buscador/filtros offline, accesibilidad (`A−`/`A+`), gestión de colecciones y respaldos. |
 | `src/evaluacion/` | Motor de comparación automática contra registros de referencia para medir precisión y tiempos en pruebas de uso. |
@@ -81,7 +81,7 @@ En los depósitos de museos, herbarios universitarios y archivos locales se cons
 - **OCR Offline (Lazy):** `tesseract.js` + `tessdata_fast` local (`spa.traineddata.gz`) + homografía proyectiva 3×3 en TypeScript puro
 - **Esquemas y Validación:** Zod + JSON Schema
 - **Exportación y Publicación:** PapaParse + JSZip + Web Crypto API (`SHA-256`) + Wikimedia Commons / Wikidata API (OAuth)
-- **Testing y Calidad:** Vitest (**19 suites, 210 pruebas** unitarias y de integración) + `tsc --noEmit`
+- **Testing y Calidad:** Vitest (**19 suites, 215 pruebas** unitarias y de integración) + `tsc --noEmit`
 - **Despliegue:** GitHub Pages + GitHub Actions
 
 ---
@@ -94,7 +94,7 @@ Requisito: [Node.js](https://nodejs.org) y [pnpm](https://pnpm.io).
 pnpm install              # Instalar dependencias
 pnpm dev                  # Levantar servidor de desarrollo local
 pnpm typecheck            # Verificar tipos con TypeScript (0 errores)
-pnpm test                 # Ejecutar la suite completa (19 suites · 210 tests en verde)
+pnpm test                 # Ejecutar la suite completa (19 suites · 215 tests en verde)
 pnpm build                # Compilar versión de producción PWA en dist/ (chunks OCR lazy)
 pnpm evaluar              # Evaluar resultados de la prueba de uso frente a referencia
 ```
