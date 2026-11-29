@@ -264,12 +264,11 @@ export async function subirArchivoACommons(
     if (dupOriginal) return dupOriginal;
   }
 
-  // 4. Subida multipart vía MediaWiki Action API
+  // 4. Subida multipart vía MediaWiki Action API (edición interactiva humana: omitir `maxlag` según Manual:Maxlag_parameter)
   const form = new FormData();
   form.append('action', 'upload');
   form.append('format', 'json');
   form.append('formatversion', '2');
-  form.append('maxlag', '5');
   form.append('filename', entrada.nombreArchivo);
   form.append('text', entrada.wikitexto);
   form.append('comment', entrada.resumen);

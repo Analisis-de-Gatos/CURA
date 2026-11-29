@@ -460,11 +460,13 @@ export async function publicarEnWikidata(
     ? { labels: payloadCompleto.labels, descriptions: payloadCompleto.descriptions }
     : payloadCompleto;
 
+  // Según Manual:Maxlag_parameter de MediaWiki, las ediciones interactivas iniciadas por una persona
+  // en el navegador (no bots desatendidos) deben omitir `maxlag` para no quedar bloqueadas por picos
+  // de replicación de WDQS (query-main.wikidata.org) mientras la base principal está operativa.
   const params = new URLSearchParams({
     action: 'wbeditentity',
     format: 'json',
     formatversion: '2',
-    maxlag: '5',
     summary: entrada.resumen,
     token: csrf,
     data: JSON.stringify(payload),
