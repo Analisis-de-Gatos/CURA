@@ -20,7 +20,7 @@ En los depósitos de museos, herbarios universitarios y archivos locales se cons
 2. **Incertidumbre legal** sobre derechos de autor al fotografiar piezas, fichas manuscritas u obras de arte.
 3. **Complejidad técnica** de los esquemas internacionales (Darwin Core, Dublin Core, OpenRefine, QuickStatements).
 
-**CURA** —con identidad visual de **Herbario de Gabinete**— actúa como un **puente humano y sin conexión** que traduce el trabajo cotidiano del biólogo o curador a estándares abiertos internacionales, sin necesidad de servidores costosos, suscripciones ni formación técnica especializada.
+**CURA** actúa como un **puente humano y sin conexión** que traduce el trabajo cotidiano del biólogo o curador a estándares abiertos internacionales, sin necesidad de servidores costosos, suscripciones ni formación técnica especializada.
 
 ---
 
@@ -117,4 +117,4 @@ pnpm evaluar              # Evaluar resultados de la prueba de uso frente a refe
 El código fuente se distribuye bajo la [licencia MIT](LICENSE). Los datos de ejemplo sintéticos se encuentran en `data/ejemplos/` y las muestras reales provienen de registros abiertos de GBIF y patrimonio en dominio público.
 
 - **Organización:** [Analisis-de-Gatos](https://github.com/Analisis-de-Gatos)
-- **Equipo de desarrollo:** Juan, Eugenia Ramírez, Daniel y Angel.
+- **Equipo de desarrollo:** Juan Mendoza, Eugenia Ramírez, Daniel Mendoza y Angel Contreras.
