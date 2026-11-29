@@ -46,6 +46,7 @@ const ETIQUETAS_CAMPO: Readonly<Record<string, string>> = {
   'dwc.verbatimLocality': 'Localidad (tal como aparece)',
   'dwc.decimalLatitude': 'Latitud decimal',
   'dwc.decimalLongitude': 'Longitud decimal',
+  'dwc.geodeticDatum': 'Datum geodésico',
   'dwc.verbatimCoordinates': 'Coordenadas (tal como aparecen)',
   'dwc.minimumElevationInMeters': 'Altitud mínima (m)',
   'dwc.maximumElevationInMeters': 'Altitud máxima (m)',

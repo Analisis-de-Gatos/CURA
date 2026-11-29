@@ -18,6 +18,7 @@ import {
   ListaPersonas,
   ListaTextos,
 } from './campos.tsx';
+import { CampoCoordenadas } from './CampoCoordenadas.tsx';
 import { useEdicionActual } from './edicion.tsx';
 import { OPC_AMENAZA, OPC_BASIS, OPC_RANGO, OPC_REINO, OPC_SEXO, OPC_TIPO_MUESTRA } from './opciones.ts';
 import { PanelFichaPrevia, VisorFichaModal } from './PasoFicha.tsx';
@@ -127,10 +128,7 @@ function Lugar({ numero }: { numero: string }) {
         <CampoTexto ruta={['dwc', 'county']} />
       </Dos>
       <CampoTexto ruta={['dwc', 'locality']} />
-      <Dos>
-        <CampoNumero ruta={['dwc', 'decimalLatitude']} />
-        <CampoNumero ruta={['dwc', 'decimalLongitude']} />
-      </Dos>
+      <CampoCoordenadas />
       <CampoNumero ruta={['dwc', 'coordinateUncertaintyInMeters']} />
       <Dos>
         <CampoNumero ruta={['dwc', 'minimumElevationInMeters']} />

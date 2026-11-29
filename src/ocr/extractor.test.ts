@@ -25,6 +25,28 @@ describe('parseadores auxiliares de OCR', () => {
     expect(dec).toEqual({ lat: 10.4806, lon: -66.9036, verbatim: 'Lat: 10.4806, Lon: -66.9036' });
   });
 
+  it('parsea DMM, DD con hemisferio y UTM con zona en el extractor OCR', () => {
+    const dmm = parsearCoordenadas(`8° 35.382' N, 71° 09.366' O`);
+    expect(dmm?.lat).toBeCloseTo(8.5897, 3);
+    expect(dmm?.lon).toBeCloseTo(-71.1561, 3);
+
+    const ddHem = parsearCoordenadas('8.5897° N, 71.1561° O');
+    expect(ddHem?.lat).toBeCloseTo(8.5897, 4);
+    expect(ddHem?.lon).toBeCloseTo(-71.1561, 4);
+
+    const fichaUtm = `
+      HERBARIO UNIVERSITARIO
+      ESTADO MÉRIDA. Municipio Libertador.
+      19N 262381 m E 950294 m N
+    `;
+    const res = extraerCamposDeTexto(fichaUtm, 'biologico');
+    expect(res.camposSugeridos.dwc?.decimalLatitude).toBeCloseTo(8.59, 2);
+    expect(res.camposSugeridos.dwc?.decimalLongitude).toBeCloseTo(-71.16, 2);
+    expect(res.camposSugeridos.dwc?.geodeticDatum).toBe('WGS84');
+    expect(res.camposSugeridos.dwc?.verbatimCoordinates).toContain('19N 262381');
+    expect(res.procedenciaPorCampo['dwc.decimalLatitude']?.nota).toContain('UTM 19N');
+  });
+
   it('parsea dimensiones de obras y muestras físicas', () => {
     expect(parsearDimensiones('80 x 60 cm')).toEqual([
       { tipo: 'alto', valor: 80, unidad: 'cm' },

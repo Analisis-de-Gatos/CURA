@@ -11,6 +11,7 @@ export * from './comun/primitivos.ts';
 export * from './comun/vocabularios.ts';
 export * from './comun/errores.ts';
 export * from './comun/normalizacion.ts';
+export * from './comun/coordenadas.ts';
 
 export * from './derechos/licencias.ts';
 export * from './derechos/jurisdicciones.ts';

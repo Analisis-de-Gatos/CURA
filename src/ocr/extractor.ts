@@ -5,7 +5,14 @@
  *
  * 100 % offline, sin dependencias externas, testeable en Node/Vitest.
  */
-import type { Dimension, Perfil, ProcedenciaCampo } from '../schema/index.ts';
+import {
+  ETIQUETAS_FORMATO_COORDENADA,
+  parsearCoordenadasTexto,
+  parsearUtmSinZona,
+  type Dimension,
+  type Perfil,
+  type ProcedenciaCampo,
+} from '../schema/index.ts';
 import type {
   CamposSugeridos,
   OpcionesExtractor,
@@ -223,41 +230,11 @@ export function parsearFechaTexto(entrada: string): { iso?: string; verbatim: st
   return null;
 }
 
-/** Parsea coordenadas DMS o decimales de una línea de texto. */
+/** Parsea coordenadas DD, DMM, DMS o UTM (con zona) de una línea de texto. */
 export function parsearCoordenadas(texto: string): { lat: number; lon: number; verbatim: string } | null {
-  // DMS: 8°35'23"N 71°09'22"W (o O)
-  const reDms = /(\d{1,2})\s*[°º]\s*(\d{1,2})\s*['’′]\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*["”″]?)?\s*([NS])\s*[,;/\s]+\s*(\d{1,3})\s*[°º]\s*(\d{1,2})\s*['’′]\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*["”″]?)?\s*([EWO])/i;
-  const mDms = reDms.exec(texto);
-  if (mDms) {
-    const latDeg = Number(mDms[1]);
-    const latMin = Number(mDms[2]);
-    const latSec = mDms[3] ? Number(mDms[3].replace(',', '.')) : 0;
-    const latHem = mDms[4]!.toUpperCase();
-
-    const lonDeg = Number(mDms[5]);
-    const lonMin = Number(mDms[6]);
-    const lonSec = mDms[7] ? Number(mDms[7].replace(',', '.')) : 0;
-    const lonHem = mDms[8]!.toUpperCase();
-
-    const lat = Number(((latDeg + latMin / 60 + latSec / 3600) * (latHem === 'S' ? -1 : 1)).toFixed(5));
-    const lon = Number(((lonDeg + lonMin / 60 + lonSec / 3600) * (lonHem === 'W' || lonHem === 'O' ? -1 : 1)).toFixed(5));
-    if (lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
-      return { lat, lon, verbatim: mDms[0].trim() };
-    }
-  }
-
-  // Decimales etiquetados: Lat: 8.5897, Lon: -71.1561
-  const reDec = /lat(?:itud)?\.?\s*[:=]?\s*(-?\d{1,2}[.,]\d{2,})\s*[,;/\s]+\s*lon(?:g|gitud)?\.?\s*[:=]?\s*(-?\d{1,3}[.,]\d{2,})/i;
-  const mDec = reDec.exec(texto);
-  if (mDec) {
-    const lat = Number(mDec[1]!.replace(',', '.'));
-    const lon = Number(mDec[2]!.replace(',', '.'));
-    if (lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180) {
-      return { lat, lon, verbatim: mDec[0].trim() };
-    }
-  }
-
-  return null;
+  const res = parsearCoordenadasTexto(texto, { estricto: true });
+  if (!res) return null;
+  return { lat: res.lat, lon: res.lon, verbatim: res.verbatim };
 }
 
 /** Parsea dimensiones físicas ("80 x 60 cm", "Alto: 32 cm", "Peso: 450 g"). */
@@ -683,24 +660,44 @@ export function extraerCamposDeTexto(
         }
       }
 
-      // Coordenadas (decimales/DMS o UTM)
+      // Coordenadas (DD, DMM, DMS o UTM con/sin zona)
       if (dwc.decimalLatitude === undefined) {
-        const coords = parsearCoordenadas(linea);
+        const coords = parsearCoordenadasTexto(linea, { estricto: true });
         if (coords) {
           dwc.decimalLatitude = coords.lat;
           dwc.decimalLongitude = coords.lon;
           dwc.geodeticDatum = 'WGS84';
           dwc.verbatimCoordinates = coords.verbatim;
-          registrarProcedencia('dwc.decimalLatitude', coords.verbatim, 'alta');
-          registrarProcedencia('dwc.decimalLongitude', coords.verbatim, 'alta');
+          const etiquetaFormato = ETIQUETAS_FORMATO_COORDENADA[coords.formato].corto;
+          const notaFormato =
+            coords.formato === 'dd'
+              ? 'Detectado en formato DD (revisar).'
+              : coords.formato === 'utm' && coords.utm
+                ? `Convertido a WGS84 desde UTM ${coords.utm.zona}${coords.utm.banda ?? coords.utm.hemisferio} (revisar).`
+                : `Convertido a WGS84 desde ${etiquetaFormato} (revisar).`;
+          registrarProcedencia('dwc.decimalLatitude', coords.verbatim, 'alta', notaFormato);
+          registrarProcedencia('dwc.decimalLongitude', coords.verbatim, 'alta', notaFormato);
+          registrarProcedencia('dwc.verbatimCoordinates', coords.verbatim, 'alta');
           usadas.add(i);
         } else if (!dwc.verbatimCoordinates) {
-          const mUtm = /(?:coord(?:enadas|\.)?\s*)?utm\s*[:.-]?\s*([0-9A-Za-z.,\s-]{6,32})/i.exec(linea);
-          if (mUtm) {
-            const rawUtm = mUtm[0].replace(/\s+alt(?:itud|\.)?.*$/i, '').trim();
-            dwc.verbatimCoordinates = rawUtm;
-            registrarProcedencia('dwc.verbatimCoordinates', rawUtm, 'alta');
+          const utmSinZona = parsearUtmSinZona(linea);
+          if (utmSinZona) {
+            dwc.verbatimCoordinates = utmSinZona.verbatim;
+            registrarProcedencia(
+              'dwc.verbatimCoordinates',
+              utmSinZona.verbatim,
+              'alta',
+              'Coordenadas UTM sin zona: indica la zona en el formulario para convertir a decimales.',
+            );
             usadas.add(i);
+          } else {
+            const mUtm = /(?:coord(?:enadas|\.)?\s*)?utm\s*[:.-]?\s*([0-9A-Za-z.,\s-]{6,32})/i.exec(linea);
+            if (mUtm) {
+              const rawUtm = mUtm[0].replace(/\s+alt(?:itud|\.)?.*$/i, '').trim();
+              dwc.verbatimCoordinates = rawUtm;
+              registrarProcedencia('dwc.verbatimCoordinates', rawUtm, 'alta');
+              usadas.add(i);
+            }
           }
         }
       }
