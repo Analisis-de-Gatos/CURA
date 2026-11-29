@@ -35,8 +35,10 @@ export function esNombreCientifico(r: Registro): boolean {
 export function tituloRegistro(r: Registro): string {
   switch (r.perfil) {
     case 'biologico':
-    case 'paleontologico':
-      return r.dwc.scientificName ? nombreCanonico(r.dwc.scientificName) : (r.dwc.verbatimIdentification ?? 'Sin identificar');
+    case 'paleontologico': {
+      const cientifico = r.dwc.scientificName?.trim();
+      return cientifico ? nombreCanonico(cientifico) : (r.dwc.verbatimIdentification?.trim() || 'Sin identificar');
+    }
     case 'geologico':
       return r.muestra.nombre ?? 'Muestra sin nombre';
     case 'cultural':

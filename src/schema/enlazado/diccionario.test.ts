@@ -23,8 +23,24 @@ describe('utilidades', () => {
   it.each([
     ['Didelphis marsupialis Linnaeus, 1758', 'Didelphis marsupialis'],
     ['Tremarctos ornatus (F. Cuvier, 1825)', 'Tremarctos ornatus'],
+    ['Gaiadendron punctatum (Ruiz & Pav.) G.Don', 'Gaiadendron punctatum'],
     ['Testudines', 'Testudines'],
+    ['Testudines Batsch, 1788', 'Testudines'],
+    ['Quercus L.', 'Quercus'],
     ['Espeletia schultzii var. alba Cuatrec.', 'Espeletia schultzii var. alba'],
+    ['Espeletia schultzii ssp. alba Cuatrec.', 'Espeletia schultzii ssp. alba'],
+    ['Gaiadendron Punctatum', 'Gaiadendron Punctatum'],
+    ['Gaiadendron Punctatum (Ruiz & Pav.) G.Don', 'Gaiadendron Punctatum'],
+    ['GAIADENDRON PUNCTATUM', 'GAIADENDRON PUNCTATUM'],
+    ['GAIADENDRON PUNCTATUM (RUIZ & PAV.) G.DON', 'GAIADENDRON PUNCTATUM'],
+    ['Quercus sp.', 'Quercus sp.'],
+    ['Quercus spp.', 'Quercus spp.'],
+    ['Anolis cf. chrysolepis', 'Anolis cf. chrysolepis'],
+    ['Quercus aff. humboldtii', 'Quercus aff. humboldtii'],
+    ['Citrus × sinensis (L.) Osbeck', 'Citrus × sinensis'],
+    ['Citrus x sinensis', 'Citrus x sinensis'],
+    ['Anolis (Norops) chrysolepis Duméril & Bibron, 1837', 'Anolis (Norops) chrysolepis'],
+    ['Didelphis marsupialis de Azara, 1801', 'Didelphis marsupialis'],
   ])('nombre canónico de %s', (entrada, esperado) => expect(nombreCanonico(entrada)).toBe(esperado));
 
   it('distingue el estado Mérida de la ciudad de Mérida', () => {

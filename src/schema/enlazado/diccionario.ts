@@ -41,18 +41,97 @@ export function normalizarTexto(s: string): string {
     .trim();
 }
 
+const RANGOS_INFRA = /^(subsp|ssp|var|f)\.$/i;
+const CALIFICADORES_ABIERTOS = /^(cf|aff)\.$/i;
+const PARTICULAS_AUTOR = new Set(['ex', 'in', 'de', 'da', 'di', 'du', 'la', 'le', 'van', 'von', 'et', 'al']);
+
 /**
  * Nombre científico sin autor: "Didelphis marsupialis Linnaeus, 1758" → "Didelphis marsupialis".
- * Conserva el género y los epítetos (palabras en minúscula) y se detiene en lo demás.
+ * Conserva género, subgénero entre paréntesis, epítetos (incluidos híbridos, calificadores
+ * como cf./aff./sp./spp., rangos infraespecíficos y casos escritos en mayúsculas o Title Case)
+ * y se detiene al llegar a la autoría.
  */
 export function nombreCanonico(nombreCientifico: string): string {
-  const [genero, ...resto] = nombreCientifico.trim().split(/\s+/);
-  const partes = [genero ?? ''];
-  for (const p of resto) {
-    if (/^[a-z][a-z-]+$/.test(p)) partes.push(p);
-    else if (/^(subsp|var|f)\.$/.test(p)) partes.push(p);
-    else break;
+  const tokens = nombreCientifico.trim().split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return '';
+
+  const genero = tokens[0]!;
+  const todoMayusculas = /^[A-ZÀ-Ý]{2,}$/.test(genero);
+  const partes = [genero];
+  let tieneEpiteto = false;
+  let esperaEpiteto = false;
+
+  for (let i = 1; i < tokens.length; i++) {
+    const p = tokens[i]!;
+    const sig = tokens[i + 1];
+
+    // Subgénero entre paréntesis antes del epíteto específico: "Anolis (Norops) chrysolepis"
+    if (!tieneEpiteto && /^\([A-ZÀ-Ý][a-zà-ÿ-]+\)$/.test(p) && sig && /^[A-Za-zÀ-ÿ][a-zà-ÿ-]+$/.test(sig)) {
+      partes.push(p);
+      continue;
+    }
+
+    // Nomenclatura abierta terminal: "Quercus sp.", "Quercus spp.", "Quercus sp. nov."
+    if (/^spp?\.$/i.test(p)) {
+      partes.push(p);
+      if (sig && /^nov\.$/i.test(sig)) {
+        partes.push(sig);
+      }
+      break;
+    }
+
+    // Calificadores y rangos infraespecíficos que anteceden a un epíteto
+    if (RANGOS_INFRA.test(p) || CALIFICADORES_ABIERTOS.test(p)) {
+      partes.push(p);
+      esperaEpiteto = true;
+      continue;
+    }
+
+    // Signo de híbrido entre género y epíteto: "Citrus × sinensis" o "Citrus x sinensis"
+    if ((p === '×' || p === 'x' || p === 'X') && sig && /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ-]+$/.test(sig)) {
+      partes.push(p);
+      esperaEpiteto = true;
+      continue;
+    }
+
+    // Epíteto en minúsculas estándar (evitando partículas de autor como "de Azara" o "Cav. ex Sw.")
+    if (/^[a-zà-ÿ][a-zà-ÿ-]+$/.test(p)) {
+      if (
+        tieneEpiteto &&
+        !esperaEpiteto &&
+        PARTICULAS_AUTOR.has(p.toLowerCase()) &&
+        sig &&
+        /^[A-ZÀ-Ý(]/.test(sig)
+      ) {
+        break;
+      }
+      partes.push(p);
+      tieneEpiteto = true;
+      esperaEpiteto = false;
+      continue;
+    }
+
+    // Todo en mayúsculas (ej. etiquetas/OCR: "GAIADENDRON PUNCTATUM")
+    if (todoMayusculas && (!tieneEpiteto || esperaEpiteto) && /^[A-ZÀ-Ý][A-ZÀ-Ý-]+$/.test(p)) {
+      if (sig && (/^\d{4}\)?$/.test(sig) || sig === '&' || /^et$/i.test(sig))) break;
+      partes.push(p);
+      tieneEpiteto = true;
+      esperaEpiteto = false;
+      continue;
+    }
+
+    // Epíteto escrito con mayúscula inicial por descuido/autocorrección ("Gaiadendron Punctatum")
+    if ((!tieneEpiteto || esperaEpiteto) && /^[A-ZÀ-Ý][a-zà-ÿ-]+$/.test(p)) {
+      if (sig && (/^\d{4}\)?$/.test(sig) || sig === '&' || /^et$/i.test(sig))) break;
+      partes.push(p);
+      tieneEpiteto = true;
+      esperaEpiteto = false;
+      continue;
+    }
+
+    break;
   }
+
   return partes.join(' ');
 }
 
