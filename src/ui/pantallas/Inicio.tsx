@@ -266,20 +266,28 @@ export function Inicio({ config }: { config: ConfiguracionMuseo }) {
 
       {total > 0 && (
         <section aria-label="Filtrar y buscar en el catálogo" className="ficha-gabinete space-y-3 rounded-2xl p-3 sm:p-4">
-          {/* Pestañas de estado editorial: resumen y filtro principal */}
-          <nav
-            aria-label="Filtrar por estado"
-            className="bandeja-gabinete flex gap-1 overflow-x-auto rounded-xl p-1 [scrollbar-width:none]"
-          >
-            <ChipFiltro activo={criterios.estado === 'todas'} onClick={() => actualizar('estado', 'todas')}>
-              Todas <span className="ml-1 tabular-nums opacity-70">{baseSinEstado.length}</span>
-            </ChipFiltro>
-            {ESTADOS_REVISION.map((e) => (
-              <ChipFiltro key={e} activo={criterios.estado === e} onClick={() => actualizar('estado', e)}>
-                {ETIQUETAS_ESTADO[e]} <span className="ml-1 tabular-nums opacity-70">{conteoEstado[e]}</span>
+{/* Pestañas de estado editorial: resumen y filtro principal */}
+          <div className="relative">
+            <nav
+              aria-label="Filtrar por estado"
+              className="bandeja-gabinete barra-estados-scroll flex gap-1 rounded-xl p-1 pb-2 sm:pb-1"
+            >
+              <ChipFiltro activo={criterios.estado === 'todas'} onClick={() => actualizar('estado', 'todas')}>
+                Todas <span className="ml-1 tabular-nums opacity-70">{baseSinEstado.length}</span>
               </ChipFiltro>
-            ))}
-          </nav>
+              {ESTADOS_REVISION.map((e) => (
+                <ChipFiltro key={e} activo={criterios.estado === e} onClick={() => actualizar('estado', e)}>
+                  {ETIQUETAS_ESTADO[e]} <span className="ml-1 tabular-nums opacity-70">{conteoEstado[e]}</span>
+                </ChipFiltro>
+              ))}
+            </nav>
+
+            {/* Indicador visual en móvil de que hay más pestañas hacia la derecha */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-1 right-0 w-9 rounded-r-xl bg-gradient-to-l from-archivo via-archivo/85 to-transparent sm:hidden"
+            />
+          </div>
 
           {/* Fila única simétrica: búsqueda instantánea + orden + botón de filtros */}
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">

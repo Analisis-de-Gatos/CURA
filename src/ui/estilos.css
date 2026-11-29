@@ -864,3 +864,25 @@ dialog.modal-terminos[open]::backdrop {
     }
   }
 }
+
+/* Barra de desplazamiento horizontal visible y sutil para pestañas de estado en móvil */
+.barra-estados-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(31, 110, 92, 0.45) rgba(20, 45, 53, 0.08);
+}
+
+.barra-estados-scroll::-webkit-scrollbar {
+  height: 5px;
+}
+
+.barra-estados-scroll::-webkit-scrollbar-track {
+  background: rgba(20, 45, 53, 0.08);
+  border-radius: 9999px;
+}
+
+.barra-estados-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(31, 110, 92, 0.45);
+  border-radius: 9999px;
+}
