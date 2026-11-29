@@ -222,7 +222,37 @@ export function Pieza({ id, paso, config }: { id: string; paso: PasoPieza; confi
                     Si modificas algún dato, vuelve a enviarla a revisión desde el paso «Revisar».
                   </Aviso>
                 )}
-                <IndicadorGuardado estado={e.estado} />
+                <IndicadorGuardado
+                  estado={e.estado}
+                  derecha={
+                    (paso === 'ficha' || paso === 'datos') && (
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={e.mostrarCodigosTecnicos}
+                        onClick={() => e.setMostrarCodigosTecnicos(!e.mostrarCodigosTecnicos)}
+                        title="Mostrar u ocultar los nombres de campo de los estándares Darwin Core y Dublin Core"
+                        className="inline-flex items-center gap-2 rounded-full px-2 py-1 text-xs text-tinta-suave transition-colors hover:text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-herbario"
+                      >
+                        <span
+                          aria-hidden
+                          className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full border transition-colors duration-150 ${
+                            e.mostrarCodigosTecnicos
+                              ? 'border-herbario bg-herbario'
+                              : 'border-borde-fuerte/70 bg-borde/70'
+                          }`}
+                        >
+                          <span
+                            className={`inline-block size-2.5 rounded-full bg-marfil shadow-xs transition-transform duration-150 ${
+                              e.mostrarCodigosTecnicos ? 'translate-x-3.5' : 'translate-x-0.5'
+                            }`}
+                          />
+                        </span>
+                        <span className="font-mono text-[11px]">Códigos estándar</span>
+                      </button>
+                    )
+                  }
+                />
                 {paso === 'fotos' && <PasoFotos />}
                 {paso === 'ficha' && <PasoFicha />}
                 {paso === 'datos' && <PasoDatos />}

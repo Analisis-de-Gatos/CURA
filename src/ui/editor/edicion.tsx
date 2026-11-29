@@ -29,6 +29,19 @@ export interface Edicion {
   errorDe: (ruta: RutaCampo) => string | undefined;
   /** Vuelve a leer la pieza de la base (tras cambios hechos fuera del editor). */
   recargar: () => Promise<void>;
+  /** Muestra u oculta las etiquetas técnicas (dwc:, dc:, catalogNumber) junto a los campos. */
+  mostrarCodigosTecnicos: boolean;
+  setMostrarCodigosTecnicos: (valor: boolean) => void;
+}
+
+const CLAVE_CODIGOS_TECNICOS = 'museo:mostrarCodigosTecnicos';
+
+function leerPreferenciaCodigos(): boolean {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(CLAVE_CODIGOS_TECNICOS) === '1';
+  } catch {
+    return false;
+  }
 }
 
 const ContextoEdicion = createContext<Edicion | null>(null);
@@ -43,6 +56,18 @@ export function ProveedorEdicion({ id, config, children }: { id: string; config:
   const [registro, setRegistro] = useState<Registro>();
   const [errores, setErrores] = useState<ErrorCampo[]>([]);
   const [estado, setEstado] = useState<EstadoGuardado>('guardado');
+  const [mostrarCodigosTecnicos, setMostrarCodigosTecnicosEstado] = useState<boolean>(leerPreferenciaCodigos);
+  const setMostrarCodigosTecnicos = useCallback((valor: boolean) => {
+    setMostrarCodigosTecnicosEstado(valor);
+    try {
+      if (typeof localStorage !== 'undefined') {
+        if (valor) localStorage.setItem(CLAVE_CODIGOS_TECNICOS, '1');
+        else localStorage.removeItem(CLAVE_CODIGOS_TECNICOS);
+      }
+    } catch {
+      // Ignorar si el almacenamiento local no está disponible.
+    }
+  }, []);
   const pendiente = useRef<Registro | undefined>(undefined);
   /** Última versión del registro, actualizada al instante (varios cambios seguidos no se pisan). */
   const ultimo = useRef<Registro | undefined>(undefined);
@@ -145,6 +170,8 @@ export function ProveedorEdicion({ id, config, children }: { id: string; config:
         setRegistro(r);
       }
     },
+    mostrarCodigosTecnicos,
+    setMostrarCodigosTecnicos,
   };
 
   return <ContextoEdicion.Provider value={edicion}>{children(edicion)}</ContextoEdicion.Provider>;
@@ -178,10 +205,10 @@ const INFO_ESTADO: Record<EstadoGuardado, { texto: string; clase: string; punto:
   },
 };
 
-export function IndicadorGuardado({ estado }: { estado: EstadoGuardado }) {
+export function IndicadorGuardado({ estado, derecha }: { estado: EstadoGuardado; derecha?: ReactNode }) {
   const info = INFO_ESTADO[estado];
   return (
-    <div className="flex items-center justify-between gap-2">
+    <div className="flex flex-wrap items-center justify-between gap-2">
       <p
         role="status"
         aria-live="polite"
@@ -190,6 +217,7 @@ export function IndicadorGuardado({ estado }: { estado: EstadoGuardado }) {
         <span aria-hidden className={`size-1.5 rounded-full ${info.punto}`} />
         {info.texto}
       </p>
+      {derecha}
     </div>
   );
 }

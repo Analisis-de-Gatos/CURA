@@ -54,7 +54,7 @@ function useCampo({ ruta, etiqueta, ayuda }: PropsBase) {
   return {
     e,
     etiqueta: etiqueta ?? meta.titulo ?? String(ruta[ruta.length - 1]),
-    codigoTecnico: etiquetaTecnicaDeRuta(ruta),
+    codigoTecnico: e.mostrarCodigosTecnicos ? etiquetaTecnicaDeRuta(ruta) : undefined,
     ayuda: ayuda ?? ayudaLlana(meta.ayuda),
     error: e.errorDe(ruta),
     valor: e.valor(ruta),
@@ -283,7 +283,7 @@ function MarcoLista({
 }) {
   const e = useEdicionActual();
   const meta = metaDeRuta(ruta, e.esquema);
-  const codigoTecnico = etiquetaTecnicaDeRuta(ruta);
+  const codigoTecnico = e.mostrarCodigosTecnicos ? etiquetaTecnicaDeRuta(ruta) : undefined;
   const errorLista = e.errores.filter((x) => x.ruta.startsWith(ruta.join('.'))).map((x) => `${x.campo}: ${x.mensaje}`);
   return (
     <fieldset className="space-y-2.5">
