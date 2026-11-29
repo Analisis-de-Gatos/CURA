@@ -13,7 +13,7 @@
 [![Offline-First](https://img.shields.io/badge/Offline--First-100%25%20Local%20%2B%20%240-b45309?style=for-the-badge)](https://analisis-de-gatos.github.io/CURA/)
 [![Licencia MIT](https://img.shields.io/badge/Licencia-MIT-2563eb?style=for-the-badge)](LICENSE)
 
-🌐 **[Abrir aplicación en vivo (PWA sin instalación)](https://analisis-de-gatos.github.io/CURA/)** · 🎬 **[Ver video de presentación](#https://youtu.be/mt8_bDyuF30?si=uu2SCdnNwdNgxU5z)** · 🚀 **[Probar en 30 segundos](#probar-en-30-segundos-sin-instalar-nada)**
+🌐 **[Abrir aplicación en vivo (PWA sin instalación)](https://analisis-de-gatos.github.io/CURA/)** · 🎬 **[Ver video de presentación](#video-de-presentación)** · 🚀 **[Probar en 30 segundos](#probar-en-30-segundos-sin-instalar-nada)**
 
 </div>
 
