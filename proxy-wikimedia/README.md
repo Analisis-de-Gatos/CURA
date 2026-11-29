@@ -16,7 +16,7 @@ Micro-servicio gratuito (**$0** en Cloudflare Workers, capa gratuita de 100.000 
 1. Inicia sesión con tu cuenta de Wikimedia y abre:  
    `https://meta.wikimedia.org/wiki/Special:OAuthConsumerRegistration/propose/oauth2`
 2. Completa el formulario:
-   - **OAuth "callback" URL:** la URL exacta de tu app (sin `#`), p. ej. `https://analisis-de-gatos.github.io/del-cajon-del-museo-a-los-datos-abiertos/` (o `http://localhost:5173/` para desarrollo).
+   - **OAuth "callback" URL:** la URL exacta de tu app (sin `#`), p. ej. `https://analisis-de-gatos.github.io/CURA/` (o `http://localhost:5173/` para desarrollo).
    - **Applicable project:** `*` (todos los proyectos, así cubre `test.commons`, `test.wikidata`, Commons y Wikidata).
    - **Permisos (mínimo privilegio):**
      - `Edit existing pages`
