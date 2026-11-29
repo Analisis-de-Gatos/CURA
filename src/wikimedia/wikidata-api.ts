@@ -250,7 +250,11 @@ export async function buscarExistenteWikidata(
   return candidato && /^Q\d+$/.test(candidato) ? candidato : null;
 }
 
-/** Busca un elemento por coincidencia exacta de etiqueta (útil para detectar fichas recién creadas en pruebas). */
+/**
+ * Busca un elemento por coincidencia exacta de etiqueta:
+ * 1) Revisa primero las contribuciones recientes del usuario en espacio de nombres 0 (SQL inmediato, sin demora de índice).
+ * 2) Como respaldo consulta `wbsearchentities`.
+ */
 export async function buscarPorEtiquetaWikidata(
   sesion: SesionWikimedia,
   etiqueta: string,
@@ -259,6 +263,57 @@ export async function buscarPorEtiquetaWikidata(
 ): Promise<ResultadoPublicacionWikidata | null> {
   const buscada = etiqueta.trim();
   if (!buscada) return null;
+  const objetivo = buscada.toLowerCase();
+  const wikiBase = ENTORNOS_WIKIMEDIA[sesion.entorno].wikidataWikiUrl;
+
+  // 1. Consulta directa a contribuciones recientes del usuario + wbgetentities (instantánea, sin espera de CirrusSearch).
+  if (sesion.usuario && sesion.usuario !== 'Usuario Wikimedia') {
+    try {
+      const ucParams = new URLSearchParams({
+        action: 'query',
+        list: 'usercontribs',
+        ucuser: sesion.usuario,
+        ucnamespace: '0',
+        uclimit: '25',
+        ucprop: 'title',
+        format: 'json',
+        formatversion: '2',
+      });
+      const ucData = (await llamarWikidata(sesion, ucParams, fetchFn)) as {
+        query?: { usercontribs?: Array<{ title?: string }> };
+      };
+      const qids = Array.from(
+        new Set(
+          (ucData.query?.usercontribs ?? [])
+            .map((c) => c.title)
+            .filter((t): t is string => Boolean(t && /^Q\d+$/.test(t))),
+        ),
+      );
+      if (qids.length > 0) {
+        const entParams = new URLSearchParams({
+          action: 'wbgetentities',
+          ids: qids.join('|'),
+          props: 'labels',
+          languages: idioma,
+          format: 'json',
+          formatversion: '2',
+        });
+        const entData = (await llamarWikidata(sesion, entParams, fetchFn)) as {
+          entities?: Record<string, { id?: string; labels?: Record<string, { value?: string }> }>;
+        };
+        for (const qid of qids) {
+          const val = entData.entities?.[qid]?.labels?.[idioma]?.value?.trim().toLowerCase();
+          if (val === objetivo) {
+            return { estado: 'creado', qid, url: `${wikiBase}${qid}` };
+          }
+        }
+      }
+    } catch {
+      // Continuar al respaldo con wbsearchentities.
+    }
+  }
+
+  // 2. Respaldo por índice de búsqueda de Wikibase.
   try {
     const params = new URLSearchParams({
       action: 'wbsearchentities',
@@ -273,7 +328,6 @@ export async function buscarPorEtiquetaWikidata(
     const data = (await llamarWikidata(sesion, params, fetchFn)) as {
       search?: Array<{ id?: string; label?: string; match?: { text?: string } }>;
     };
-    const objetivo = buscada.toLowerCase();
     const match = (data.search ?? []).find(
       (item) =>
         item.id &&
@@ -282,7 +336,6 @@ export async function buscarPorEtiquetaWikidata(
           (item.match?.text ?? '').trim().toLowerCase() === objetivo),
     );
     if (!match?.id) return null;
-    const wikiBase = ENTORNOS_WIKIMEDIA[sesion.entorno].wikidataWikiUrl;
     return {
       estado: 'creado',
       qid: match.id,
@@ -291,6 +344,27 @@ export async function buscarPorEtiquetaWikidata(
   } catch {
     return null;
   }
+}
+
+/**
+ * Extrae el QID existente cuando Wikibase informa `wikibase-validator-label-with-description-conflict`
+ * (p. ej. `Item Q255107 already has label "..." associated with language code es, using the same description text.`).
+ */
+function extraerQidDeConflictoEtiqueta(error: ErrorWikibaseApi): string | null {
+  const conflicto = error.messages?.find((m) => m.name === 'wikibase-validator-label-with-description-conflict');
+  if (conflicto) {
+    const params = Array.isArray(conflicto.parameters) ? conflicto.parameters : [];
+    for (const p of params) {
+      const match = String(p).match(/\b(Q\d+)\b/);
+      if (match?.[1]) return match[1];
+    }
+    const html = typeof conflicto.html === 'string' ? conflicto.html : conflicto.html?.['*'] ?? '';
+    const matchHtml = html.match(/\b(Q\d+)\b/);
+    if (matchHtml?.[1]) return matchHtml[1];
+  }
+  const texto = describirErrorWikidata(error);
+  const matchTexto = texto.match(/Item\s+(Q\d+)\s+already has label/i);
+  return matchTexto?.[1] ?? null;
 }
 
 async function obtenerCsrfTokenWikidata(
@@ -405,6 +479,15 @@ export async function publicarEnWikidata(
 
   if (data.error || !data.entity?.id) {
     const err = data.error ?? {};
+    const qidConflicto = extraerQidDeConflictoEtiqueta(err);
+    if (qidConflicto && esPruebas) {
+      const wikiBase = ENTORNOS_WIKIMEDIA[sesion.entorno].wikidataWikiUrl;
+      return {
+        estado: 'creado',
+        qid: qidConflicto,
+        url: `${wikiBase}${qidConflicto}`,
+      };
+    }
     const host = ENTORNOS_WIKIMEDIA[sesion.entorno].wikidataHost;
     if (esErrorDeCaptcha(err, esPruebas, puedeSaltarCaptcha)) {
       const urlManual = construirUrlNuevoElementoWikidata(sesion.entorno, entrada.etiquetas, entrada.descripciones);

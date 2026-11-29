@@ -378,6 +378,70 @@ describe('publicación directa a Wikimedia Commons y Wikidata', () => {
     expect(cerrado.wikidata.estado).toBe('omitido');
   });
 
+  it('resuelve el QID automáticamente si test.wikidata.org informa conflicto de etiqueta+descripción ya creada', async () => {
+    const sesion: SesionWikimedia = {
+      usuario: 'Vzkey',
+      accessToken: 'tok-test',
+      entorno: 'pruebas',
+      proxyUrl: 'https://puente.example',
+      conectadoEn: '2026-11-28T23:00:00Z',
+    };
+
+    const fakeFetch: typeof fetch = async (_url, init) => {
+      const body = String(init?.body ?? '');
+      if (body.includes('list=usercontribs')) {
+        return new Response(JSON.stringify({ query: { usercontribs: [] } }), { status: 200 });
+      }
+      if (body.includes('action=wbsearchentities')) {
+        return new Response(JSON.stringify({ search: [] }), { status: 200 });
+      }
+      if (body.includes('meta=tokens')) {
+        return new Response(
+          JSON.stringify({
+            query: {
+              tokens: { csrftoken: 'abc+\\' },
+              userinfo: { name: 'Vzkey', rights: ['edit', 'createpage', 'item-term'] },
+            },
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          error: {
+            code: 'modification-failed',
+            info: 'Item Q255107 already has label "Siderastrea conferta (NHMUK PI AZ 3103)" associated with language code es, using the same description text.',
+            messages: [
+              {
+                name: 'wikibase-validator-label-with-description-conflict',
+                parameters: ['Siderastrea conferta (NHMUK PI AZ 3103)', 'es', '[[Q255107|Q255107]]'],
+              },
+            ],
+          },
+        }),
+        { status: 200 },
+      );
+    };
+
+    const res = await publicarEnWikidata(
+      sesion,
+      {
+        etiquetas: { es: 'Siderastrea conferta (NHMUK PI AZ 3103)' },
+        descripciones: { es: 'fósil de Siderastrea conferta en Natural History Museum, London' },
+        declaraciones: [],
+        resumen: 'Prueba',
+        entorno: 'pruebas',
+      },
+      fakeFetch,
+    );
+
+    expect(res).toEqual({
+      estado: 'creado',
+      qid: 'Q255107',
+      url: 'https://test.wikidata.org/wiki/Q255107',
+    });
+  });
+
   it('no reutiliza una URL de test.wikipedia.org al preparar una subida a producción', () => {
     const pieza = crearPiezaAprobadaConDosFotos();
     pieza.archivos[0]!.nombreCommons = 'Didelphis.jpg';
