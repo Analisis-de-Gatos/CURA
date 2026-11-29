@@ -1,15 +1,26 @@
 /**
  * Datos de demostración incluidos en la app (se empaquetan al compilar):
- * registros de ejemplo, configuraciones de museo y diccionario de Wikidata.
+ * muestras reales con foto local, configuraciones de museo y diccionario de Wikidata.
  */
 import { diccionarioWikidata, type DiccionarioWikidata } from '../schema/index.ts';
 
-const ejemplos = import.meta.glob<unknown>('/data/ejemplos/*.json', { eager: true, import: 'default' });
 const configuraciones = import.meta.glob<unknown>('/data/configuracion/*.json', { eager: true, import: 'default' });
 const diccionarios = import.meta.glob<unknown>('/data/wikidata/diccionario.json', { eager: true, import: 'default' });
 
 const muestraGbif = import.meta.glob<unknown>('/data/muestra-gbif-ve/gbif-*.json', { eager: true, import: 'default' });
 const muestraCultural = import.meta.glob<unknown>('/data/muestra-cultural-ve/gan-*.json', { eager: true, import: 'default' });
+
+const IDS_IMAGENES_LOCALES = new Set<string>(
+  [...Object.values(muestraGbif), ...Object.values(muestraCultural)].flatMap((dato) => {
+    const archivos = (dato as { archivos?: Array<{ id?: string }> })?.archivos;
+    return Array.isArray(archivos) ? archivos.map((a) => a.id).filter((id): id is string => Boolean(id)) : [];
+  }),
+);
+
+/** Ruta estática en `public/muestras/` si el archivo pertenece a una muestra real con imagen empaquetada. */
+export function urlImagenMuestraLocal(archivoId: string): string | undefined {
+  return IDS_IMAGENES_LOCALES.has(archivoId) ? `./muestras/${archivoId}.jpg` : undefined;
+}
 
 const ordenados = (m: Record<string, unknown>, filtro: (ruta: string) => boolean = () => true) =>
   Object.entries(m)
@@ -17,9 +28,14 @@ const ordenados = (m: Record<string, unknown>, filtro: (ruta: string) => boolean
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([, dato]) => dato);
 
-/** Registros de ejemplo válidos (se omite el que es inválido a propósito). */
-export function registrosDeEjemplo(): unknown[] {
-  return ordenados(ejemplos, (ruta) => !ruta.includes('invalido'));
+/** Una pieza real con foto local por cada categoría disponible (biológico, paleontológico y cultural). */
+function muestraRapidaPorCategoria(): unknown[] {
+  const seleccion = [
+    muestraGbif['/data/muestra-gbif-ve/gbif-3897758211-gaultheria-hapalotricha.json'],
+    muestraGbif['/data/muestra-gbif-ve/gbif-1055920634-siderastrea-conferta.json'],
+    muestraCultural['/data/muestra-cultural-ve/gan-la-caridad.json'],
+  ].filter(Boolean);
+  return seleccion;
 }
 
 export interface Muestra {
@@ -29,13 +45,13 @@ export interface Muestra {
   registros: () => unknown[];
 }
 
-/** Conjuntos de demostración que se pueden cargar en la app. */
+/** Conjuntos de demostración que se pueden cargar en la app (todos reales y con foto local). */
 export const MUESTRAS: readonly Muestra[] = [
   {
-    id: 'ejemplos',
-    titulo: 'Piezas ficticias de ejemplo',
-    descripcion: 'Un rabipelado, un oso frontino, un fósil, un cuarzo y un microscopio. Inventadas para probar cada tipo de pieza.',
-    registros: registrosDeEjemplo,
+    id: 'muestra-rapida',
+    titulo: 'Muestra rápida (1 por categoría)',
+    descripcion: '3 piezas reales con foto: un pliego biológico (GBIF), un fósil del Mioceno de Falcón y una pintura de la GAN.',
+    registros: muestraRapidaPorCategoria,
   },
   {
     id: 'gbif-ve',

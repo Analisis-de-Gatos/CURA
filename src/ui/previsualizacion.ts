@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ETIQUETAS_PERFIL, ETIQUETAS_ROL_ARCHIVO, type Archivo, type Registro } from '../schema/index.ts';
 import { obtenerMiniatura, obtenerOriginal } from '../db/database.ts';
+import { urlImagenMuestraLocal } from './datos-demo.ts';
 import { SIGLA_PERFIL, tituloRegistro } from './utilidades.ts';
 
 function escaparXml(texto: string): string {
@@ -43,8 +44,10 @@ function partirLineas(texto: string, maxCaracteres: number, maxLineas: number): 
   return lineas;
 }
 
-/** Extrae una URL de imagen remota si el archivo pertenece a una muestra externa (Commons o GBIF). */
+/** Extrae una URL de imagen local de muestra o remota si el archivo pertenece a una muestra externa (Commons o GBIF). */
 export function urlExternaDeArchivo(archivo: Archivo, ancho = 800): string | undefined {
+  const local = urlImagenMuestraLocal(archivo.id);
+  if (local) return local;
   if (archivo.nombreCommons) {
     return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(archivo.nombreCommons)}?width=${ancho}`;
   }

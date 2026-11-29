@@ -1,6 +1,8 @@
 /**
- * Exportar: resumen de cobertura por destino (Commons, Wikidata, GBIF),
- * tabla de piezas aprobadas y banda destacada de descarga .zip sin servidor.
+ * Exportar y publicar:
+ * - Pestaña 1 (Subir directo a Wikimedia): flujo principal 1-clic con OAuth 2.0 + verificación en Commons y Wikidata.
+ * - Pestaña 2 (Descargar paquete .zip): respaldo offline y archivos listos al descomprimir para GBIF, Omeka S, Tainacan y DSpace.
+ *   Incluye piezas aprobadas y también las ya publicadas en Wikimedia para descargar antes o después de subir.
  */
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
@@ -21,8 +23,13 @@ export function Exportar({
   avisoOAuth?: AvisoOAuth;
   onDescartarAvisoOAuth?: () => void;
 }) {
-  const aprobadas = useLiveQuery(() => listarRegistros({ estado: 'aprobado' }), []);
-  const [modo, setModo] = useState<'zip' | 'wikimedia'>(() => (avisoOAuth ? 'wikimedia' : 'zip'));
+  const todosRegistros = useLiveQuery(() => listarRegistros(), []);
+  const aprobadas = todosRegistros?.filter((r) => r.revision.estado === 'aprobado');
+  const exportablesZip = todosRegistros?.filter(
+    (r) => r.revision.estado === 'aprobado' || r.revision.estado === 'exportado',
+  );
+
+  const [modo, setModo] = useState<'zip' | 'wikimedia'>(() => (avisoOAuth ? 'wikimedia' : 'wikimedia'));
   const [seleccionadas, setSeleccionadas] = useState<Record<string, boolean>>({});
   const [resultado, setResultado] = useState<ResultadoExportacion>();
   const [error, setError] = useState<string>();
@@ -33,21 +40,21 @@ export function Exportar({
   }, [avisoOAuth]);
 
   useEffect(() => {
-    if (!aprobadas) return;
+    if (!exportablesZip) return;
     setSeleccionadas((prev) => {
       const next: Record<string, boolean> = {};
-      for (const r of aprobadas) {
+      for (const r of exportablesZip) {
         next[r.id] = prev[r.id] ?? true;
       }
       return next;
     });
-  }, [aprobadas]);
+  }, [exportablesZip]);
 
-  const evaluaciones = aprobadas?.map((r) => ({ registro: r, destinos: evaluarPublicacion(r).destinos })) ?? [];
-  const total = evaluaciones.length;
-  const elegidas = evaluaciones.filter((x) => seleccionadas[x.registro.id]);
+  const evaluacionesZip = exportablesZip?.map((r) => ({ registro: r, destinos: evaluarPublicacion(r).destinos })) ?? [];
+  const totalZip = evaluacionesZip.length;
+  const elegidas = evaluacionesZip.filter((x) => seleccionadas[x.registro.id]);
   const totalElegidas = elegidas.length;
-  const todasSeleccionadas = total > 0 && totalElegidas === total;
+  const todasSeleccionadas = totalZip > 0 && totalElegidas === totalZip;
   const aptasCommons = elegidas.filter((x) => x.destinos.commons.apto).length;
   const aptasWikidata = elegidas.filter((x) => x.destinos.wikidata.apto).length;
   const aptasGbif = elegidas.filter((x) => x.destinos.gbif.apto).length;
@@ -55,7 +62,7 @@ export function Exportar({
   function alternarTodas() {
     const marcar = !todasSeleccionadas;
     const next: Record<string, boolean> = {};
-    for (const item of evaluaciones) next[item.registro.id] = marcar;
+    for (const item of evaluacionesZip) next[item.registro.id] = marcar;
     setSeleccionadas(next);
   }
 
@@ -86,23 +93,11 @@ export function Exportar({
   return (
     <div className="space-y-6">
       <Encabezado titulo="Exportar y publicar">
-        Descarga un paquete para guardar en tu equipo o sube directamente tus piezas aprobadas a Wikimedia Commons y Wikidata.
+        Sube directamente a Wikimedia Commons y Wikidata desde aquí, o descarga el paquete <code className="font-mono">.zip</code> antes o después de subir para respaldo y otras plataformas.
       </Encabezado>
 
-      {/* Selector de modalidad: ZIP offline vs Publicación directa Wikimedia */}
+      {/* Selector de modalidad: Subida directa Wikimedia vs Paquete ZIP para otras páginas/respaldo */}
       <nav aria-label="Modalidad de exportación" className="bandeja-gabinete grid grid-cols-2 gap-1.5 rounded-xl p-1.5">
-        <button
-          type="button"
-          aria-pressed={modo === 'zip'}
-          onClick={() => setModo('zip')}
-          className={`min-h-12 cursor-pointer rounded-lg px-3.5 text-sm font-semibold transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.98] ${
-            modo === 'zip'
-              ? 'bg-marfil text-tinta shadow-[0_1px_3px_rgba(20,45,53,0.12)] ring-1 ring-borde-fuerte/60'
-              : 'text-tinta-suave hover:bg-marfil/55 hover:text-tinta'
-          }`}
-        >
-          Descargar paquete (sin internet)
-        </button>
         <button
           type="button"
           aria-pressed={modo === 'wikimedia'}
@@ -115,15 +110,22 @@ export function Exportar({
         >
           Subir directo a Wikimedia
         </button>
+        <button
+          type="button"
+          aria-pressed={modo === 'zip'}
+          onClick={() => setModo('zip')}
+          className={`min-h-12 cursor-pointer rounded-lg px-3.5 text-sm font-semibold transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.98] ${
+            modo === 'zip'
+              ? 'bg-marfil text-tinta shadow-[0_1px_3px_rgba(20,45,53,0.12)] ring-1 ring-borde-fuerte/60'
+              : 'text-tinta-suave hover:bg-marfil/55 hover:text-tinta'
+          }`}
+        >
+          Descargar .zip (respaldo y otras páginas)
+        </button>
       </nav>
 
-      {aprobadas && total === 0 && (
-        <Aviso tipo="alerta" titulo="Aún no hay piezas aprobadas para exportar">
-          Solo se incluyen las piezas aprobadas en revisión. Abre cualquier pieza del catálogo, verifica sus derechos y apruébala en el paso «Revisar».
-        </Aviso>
-      )}
-
-      {aprobadas && total > 0 && modo === 'wikimedia' && (
+      {/* Siempre montamos PublicarWikimedia en su pestaña para no perder la lista de verificación al terminar de subir */}
+      {aprobadas && modo === 'wikimedia' && (
         <PublicarWikimedia
           aprobadas={aprobadas}
           {...(avisoOAuth ? { avisoOAuth } : {})}
@@ -131,27 +133,45 @@ export function Exportar({
         />
       )}
 
-      {aprobadas && total > 0 && modo === 'zip' && (
+      {exportablesZip && totalZip === 0 && modo === 'zip' && (
+        <Aviso tipo="alerta" titulo="Aún no hay piezas aprobadas para exportar">
+          Solo se incluyen las piezas aprobadas en revisión (y las ya publicadas). Abre cualquier pieza del catálogo, verifica sus derechos y apruébala en el paso «Revisar».
+        </Aviso>
+      )}
+
+      {exportablesZip && totalZip > 0 && modo === 'zip' && (
         <>
+          {/* Guía clara de cuándo descargar el .zip y cómo usarlo al descomprimir */}
+          <Aviso tipo="info" titulo="¿Cuándo descargar el .zip y cómo usarlo en otras páginas?">
+            <ul className="mt-1 space-y-1.5 text-sm leading-relaxed text-tinta">
+              <li>
+                <strong>Descárgalo antes o después de subir a Wikimedia:</strong> puedes bajarlo <strong>antes</strong> como respaldo offline o para llevar tus datos ya mismo a <strong>GBIF, Omeka S, Tainacan o DSpace</strong>; o volver a descargarlo <strong>después</strong> de subir a Wikimedia para que el archivo de GBIF (<code className="font-mono text-xs">multimedia.csv</code>) incluya los enlaces públicos de tus fotos.
+              </li>
+              <li>
+                <strong>No subas el .zip cerrado:</strong> ninguna plataforma acepta el <code className="font-mono text-xs">.zip</code> comprimido. <strong>Descomprímelo primero</strong> en tu equipo y usa la carpeta del destino que necesites: <code className="font-mono text-xs">darwin-core/</code> (GBIF), <code className="font-mono text-xs">dublin-core/</code> (Omeka S, Tainacan, DSpace) o <code className="font-mono text-xs">imagenes/</code> + <code className="font-mono text-xs">commons/</code> si subes sin conexión.
+              </li>
+            </ul>
+          </Aviso>
+
           {/* Resumen visual de cobertura por destino (refleja la selección actual) */}
           <div className="grid gap-3.5 sm:grid-cols-3">
             <TarjetaDestino
               nombre="Wikimedia Commons"
-              archivo="OpenRefine + wikitexto"
+              archivo="imagenes/ + wikitexto"
               aptas={aptasCommons}
               total={totalElegidas}
               tono="herbario"
             />
             <TarjetaDestino
               nombre="Wikidata"
-              archivo="QuickStatements + P18"
+              archivo="quickstatements.txt"
               aptas={aptasWikidata}
               total={totalElegidas}
               tono="exportar"
             />
             <TarjetaDestino
-              nombre="GBIF"
-              archivo="darwin_core.csv"
+              nombre="GBIF y catálogos"
+              archivo="darwin-core/ · dublin-core/"
               aptas={aptasGbif}
               total={totalElegidas}
               tono="ambar"
@@ -164,12 +184,12 @@ export function Exportar({
               <h2 className="font-serif text-2xl font-medium leading-tight text-marfil">
                 {totalElegidas === 0
                   ? 'Selecciona al menos una pieza para exportar'
-                  : totalElegidas === total
-                    ? `${total} ${total === 1 ? 'pieza aprobada lista' : 'piezas aprobadas listas'} para descargar`
-                    : `${totalElegidas} de ${total} piezas seleccionadas para el .zip`}
+                  : totalElegidas === totalZip
+                    ? `${totalZip} ${totalZip === 1 ? 'pieza lista' : 'piezas listas'} para descargar`
+                    : `${totalElegidas} de ${totalZip} piezas seleccionadas para el .zip`}
               </h2>
               <p className="max-w-xl text-sm leading-relaxed text-marfil/85">
-                El paquete incluye CSV Darwin Core, wikitexto con licencias individuales, QuickStatements con QIDs y únicamente las fotos verificadas de las piezas marcadas abajo.
+                Al descomprimirlo tendrás <code className="font-mono text-xs">LEEME.txt</code>, CSV Darwin Core (GBIF), CSV y XML Dublin Core (Omeka S / Tainacan / DSpace), wikitexto, QuickStatements y las fotos verificadas.
               </p>
             </div>
             <button
@@ -180,7 +200,7 @@ export function Exportar({
             >
               {generando
                 ? 'Empaquetando archivos…'
-                : totalElegidas === total
+                : totalElegidas === totalZip
                   ? 'Descargar paquete .zip'
                   : `Descargar .zip (${totalElegidas})`}
             </button>
@@ -195,12 +215,12 @@ export function Exportar({
           {resultado && (
             <Aviso tipo="exito" titulo={`Paquete descargado: ${resultado.nombreArchivoZip}`}>
               <ul className="mt-1 space-y-1 font-mono text-xs tabular-nums text-tinta">
-                <li>— {resultado.resumen.imagenesIncluidasCommons} imágenes aptas para Wikimedia Commons</li>
-                <li>— {resultado.resumen.itemsWikidata} registros preparados para Wikidata (QuickStatements)</li>
-                <li>— {resultado.resumen.filasDarwinCore} especímenes en darwin_core.csv (GBIF)</li>
+                <li>— {resultado.resumen.imagenesIncluidasCommons} fotos con licencia libre listas en imagenes/</li>
+                <li>— {resultado.resumen.itemsWikidata} registros preparados en wikidata/quickstatements.txt</li>
+                <li>— {resultado.resumen.filasDarwinCore} especímenes en darwin-core/occurrence.csv (GBIF)</li>
               </ul>
               <p className="mt-2">
-                Dentro del .zip, el archivo <strong className="font-mono text-tinta">LEEME.txt</strong> detalla el orden recomendado: primero subir imágenes a Commons y luego enlazar ítems en Wikidata.
+                Descomprime el archivo y revisa <strong className="font-mono text-tinta">LEEME.txt</strong> para ver la carpeta exacta de cada plataforma.
               </p>
             </Aviso>
           )}
@@ -209,14 +229,14 @@ export function Exportar({
           <Tarjeta className="min-w-0 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-borde pb-3">
               <div>
-                <h2 className="font-serif text-xl font-medium text-tinta">Detalle del lote aprobado</h2>
+                <h2 className="font-serif text-xl font-medium text-tinta">Detalle del lote exportable</h2>
                 <p className="mt-0.5 text-xs text-tinta-suave">
-                  Marca o desmarca las piezas que deseas incluir en el archivo <code className="font-mono">.zip</code>.
+                  Incluye piezas aprobadas y también las ya publicadas en Wikimedia, para que puedas generar el <code className="font-mono">.zip</code> antes o después de subir.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="font-mono text-xs font-medium tabular-nums text-tinta-suave">
-                  {totalElegidas}/{total} {total === 1 ? 'seleccionada' : 'seleccionadas'}
+                  {totalElegidas}/{totalZip} {totalZip === 1 ? 'seleccionada' : 'seleccionadas'}
                 </span>
                 <button
                   type="button"
@@ -230,9 +250,10 @@ export function Exportar({
 
             {/* Vista móvil/tableta compacta: tarjetas apiladas sin scroll horizontal */}
             <ul className="divide-y divide-borde overflow-hidden rounded-xl border border-borde bg-marfil md:hidden">
-              {evaluaciones.map(({ registro: r, destinos: d }) => {
+              {evaluacionesZip.map(({ registro: r, destinos: d }) => {
                 const marcada = Boolean(seleccionadas[r.id]);
                 const cientifico = esNombreCientifico(r);
+                const yaPublicada = r.revision.estado === 'exportado';
                 const archivoPrincipal = r.archivos.find((a) => a.rol === 'especimen') ?? r.archivos[0];
                 return (
                   <li
@@ -261,6 +282,7 @@ export function Exportar({
                         </a>
                         <span className="mt-0.5 block truncate font-mono text-[11px] text-tinta-suave">
                           {r.numeroCatalogo ?? 'Sin n.° catálogo'}
+                          {yaPublicada ? ' · Ya publicada en Wikimedia' : ''}
                         </span>
                       </div>
                     </div>
@@ -296,9 +318,10 @@ export function Exportar({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-borde bg-marfil">
-                  {evaluaciones.map(({ registro: r, destinos: d }) => {
+                  {evaluacionesZip.map(({ registro: r, destinos: d }) => {
                     const marcada = Boolean(seleccionadas[r.id]);
                     const cientifico = esNombreCientifico(r);
+                    const yaPublicada = r.revision.estado === 'exportado';
                     const archivoPrincipal = r.archivos.find((a) => a.rol === 'especimen') ?? r.archivos[0];
                     return (
                       <tr
@@ -334,6 +357,7 @@ export function Exportar({
                               </a>
                               <span className="block font-mono text-[11px] text-tinta-suave">
                                 {r.numeroCatalogo ?? 'Sin n.° catálogo'}
+                                {yaPublicada ? ' · Ya publicada en Wikimedia' : ''}
                               </span>
                             </div>
                           </div>

@@ -22,20 +22,32 @@ export function useEnLinea(): boolean {
 
 export function IndicadorConexion() {
   const enLinea = useEnLinea();
+  const etiqueta = enLinea ? 'En línea' : 'Desconectado';
+
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-2 rounded border px-2.5 py-1 font-mono text-[11px] font-medium tracking-[0.03em] transition-colors duration-200 ${
-        enLinea
-          ? 'border-papel/20 bg-papel/10 text-papel/90'
-          : 'border-ambar-borde bg-ambar-claro text-ambar-tinta'
+      tabIndex={0}
+      role="status"
+      aria-label={etiqueta}
+      title={etiqueta}
+      className={`group relative inline-flex size-8 shrink-0 cursor-default items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 ${
+        enLinea ? 'focus-visible:outline-emerald-400' : 'focus-visible:outline-amber-400'
       }`}
-      title={enLinea ? 'Con conexión' : 'Sin conexión: todo se guarda en este dispositivo'}
     >
       <span
         aria-hidden
-        className={`size-1.5 rounded-full ${enLinea ? 'bg-herbario-borde' : 'bg-ambar-tinta'}`}
+        className={
+          enLinea
+            ? 'punto-en-linea inline-flex size-2.5 rounded-full bg-emerald-400'
+            : 'inline-flex size-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.72)]'
+        }
       />
-      <span>{enLinea ? 'En línea' : 'Sin conexión · Local'}</span>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute top-full right-0 z-30 mt-2 translate-y-0.5 whitespace-nowrap rounded-md border border-papel/20 bg-tinta px-2.5 py-1 font-mono text-[11px] font-medium text-papel opacity-0 shadow-lg transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
+      >
+        {etiqueta}
+      </span>
     </span>
   );
 }

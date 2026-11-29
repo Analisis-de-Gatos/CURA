@@ -239,6 +239,7 @@ function leeme(inf: InformeExportacion, rutas: string[]): string {
     `  - Catálogos (Dublin Core): ${t.dublinCore}`,
     '',
     'QUÉ HACER CON CADA ARCHIVO',
+    'IMPORTANTE: No subas el archivo .zip cerrado a ninguna página. Descomprímelo primero y usa la carpeta del destino que necesites.',
     '',
   ];
   if (hay('darwin-core/')) {

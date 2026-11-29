@@ -1,105 +1,104 @@
 {
-    "id":  "3469a2d9-bdef-4b7b-8aed-49d450bc499b",
-    "perfil":  "biologico",
-    "institucion":  {
-                        "nombre":  "National Museum of Natural History, Smithsonian Institution",
-                        "codigo":  "USNM"
-                    },
-    "coleccion":  {
-                      "nombre":  "Colección de Entomología",
-                      "codigo":  "ENT"
-                  },
-    "numeroCatalogo":  "USNMENT01568636",
-    "archivos":  [
-                     {
-                         "id":  "81ee7b18-10f2-401d-ad4f-187ca512e34a",
-                         "rol":  "especimen",
-                         "nombreOriginal":  "gbif-3758726483.jpg",
-                         "mime":  "image/jpeg",
-                         "descripcion":  "Imagen original obtenida de GBIF: https://collections.nmnh.si.edu/media/?i=16536735&h=2000",
-                         "derechos":  {
-                                          "jurisdiccion":  "VE",
-                                          "tipoToma":  "fotografia",
-                                          "autoriaToma":  "tercero",
-                                          "autorToma":  {
-                                                            "nombre":  "CBG Photography Group"
-                                                        },
-                                          "cesionToma":  true,
-                                          "contenido":  "natural"
-                                      },
-                         "licencia":  {
-                                          "id":  "cc0-1.0",
-                                          "versionMotor":  "0.1.0",
-                                          "confirmadaPor":  "Jcosmic",
-                                          "fechaConfirmacion":  "2026-11-28T01:20:00-04:00"
-                                      }
-                     }
-                 ],
-    "procedencia":  {
-                        "fuente":  "importacion_gbif",
-                        "metodo":  "importacion",
-                        "referenciaFuente":  "https://www.gbif.org/occurrence/3758726483",
-                        "archivoFuenteIds":  [
-
-                                             ],
-                        "transcritoPor":  {
-                                              "nombre":  "Jcosmic"
-                                          },
-                        "fechaTranscripcion":  "2026-11-28T01:20:00-04:00"
-                    },
-    "ingreso":  {
-                    "forma":  "colecta"
-                },
-    "revision":  {
-                     "estado":  "aprobado",
-                     "historial":  [
-                                       {
-                                           "estado":  "en_revision",
-                                           "fecha":  "2026-11-28T01:20:00-04:00",
-                                           "persona":  "Jcosmic"
-                                       },
-                                       {
-                                           "estado":  "aprobado",
-                                           "fecha":  "2026-11-28T01:20:00-04:00",
-                                           "persona":  "Jcosmic",
-                                           "comentario":  "Curado desde GBIF Venezuela con licencia libre verificada y QID de Wikidata."
-                                       }
-                                   ]
-                 },
-    "notasInternas":  "Registro real de GBIF Venezuela (occurrence 3758726483). Imagen: https://collections.nmnh.si.edu/media/?i=16536735&h=2000",
-    "creado":  "2026-11-28T01:20:00-04:00",
-    "modificado":  "2026-11-28T01:20:00-04:00",
-    "dwc":  {
-                "basisOfRecord":  "PreservedSpecimen",
-                "occurrenceID":  "https://www.gbif.org/occurrence/3758726483",
-                "preparations":  "Pinned",
-                "recordedBy":  [
-                                   {
-                                       "nombre":  "M. Quiros"
-                                   },
-                                   {
-                                       "nombre":  "E. Inciarte"
-                                   }
-                               ],
-                "eventDate":  "2010-04-21",
-                "country":  "Venezuela",
-                "countryCode":  "VE",
-                "stateProvince":  "Zulia",
-                "county":  "[Not Stated]",
-                "locality":  "Zulia Minicipio, Baralt Prrq. Marcelino Briceno Secot Concesion 7 Finca RFA",
-                "decimalLatitude":  9.6006,
-                "decimalLongitude":  -70.9758,
-                "geodeticDatum":  "WGS84",
-                "localidadWikidataQid":  "Q43269",
-                "scientificName":  "Ulotingis brasiliensis (Drake, 1922)",
-                "kingdom":  "Animalia",
-                "phylum":  "Arthropoda",
-                "class":  "Insecta",
-                "order":  "Hemiptera",
-                "family":  "Tingidae",
-                "genus":  "Ulotingis",
-                "specificEpithet":  "brasiliensis",
-                "taxonRank":  "species",
-                "taxonWikidataQid":  "Q118743674"
-            }
+  "id": "3469a2d9-bdef-4b7b-8aed-49d450bc499b",
+  "perfil": "biologico",
+  "institucion": {
+    "nombre": "National Museum of Natural History, Smithsonian Institution",
+    "codigo": "USNM",
+    "wikidataQid": "Q148554"
+  },
+  "coleccion": {
+    "nombre": "Colección de Entomología",
+    "codigo": "ENT"
+  },
+  "numeroCatalogo": "USNMENT01568636",
+  "archivos": [
+    {
+      "id": "81ee7b18-10f2-401d-ad4f-187ca512e34a",
+      "rol": "especimen",
+      "nombreOriginal": "gbif-3758726483.jpg",
+      "mime": "image/jpeg",
+      "descripcion": "Fotografía de espécimen entomológico montado en alfiler del hemíptero Ulotingis brasiliensis recolectado en Zulia, Venezuela, de la colección del Smithsonian NMNH.",
+      "derechos": {
+        "jurisdiccion": "VE",
+        "tipoToma": "fotografia",
+        "autoriaToma": "tercero",
+        "autorToma": {
+          "nombre": "CBG Photography Group"
+        },
+        "cesionToma": true,
+        "contenido": "natural"
+      },
+      "licencia": {
+        "id": "cc0-1.0",
+        "versionMotor": "0.1.0",
+        "confirmadaPor": "Jcosmic",
+        "fechaConfirmacion": "2026-11-28T01:20:00-04:00"
+      }
+    }
+  ],
+  "procedencia": {
+    "fuente": "importacion_gbif",
+    "metodo": "importacion",
+    "referenciaFuente": "https://www.gbif.org/occurrence/3758726483",
+    "archivoFuenteIds": [],
+    "transcritoPor": {
+      "nombre": "Jcosmic"
+    },
+    "fechaTranscripcion": "2026-11-28T01:20:00-04:00"
+  },
+  "ingreso": {
+    "forma": "colecta"
+  },
+  "revision": {
+    "estado": "aprobado",
+    "historial": [
+      {
+        "estado": "en_revision",
+        "fecha": "2026-11-28T01:20:00-04:00",
+        "persona": "Jcosmic"
+      },
+      {
+        "estado": "aprobado",
+        "fecha": "2026-11-28T01:20:00-04:00",
+        "persona": "Jcosmic",
+        "comentario": "Curado desde GBIF Venezuela con licencia libre verificada y QID de Wikidata."
+      }
+    ]
+  },
+  "notasInternas": "Registro real de GBIF Venezuela (occurrence 3758726483). Imagen: https://collections.nmnh.si.edu/media/?i=16536735&h=2000",
+  "creado": "2026-11-28T01:20:00-04:00",
+  "modificado": "2026-11-28T01:20:00-04:00",
+  "dwc": {
+    "basisOfRecord": "PreservedSpecimen",
+    "occurrenceID": "https://www.gbif.org/occurrence/3758726483",
+    "preparations": "Pinned",
+    "recordedBy": [
+      {
+        "nombre": "M. Quiros"
+      },
+      {
+        "nombre": "E. Inciarte"
+      }
+    ],
+    "eventDate": "2010-04-21",
+    "country": "Venezuela",
+    "countryCode": "VE",
+    "stateProvince": "Zulia",
+    "county": "[Not Stated]",
+    "locality": "Zulia Minicipio, Baralt Prrq. Marcelino Briceno Secot Concesion 7 Finca RFA",
+    "decimalLatitude": 9.6006,
+    "decimalLongitude": -70.9758,
+    "geodeticDatum": "WGS84",
+    "localidadWikidataQid": "Q43269",
+    "scientificName": "Ulotingis brasiliensis (Drake, 1922)",
+    "kingdom": "Animalia",
+    "phylum": "Arthropoda",
+    "class": "Insecta",
+    "order": "Hemiptera",
+    "family": "Tingidae",
+    "genus": "Ulotingis",
+    "specificEpithet": "brasiliensis",
+    "taxonRank": "species",
+    "taxonWikidataQid": "Q118743674"
+  }
 }

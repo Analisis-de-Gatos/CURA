@@ -20,13 +20,29 @@ import { Museo } from './pantallas/Museo.tsx';
 import { Pieza } from './pantallas/Pieza.tsx';
 import { PrimerUso } from './pantallas/PrimerUso.tsx';
 
-const CLAVE_LETRA_GRANDE = 'museo:letra_grande:v1';
+const CLAVE_NIVEL_LETRA = 'museo:nivel_letra:v1';
+const CLAVE_LETRA_GRANDE_LEGADO = 'museo:letra_grande:v1';
+const NIVEL_LETRA_MIN = -2;
+const NIVEL_LETRA_MAX = 3;
+const FACTORES_LETRA: Record<number, number> = {
+  [-2]: 0.85,
+  [-1]: 0.92,
+  0: 1,
+  1: 1.12,
+  2: 1.24,
+  3: 1.36,
+};
 
-function leerLetraGrande(): boolean {
+function leerNivelLetra(): number {
   try {
-    return localStorage.getItem(CLAVE_LETRA_GRANDE) === '1';
+    const guardado = localStorage.getItem(CLAVE_NIVEL_LETRA);
+    if (guardado !== null) {
+      const n = Number(guardado);
+      if (Number.isInteger(n) && n >= NIVEL_LETRA_MIN && n <= NIVEL_LETRA_MAX) return n;
+    }
+    return localStorage.getItem(CLAVE_LETRA_GRANDE_LEGADO) === '1' ? 1 : 0;
   } catch {
-    return false;
+    return 0;
   }
 }
 
@@ -94,23 +110,21 @@ export function App() {
   const ruta = useRuta();
   const config = useLiveQuery(obtenerConfiguracionActiva, [], null);
   const [avisoOAuth, setAvisoOAuth] = useState<AvisoOAuth>();
-  const [letraGrande, setLetraGrande] = useState<boolean>(leerLetraGrande);
+  const [nivelLetra, setNivelLetra] = useState<number>(leerNivelLetra);
   const [fechaTerminos, setFechaTerminos] = useState<string | null>(obtenerFechaAceptacionTerminos);
   const [viendoTerminos, setViendoTerminos] = useState(false);
 
   useEffect(() => {
     const raiz = document.documentElement;
-    if (letraGrande) {
-      raiz.setAttribute('data-letra-grande', 'true');
-    } else {
-      raiz.removeAttribute('data-letra-grande');
-    }
+    const factor = FACTORES_LETRA[nivelLetra] ?? 1;
+    raiz.style.setProperty('--factor-letra', String(factor));
+    raiz.removeAttribute('data-letra-grande');
     try {
-      localStorage.setItem(CLAVE_LETRA_GRANDE, letraGrande ? '1' : '0');
+      localStorage.setItem(CLAVE_NIVEL_LETRA, String(nivelLetra));
     } catch {
       // Ignorar si el almacenamiento está restringido.
     }
-  }, [letraGrande]);
+  }, [nivelLetra]);
 
   useEffect(() => {
     void procesarCallbackOAuthSiExiste().then((res) => {
@@ -187,23 +201,34 @@ export function App() {
             </nav>
           )}
 
-          {/* Botón rápido de tamaño de letra (A / A+) para lectura cómoda */}
-          <button
-            type="button"
-            aria-pressed={letraGrande}
-            title={letraGrande ? 'Volver a tamaño de letra cómodo' : 'Aumentar tamaño de letra'}
-            onClick={() => setLetraGrande((v) => !v)}
-            className={`inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1 rounded-lg border px-2.5 text-sm font-bold transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.96] ${
-              letraGrande
-                ? 'border-ambar bg-ambar text-tinta shadow-sm'
-                : 'border-papel/25 bg-papel/10 text-papel hover:bg-papel/20'
-            }`}
+          {/* Controles compactos de tamaño de letra (A− / A+) con límites razonables */}
+          <div
+            role="group"
+            aria-label="Tamaño de letra"
+            className="inline-flex shrink-0 items-center overflow-hidden rounded-lg border border-papel/25 bg-papel/10"
           >
-            <span aria-hidden>{letraGrande ? 'A−' : 'A+'}</span>
-            <span className="hidden text-xs font-semibold lg:inline">
-              {letraGrande ? 'Letra normal' : 'Letra grande'}
-            </span>
-          </button>
+            <button
+              type="button"
+              aria-label="Reducir tamaño de letra"
+              title="Reducir tamaño de letra"
+              disabled={nivelLetra <= NIVEL_LETRA_MIN}
+              onClick={() => setNivelLetra((n) => Math.max(NIVEL_LETRA_MIN, n - 1))}
+              className="inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center px-2.5 text-sm font-bold text-papel transition-[background-color,color,opacity] duration-150 hover:bg-papel/20 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+            >
+              A−
+            </button>
+            <span aria-hidden className="h-5 w-px bg-papel/20" />
+            <button
+              type="button"
+              aria-label="Aumentar tamaño de letra"
+              title="Aumentar tamaño de letra"
+              disabled={nivelLetra >= NIVEL_LETRA_MAX}
+              onClick={() => setNivelLetra((n) => Math.min(NIVEL_LETRA_MAX, n + 1))}
+              className="inline-flex min-h-10 min-w-10 cursor-pointer items-center justify-center px-2.5 text-sm font-bold text-papel transition-[background-color,color,opacity] duration-150 hover:bg-papel/20 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+            >
+              A+
+            </button>
+          </div>
 
           <IndicadorConexion />
         </div>

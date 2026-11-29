@@ -9,13 +9,18 @@ import {
   type Registro,
 } from '../schema/index.ts';
 import {
+  ErrorCaptchaWikidata,
   LIMITE_SUBIDAS_POR_LOTE,
+  completarPruebaSoloFotos,
   construirPayloadWbeditentity,
+  construirUrlNuevoElementoWikidata,
   crearClienteSimulado,
   ejecutarTrabajoPublicacion,
   prepararTrabajoPublicacion,
+  publicarEnWikidata,
   validarLimiteLote,
   type ClientePublicacionWikimedia,
+  type SesionWikimedia,
 } from './index.ts';
 
 const CONFIG_TEST = configuracionMuseo.parse({
@@ -228,5 +233,224 @@ describe('publicación directa a Wikimedia Commons y Wikidata', () => {
     const exceso = validarLimiteLote(50);
     expect(exceso.ok).toBe(false);
     expect(exceso.mensaje).toContain('menos de 50 subidas');
+  });
+
+  it('detecta requisito de hCaptcha en test.wikidata.org y ofrece enlace prellenado Special:NewItem', async () => {
+    const sesion: SesionWikimedia = {
+      usuario: 'CuentaNueva',
+      accessToken: 'tok-test',
+      entorno: 'pruebas',
+      proxyUrl: 'https://puente.example',
+      conectadoEn: '2026-11-28T23:00:00Z',
+    };
+
+    const fakeFetch: typeof fetch = async (_url, init) => {
+      const body = String(init?.body ?? '');
+      if (body.includes('action=wbsearchentities')) {
+        return new Response(JSON.stringify({ search: [] }), { status: 200 });
+      }
+      if (body.includes('meta=tokens')) {
+        return new Response(
+          JSON.stringify({
+            query: {
+              tokens: { csrftoken: 'abc+\\' },
+              userinfo: { name: 'CuentaNueva', rights: ['edit', 'createpage', 'item-term'] },
+            },
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          error: {
+            code: 'failed-save',
+            info: 'The save has failed.',
+            captcha: { type: 'hcaptcha', key: '5d0c670e-test' },
+          },
+        }),
+        { status: 200 },
+      );
+    };
+
+    let atrapado: unknown;
+    try {
+      await publicarEnWikidata(
+        sesion,
+        {
+          etiquetas: { es: 'Siderastrea conferta (NHMUK PI AZ 3103)' },
+          descripciones: { es: 'fósil de Siderastrea conferta en Natural History Museum, London' },
+          declaraciones: [],
+          resumen: 'Prueba',
+          entorno: 'pruebas',
+        },
+        fakeFetch,
+      );
+    } catch (e) {
+      atrapado = e;
+    }
+
+    expect(atrapado).toBeInstanceOf(ErrorCaptchaWikidata);
+    const err = atrapado as ErrorCaptchaWikidata;
+    expect(err.host).toBe('test.wikidata.org');
+    expect(err.urlCreacionManual).toContain('https://test.wikidata.org/wiki/Special:NewItem?');
+    expect(err.urlCreacionManual).toContain('Siderastrea+conferta');
+  });
+
+  it('detecta automáticamente una ficha recién creada manualmente en test.wikidata.org por etiqueta', async () => {
+    const sesion: SesionWikimedia = {
+      usuario: 'CuentaNueva',
+      accessToken: 'tok-test',
+      entorno: 'pruebas',
+      proxyUrl: 'https://puente.example',
+      conectadoEn: '2026-11-28T23:00:00Z',
+    };
+
+    const fakeFetch: typeof fetch = async (_url, init) => {
+      const body = String(init?.body ?? '');
+      if (body.includes('action=wbsearchentities')) {
+        return new Response(
+          JSON.stringify({
+            search: [
+              { id: 'Q255999', label: 'Gaultheria hapalotricha (US US 3746524)' },
+            ],
+          }),
+          { status: 200 },
+        );
+      }
+      throw new Error('No debía llamar a wbeditentity si ya existía en pruebas');
+    };
+
+    const res = await publicarEnWikidata(
+      sesion,
+      {
+        etiquetas: { es: 'Gaultheria hapalotricha (US US 3746524)' },
+        descripciones: { es: 'espécimen de prueba' },
+        declaraciones: [],
+        resumen: 'Prueba',
+        entorno: 'pruebas',
+      },
+      fakeFetch,
+    );
+
+    expect(res).toEqual({
+      estado: 'creado',
+      qid: 'Q255999',
+      url: 'https://test.wikidata.org/wiki/Q255999',
+    });
+  });
+
+  it('marca requiere_captcha en el orquestador y permite cerrar la prueba solo con foto', async () => {
+    const pieza = crearPiezaAprobadaConDosFotos();
+    await guardarRegistro(pieza);
+    const blobImg = new Blob(['img-bytes'], { type: 'image/jpeg' });
+    await db.binarios.put({
+      archivoId: pieza.archivos[0]!.id,
+      registroId: pieza.id,
+      original: blobImg,
+      miniatura: blobImg,
+      actualizadoEn: '2026-11-27T10:00:00.000Z',
+    });
+
+    const urlManual = construirUrlNuevoElementoWikidata('pruebas', { es: 'Didelphis' }, { es: 'desc' });
+    const clienteCaptcha: ClientePublicacionWikimedia = {
+      usuario: 'CuradoraTest',
+      async subirArchivoCommons(entrada) {
+        return {
+          estado: 'subido',
+          nombreCommons: entrada.nombreArchivo,
+          urlCommons: `https://test.wikipedia.org/wiki/File:${encodeURIComponent(entrada.nombreArchivo)}`,
+        };
+      },
+      async publicarElementoWikidata() {
+        throw new ErrorCaptchaWikidata('Requiere captcha en test.wikidata.org', urlManual, 'test.wikidata.org');
+      },
+    };
+
+    const trabajo = prepararTrabajoPublicacion(pieza, { entorno: 'pruebas', incluirWikidata: true });
+    const res = await ejecutarTrabajoPublicacion(trabajo, clienteCaptcha, { pausaEntrePeticionesMs: 0 });
+    expect(res.estado).toBe('error');
+    expect(res.archivos[0]?.estado).toBe('subido');
+    expect(res.wikidata.estado).toBe('requiere_captcha');
+    expect(res.wikidata.urlManual).toBe(urlManual);
+
+    const cerrado = await completarPruebaSoloFotos(res);
+    expect(cerrado.estado).toBe('completado');
+    expect(cerrado.wikidata.estado).toBe('omitido');
+  });
+
+  it('resuelve el QID automáticamente si test.wikidata.org informa conflicto de etiqueta+descripción ya creada', async () => {
+    const sesion: SesionWikimedia = {
+      usuario: 'Vzkey',
+      accessToken: 'tok-test',
+      entorno: 'pruebas',
+      proxyUrl: 'https://puente.example',
+      conectadoEn: '2026-11-28T23:00:00Z',
+    };
+
+    const fakeFetch: typeof fetch = async (_url, init) => {
+      const body = String(init?.body ?? '');
+      if (body.includes('list=usercontribs')) {
+        return new Response(JSON.stringify({ query: { usercontribs: [] } }), { status: 200 });
+      }
+      if (body.includes('action=wbsearchentities')) {
+        return new Response(JSON.stringify({ search: [] }), { status: 200 });
+      }
+      if (body.includes('meta=tokens')) {
+        return new Response(
+          JSON.stringify({
+            query: {
+              tokens: { csrftoken: 'abc+\\' },
+              userinfo: { name: 'Vzkey', rights: ['edit', 'createpage', 'item-term'] },
+            },
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          error: {
+            code: 'modification-failed',
+            info: 'Item Q255107 already has label "Siderastrea conferta (NHMUK PI AZ 3103)" associated with language code es, using the same description text.',
+            messages: [
+              {
+                name: 'wikibase-validator-label-with-description-conflict',
+                parameters: ['Siderastrea conferta (NHMUK PI AZ 3103)', 'es', '[[Q255107|Q255107]]'],
+              },
+            ],
+          },
+        }),
+        { status: 200 },
+      );
+    };
+
+    const res = await publicarEnWikidata(
+      sesion,
+      {
+        etiquetas: { es: 'Siderastrea conferta (NHMUK PI AZ 3103)' },
+        descripciones: { es: 'fósil de Siderastrea conferta en Natural History Museum, London' },
+        declaraciones: [],
+        resumen: 'Prueba',
+        entorno: 'pruebas',
+      },
+      fakeFetch,
+    );
+
+    expect(res).toEqual({
+      estado: 'creado',
+      qid: 'Q255107',
+      url: 'https://test.wikidata.org/wiki/Q255107',
+    });
+  });
+
+  it('no reutiliza una URL de test.wikipedia.org al preparar una subida a producción', () => {
+    const pieza = crearPiezaAprobadaConDosFotos();
+    pieza.archivos[0]!.nombreCommons = 'Didelphis.jpg';
+    pieza.archivos[0]!.urlCommons = 'https://test.wikipedia.org/wiki/File:Didelphis.jpg';
+
+    const enPruebas = prepararTrabajoPublicacion(pieza, { entorno: 'pruebas', incluirWikidata: true });
+    expect(enPruebas.archivos[0]?.estado).toBe('duplicado_reutilizado');
+
+    const enProduccion = prepararTrabajoPublicacion(pieza, { entorno: 'produccion', incluirWikidata: true });
+    expect(enProduccion.archivos[0]?.estado).toBe('pendiente');
   });
 });

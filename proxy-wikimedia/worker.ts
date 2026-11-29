@@ -20,7 +20,7 @@ export interface Env {
 
 const DESTINOS_PERMITIDOS: Record<string, Record<string, string>> = {
   commons: {
-    pruebas: 'https://test.commons.wikimedia.org/w/api.php',
+    pruebas: 'https://test.wikipedia.org/w/api.php',
     produccion: 'https://commons.wikimedia.org/w/api.php',
   },
   wikidata: {
@@ -30,6 +30,7 @@ const DESTINOS_PERMITIDOS: Record<string, Record<string, string>> = {
 };
 
 const WIKIMEDIA_TOKEN_URL = 'https://meta.wikimedia.org/w/rest.php/oauth2/access_token';
+const WIKIMEDIA_PROFILE_URL = 'https://meta.wikimedia.org/w/rest.php/oauth2/resource/profile';
 const DEFAULT_USER_AGENT = 'DelCajonAlDatoAbierto/0.1 (https://github.com/Analisis-de-Gatos/del-cajon-del-museo-a-los-datos-abiertos)';
 
 function origenPermitido(origin: string | null, env: Env): string | null {
@@ -44,7 +45,7 @@ function origenPermitido(origin: string | null, env: Env): string | null {
 function cabecerasCors(origin: string): Record<string, string> {
   return {
     'Access-Control-Allow-Origin': origin,
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Authorization, Content-Type',
     'Access-Control-Max-Age': '600',
     Vary: 'Origin',
@@ -108,8 +109,8 @@ export default {
         code: body.code,
         code_verifier: body.code_verifier,
         redirect_uri: body.redirect_uri,
-        client_id: env.WIKIMEDIA_CLIENT_ID,
-        client_secret: env.WIKIMEDIA_CLIENT_SECRET,
+        client_id: (env.WIKIMEDIA_CLIENT_ID || '').trim(),
+        client_secret: (env.WIKIMEDIA_CLIENT_SECRET || '').trim(),
       });
 
       const resp = await fetch(WIKIMEDIA_TOKEN_URL, {
@@ -121,7 +122,30 @@ export default {
         body: form.toString(),
       });
 
-      const data = await resp.json().catch(() => ({ error: 'Respuesta inválida de Meta-Wiki.' }));
+      const data = (await resp.json().catch(() => ({ error: 'Respuesta inválida de Meta-Wiki.' }))) as Record<
+        string,
+        unknown
+      >;
+
+      // Consultar el perfil OAuth 2.0 oficial en Meta-Wiki para devolver el nombre de usuario real.
+      if (resp.ok && typeof data.access_token === 'string') {
+        try {
+          const perfilResp = await fetch(WIKIMEDIA_PROFILE_URL, {
+            method: 'GET',
+            headers: {
+              Authorization: `Bearer ${data.access_token}`,
+              'User-Agent': userAgent,
+            },
+          });
+          if (perfilResp.ok) {
+            const perfil = (await perfilResp.json().catch(() => ({}))) as { username?: string };
+            if (perfil.username) data.username = perfil.username;
+          }
+        } catch {
+          // Si falla el perfil, el cliente puede consultar userinfo como respaldo.
+        }
+      }
+
       return respuestaJson(data, resp.status, cors);
     }
 
@@ -144,10 +168,11 @@ export default {
       const contentType = request.headers.get('Content-Type');
       if (contentType) headersReenvio.set('Content-Type', contentType);
 
+      const cuerpo = await request.arrayBuffer();
       const resp = await fetch(destino, {
         method: 'POST',
         headers: headersReenvio,
-        body: request.body,
+        body: cuerpo,
       });
 
       const texto = await resp.text();

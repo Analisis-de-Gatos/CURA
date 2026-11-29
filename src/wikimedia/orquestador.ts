@@ -39,7 +39,7 @@ import {
   type SesionWikimedia,
   type TrabajoPublicacion,
 } from './tipos.ts';
-import { publicarEnWikidata } from './wikidata-api.ts';
+import { ErrorCaptchaWikidata, publicarEnWikidata } from './wikidata-api.ts';
 
 const esperar = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -105,7 +105,14 @@ export function prepararTrabajoPublicacion(
       };
     }
 
-    if (a.nombreCommons && a.urlCommons && opciones.entorno !== 'simulacion') {
+    const hostDestino = ENTORNOS_WIKIMEDIA[opciones.entorno].commonsHost;
+    const yaEnEsteDestino =
+      Boolean(a.nombreCommons && a.urlCommons) &&
+      opciones.entorno !== 'simulacion' &&
+      (a.urlCommons!.includes(hostDestino) ||
+        (opciones.entorno === 'pruebas' && a.urlCommons!.includes('commons.wikimedia.org')));
+
+    if (yaEnEsteDestino) {
       return {
         archivoId: a.id,
         rol: ETIQUETAS_ROL_ARCHIVO[a.rol],
@@ -143,7 +150,7 @@ export function prepararTrabajoPublicacion(
     wikidata: wikidataApto
       ? {
           estado: 'pendiente',
-          ...(enlazado.enlaces.wikidataQid && opciones.entorno !== 'simulacion'
+          ...(enlazado.enlaces.wikidataQid && opciones.entorno === 'produccion'
             ? { qid: enlazado.enlaces.wikidataQid }
             : {}),
           advertencias: elem?.advertencias ?? [],
@@ -348,7 +355,7 @@ export async function ejecutarTrabajoPublicacion(
       const elemento = aElementoWikidata(registroEnMemoria);
       const coleccionQid = registroEnMemoria.coleccion?.wikidataQid ?? registroEnMemoria.institucion?.wikidataQid;
       const resWd = await cliente.publicarElementoWikidata({
-        ...(registroEnMemoria.enlaces.wikidataQid && trabajo.entorno !== 'simulacion'
+        ...(registroEnMemoria.enlaces.wikidataQid && trabajo.entorno === 'produccion'
           ? { qidExistente: registroEnMemoria.enlaces.wikidataQid }
           : {}),
         ...(registroEnMemoria.numeroCatalogo ? { numeroCatalogo: registroEnMemoria.numeroCatalogo } : {}),
@@ -360,9 +367,13 @@ export async function ejecutarTrabajoPublicacion(
         entorno: trabajo.entorno,
       });
 
+      const qidAnterior = registroEnMemoria.enlaces.wikidataQid;
       registroEnMemoria = {
         ...registroEnMemoria,
-        enlaces: { ...registroEnMemoria.enlaces, wikidataQid: resWd.qid },
+        enlaces: {
+          ...registroEnMemoria.enlaces,
+          wikidataQid: trabajo.entorno === 'produccion' || !qidAnterior ? resWd.qid : qidAnterior,
+        },
       };
 
       trabajo = await persistir({
@@ -372,11 +383,25 @@ export async function ejecutarTrabajoPublicacion(
           estado: resWd.estado,
           qid: resWd.qid,
           url: resWd.url,
+          urlManual: undefined,
           advertencias: elemento.advertencias,
           error: undefined,
         },
       });
     } catch (e) {
+      if (e instanceof ErrorCaptchaWikidata) {
+        return persistir({
+          ...trabajo,
+          estado: 'error',
+          ultimoError: e.message,
+          wikidata: {
+            ...trabajo.wikidata,
+            estado: 'requiere_captcha',
+            urlManual: e.urlCreacionManual,
+            error: e.message,
+          },
+        });
+      }
       const mensaje = e instanceof Error ? e.message : 'Error desconocido al publicar en Wikidata.';
       return persistir({
         ...trabajo,
@@ -405,6 +430,30 @@ export async function ejecutarTrabajoPublicacion(
     ultimoError: undefined,
     completadoEn: new Date().toISOString(),
   });
+}
+
+/**
+ * Permite cerrar un trabajo en Sitio de pruebas cuando todas sus fotos ya subieron a test.wikipedia.org
+ * pero el usuario decide omitir la creación manual con captcha en test.wikidata.org.
+ */
+export async function completarPruebaSoloFotos(trabajo: TrabajoPublicacion): Promise<TrabajoPublicacion> {
+  const ahora = new Date().toISOString();
+  const actualizado: TrabajoPublicacion = {
+    ...trabajo,
+    estado: 'completado',
+    ultimoError: undefined,
+    completadoEn: ahora,
+    actualizadoEn: ahora,
+    wikidata: {
+      ...trabajo.wikidata,
+      estado: 'omitido',
+      urlManual: undefined,
+      error: undefined,
+      advertencias: ['Ficha omitida en pruebas (test.wikidata.org exigió captcha humano).'],
+    },
+  };
+  await guardarTrabajoPublicacion(actualizado);
+  return actualizado;
 }
 
 function actualizarArchivoEnTrabajo(
