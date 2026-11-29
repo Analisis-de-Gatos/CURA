@@ -155,63 +155,89 @@ export default function ModalReglasOcr({
       className="modal-terminos"
     >
       <div className="flex max-h-[88dvh] flex-col">
-        <header className="flex items-start justify-between gap-3 border-b border-borde bg-papel/85 px-5 py-4">
+        <header className="flex items-start justify-between gap-3 border-b border-borde bg-papel/85 px-5 py-3.5">
           <div className="space-y-0.5">
             <p className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-herbario">
               Asistente OCR · Configuración local
             </p>
             <h2 className="font-serif text-xl font-bold text-tinta">Diccionario OCR del museo</h2>
-            <p className="text-xs leading-relaxed text-tinta-suave">
-              Define prefijos de catálogo, abreviaturas, localidades y membretes propios en este dispositivo. Se guardan al instante y mejoran la lectura automática sin afectar el flujo manual.
+            <p className="text-xs leading-snug text-tinta-suave">
+              Enséñale al OCR los códigos, lugares y membretes propios de tus fichas. Se guarda al instante en este navegador.
             </p>
           </div>
           <button
             type="button"
             onClick={onCerrar}
-            className="inline-flex min-h-10 shrink-0 cursor-pointer items-center rounded-lg border border-borde bg-marfil px-3 text-xs font-semibold text-tinta-suave hover:text-tinta"
+            className="inline-flex min-h-10 shrink-0 cursor-pointer items-center rounded-lg border border-borde-fuerte/70 bg-marfil px-3 text-xs font-semibold text-tinta hover:bg-papel"
           >
             Cerrar
           </button>
         </header>
 
-        <div className="space-y-6 overflow-y-auto px-5 py-4">
+        <div className="space-y-5 overflow-y-auto px-5 py-4">
           {/* 1. Prefijos y códigos de catálogo */}
           <section className="space-y-2.5">
-            <div>
-              <h3 className="text-sm font-bold text-tinta">1. Prefijos de catálogo y etiquetas de campo</h3>
-              <p className="text-xs text-tinta-suave">
-                Ej.: prefijo <code className="font-mono text-tinta">MCN-</code> → Número de catálogo, o <code className="font-mono text-tinta">Recogió</code> → Colector.
-              </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="inline-grid size-5 shrink-0 place-items-center rounded bg-herbario-claro font-mono text-[11px] font-bold text-herbario">
+                  1
+                </span>
+                <h3 className="text-sm font-bold text-tinta">Prefijos y etiquetas</h3>
+                {reglas.prefijos.length > 0 && (
+                  <span className="rounded bg-herbario px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-marfil">
+                    {reglas.prefijos.length}
+                  </span>
+                )}
+              </div>
+              <span className="font-mono text-[11px] text-tinta-suave">
+                <code className="rounded bg-archivo px-1 py-0.5 text-tinta">MCN-</code> → Catálogo
+              </span>
             </div>
 
-            <form onSubmit={agregarPrefijo} className="space-y-2.5 rounded-lg border border-borde bg-papel/65 p-3">
-              <div className="grid gap-2.5 sm:grid-cols-2">
-                <input
-                  type="text"
-                  aria-label="Prefijo o etiqueta en la ficha"
-                  placeholder="Ej. MCN-, Cat. Int., Sitio:"
-                  className={`${CLASE_ENTRADA} text-xs`}
-                  value={prefijo}
-                  onChange={(e) => setPrefijo(e.target.value)}
-                />
-                <select
-                  aria-label="Campo destino"
-                  className={`${CLASE_ENTRADA} text-xs`}
-                  value={destino}
-                  onChange={(e) => {
-                    const next = e.target.value as DestinoPrefijoOcr;
-                    setDestino(next);
-                    setConservarPrefijo(next === 'numeroCatalogo');
-                  }}
+            <form onSubmit={agregarPrefijo} className="space-y-2.5 rounded-xl border border-borde bg-papel/75 p-3">
+              <div className="grid items-end gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+                <label className="flex min-w-0 flex-col gap-1">
+                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] text-tinta-suave">
+                    Si la ficha dice
+                  </span>
+                  <input
+                    type="text"
+                    placeholder="Ej. MCN-, Cat. Int., Recogió:"
+                    className={`${CLASE_ENTRADA} text-xs`}
+                    value={prefijo}
+                    onChange={(e) => setPrefijo(e.target.value)}
+                  />
+                </label>
+
+                <span
+                  aria-hidden
+                  className="hidden pb-2.5 font-mono text-sm font-bold text-herbario sm:inline-block"
                 >
-                  {DESTINOS_PREFIJO_OCR.map((d) => (
-                    <option key={d} value={d}>
-                      {ETIQUETAS_DESTINO_PREFIJO[d]}
-                    </option>
-                  ))}
-                </select>
+                  →
+                </span>
+
+                <label className="flex min-w-0 flex-col gap-1">
+                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] text-tinta-suave">
+                    Guardar en el campo
+                  </span>
+                  <select
+                    className={`${CLASE_ENTRADA} text-xs`}
+                    value={destino}
+                    onChange={(e) => {
+                      const next = e.target.value as DestinoPrefijoOcr;
+                      setDestino(next);
+                      setConservarPrefijo(next === 'numeroCatalogo');
+                    }}
+                  >
+                    {DESTINOS_PREFIJO_OCR.map((d) => (
+                      <option key={d} value={d}>
+                        {ETIQUETAS_DESTINO_PREFIJO[d]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
                 <label className="flex cursor-pointer items-center gap-2 text-xs text-tinta-suave">
                   <input
                     type="checkbox"
@@ -219,16 +245,20 @@ export default function ModalReglasOcr({
                     checked={conservarPrefijo}
                     onChange={(e) => setConservarPrefijo(e.target.checked)}
                   />
-                  <span>Conservar el prefijo en el valor (útil para códigos como MCN-042)</span>
+                  <span>
+                    Incluir el prefijo en el resultado{' '}
+                    <span className="font-mono text-[11px] text-tinta">
+                      ({conservarPrefijo ? 'MCN-042' : '042'})
+                    </span>
+                  </span>
                 </label>
-                <Boton
+                <button
                   type="submit"
-                  variante="secundario"
-                  className="min-h-9 px-3 text-xs"
                   disabled={!prefijo.trim()}
+                  className="inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-herbario-borde bg-herbario-claro px-3 text-xs font-semibold text-herbario-oscuro transition-colors hover:bg-herbario hover:text-marfil disabled:cursor-not-allowed disabled:border-borde disabled:bg-marfil disabled:text-tinta-suave disabled:opacity-50"
                 >
-                  + Añadir prefijo
-                </Boton>
+                  + Añadir regla
+                </button>
               </div>
             </form>
 
@@ -243,7 +273,7 @@ export default function ModalReglasOcr({
                       <code className="rounded bg-archivo px-1.5 py-0.5 font-mono font-semibold text-tinta">
                         {r.prefijo}
                       </code>
-                      <span className="text-tinta-suave">→</span>
+                      <span className="font-mono text-herbario">→</span>
                       <span className="font-medium text-tinta">{ETIQUETAS_DESTINO_PREFIJO[r.destino]}</span>
                       {r.conservarPrefijo && (
                         <span className="rounded border border-borde bg-papel px-1.5 py-0.5 font-mono text-[10px] text-tinta-suave">
@@ -264,53 +294,83 @@ export default function ModalReglasOcr({
             )}
           </section>
 
-          {/* 2. Equivalencias de localidades / abreviaturas */}
+          {/* 2. Equivalencias de localidades / sectores / abreviaturas */}
           <section className="space-y-2.5 border-t border-borde pt-4">
-            <div>
-              <h3 className="text-sm font-bold text-tinta">2. Localidades y abreviaturas → Estado / País</h3>
-              <p className="text-xs text-tinta-suave">
-                Ej.: <code className="font-mono text-tinta">Acapulco</code> → <code className="font-mono text-tinta">Guerrero</code> (MX), o <code className="font-mono text-tinta">Pto. Ayacucho</code> → <code className="font-mono text-tinta">Amazonas</code> (VE).
-              </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="inline-grid size-5 shrink-0 place-items-center rounded bg-herbario-claro font-mono text-[11px] font-bold text-herbario">
+                  2
+                </span>
+                <h3 className="text-sm font-bold text-tinta">Lugares y abreviaturas</h3>
+                {reglas.localidades.length > 0 && (
+                  <span className="rounded bg-herbario px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-marfil">
+                    {reglas.localidades.length}
+                  </span>
+                )}
+              </div>
+              <span className="font-mono text-[11px] text-tinta-suave">
+                <code className="rounded bg-archivo px-1 py-0.5 text-tinta">Pto. Ayacucho</code> → Amazonas
+              </span>
             </div>
 
-            <form onSubmit={agregarLocalidad} className="space-y-2.5 rounded-lg border border-borde bg-papel/65 p-3">
-              <div className="grid gap-2.5 sm:grid-cols-[1.2fr_1.2fr_0.8fr]">
-                <input
-                  type="text"
-                  aria-label="Localidad o abreviatura"
-                  placeholder="Ej. Acapulco"
-                  className={`${CLASE_ENTRADA} text-xs`}
-                  value={terminoLoc}
-                  onChange={(e) => setTerminoLoc(e.target.value)}
-                />
-                <input
-                  type="text"
-                  aria-label="Estado o provincia"
-                  placeholder="Ej. Guerrero"
-                  className={`${CLASE_ENTRADA} text-xs`}
-                  value={estadoLoc}
-                  onChange={(e) => setEstadoLoc(e.target.value)}
-                />
-                <select
-                  aria-label="País (opcional)"
-                  className={`${CLASE_ENTRADA} text-xs`}
-                  value={paisLoc}
-                  onChange={(e) => setPaisLoc(e.target.value as '' | 'VE' | 'MX')}
+            <form onSubmit={agregarLocalidad} className="space-y-2.5 rounded-xl border border-borde bg-papel/75 p-3">
+              <div className="grid items-end gap-2 sm:grid-cols-[minmax(0,1.25fr)_auto_minmax(0,1.1fr)_minmax(0,0.85fr)]">
+                <label className="flex min-w-0 flex-col gap-1">
+                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] text-tinta-suave">
+                    Localidad / sector / abrev.
+                  </span>
+                  <input
+                    type="text"
+                    placeholder="Ej. Acapulco, Pto. Ayacucho"
+                    className={`${CLASE_ENTRADA} text-xs`}
+                    value={terminoLoc}
+                    onChange={(e) => setTerminoLoc(e.target.value)}
+                  />
+                </label>
+
+                <span
+                  aria-hidden
+                  className="hidden pb-2.5 font-mono text-sm font-bold text-herbario sm:inline-block"
                 >
-                  <option value="">País auto</option>
-                  <option value="VE">VE · Venezuela</option>
-                  <option value="MX">MX · México</option>
-                </select>
+                  →
+                </span>
+
+                <label className="flex min-w-0 flex-col gap-1">
+                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] text-tinta-suave">
+                    Estado / provincia
+                  </span>
+                  <input
+                    type="text"
+                    placeholder="Ej. Guerrero, Amazonas"
+                    className={`${CLASE_ENTRADA} text-xs`}
+                    value={estadoLoc}
+                    onChange={(e) => setEstadoLoc(e.target.value)}
+                  />
+                </label>
+
+                <label className="flex min-w-0 flex-col gap-1">
+                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] text-tinta-suave">
+                    País
+                  </span>
+                  <select
+                    className={`${CLASE_ENTRADA} text-xs`}
+                    value={paisLoc}
+                    onChange={(e) => setPaisLoc(e.target.value as '' | 'VE' | 'MX')}
+                  >
+                    <option value="">Automático</option>
+                    <option value="VE">VE · Venezuela</option>
+                    <option value="MX">MX · México</option>
+                  </select>
+                </label>
               </div>
-              <div className="flex justify-end">
-                <Boton
+              <div className="flex justify-end pt-0.5">
+                <button
                   type="submit"
-                  variante="secundario"
-                  className="min-h-9 px-3 text-xs"
                   disabled={!terminoLoc.trim() || !estadoLoc.trim()}
+                  className="inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-herbario-borde bg-herbario-claro px-3 text-xs font-semibold text-herbario-oscuro transition-colors hover:bg-herbario hover:text-marfil disabled:cursor-not-allowed disabled:border-borde disabled:bg-marfil disabled:text-tinta-suave disabled:opacity-50"
                 >
-                  + Añadir equivalencia
-                </Boton>
+                  + Añadir lugar
+                </button>
               </div>
             </form>
 
@@ -325,7 +385,7 @@ export default function ModalReglasOcr({
                       <code className="rounded bg-archivo px-1.5 py-0.5 font-mono font-semibold text-tinta">
                         {r.termino}
                       </code>
-                      <span className="text-tinta-suave">→</span>
+                      <span className="font-mono text-herbario">→</span>
                       <span className="font-medium text-tinta">{r.estado}</span>
                       {r.codigoPais && (
                         <span className="rounded border border-borde bg-papel px-1.5 py-0.5 font-mono text-[10px] font-semibold text-herbario">
@@ -348,30 +408,44 @@ export default function ModalReglasOcr({
 
           {/* 3. Membretes institucionales propios a ignorar */}
           <section className="space-y-2.5 border-t border-borde pt-4">
-            <div>
-              <h3 className="text-sm font-bold text-tinta">3. Membretes propios a ignorar</h3>
-              <p className="text-xs text-tinta-suave">
-                Evita que el encabezado impreso en tus fichas (ej. sede del museo) se confunda con la localidad o especie.
-              </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="inline-grid size-5 shrink-0 place-items-center rounded bg-herbario-claro font-mono text-[11px] font-bold text-herbario">
+                  3
+                </span>
+                <h3 className="text-sm font-bold text-tinta">Membretes a ignorar</h3>
+                {reglas.membretesIgnorados.length > 0 && (
+                  <span className="rounded bg-herbario px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-marfil">
+                    {reglas.membretesIgnorados.length}
+                  </span>
+                )}
+              </div>
+              <span className="text-[11px] text-tinta-suave">Omitir encabezados impresos del museo</span>
             </div>
 
-            <form onSubmit={agregarMembrete} className="flex flex-col gap-2 rounded-lg border border-borde bg-papel/65 p-3 sm:flex-row">
-              <input
-                type="text"
-                aria-label="Texto de membrete a ignorar"
-                placeholder="Ej. FUNDACIÓN LA SALLE"
-                className={`${CLASE_ENTRADA} flex-1 text-xs`}
-                value={membrete}
-                onChange={(e) => setMembrete(e.target.value)}
-              />
-              <Boton
+            <form
+              onSubmit={agregarMembrete}
+              className="flex flex-col items-stretch gap-2 rounded-xl border border-borde bg-papel/75 p-3 sm:flex-row sm:items-end"
+            >
+              <label className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] text-tinta-suave">
+                  Texto del encabezado a omitir
+                </span>
+                <input
+                  type="text"
+                  placeholder="Ej. FUNDACIÓN LA SALLE, MUSEO DE HISTORIA NATURAL"
+                  className={`${CLASE_ENTRADA} text-xs`}
+                  value={membrete}
+                  onChange={(e) => setMembrete(e.target.value)}
+                />
+              </label>
+              <button
                 type="submit"
-                variante="secundario"
-                className="min-h-9 shrink-0 px-3 text-xs"
                 disabled={!membrete.trim()}
+                className="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-herbario-borde bg-herbario-claro px-3.5 text-xs font-semibold text-herbario-oscuro transition-colors hover:bg-herbario hover:text-marfil disabled:cursor-not-allowed disabled:border-borde disabled:bg-marfil disabled:text-tinta-suave disabled:opacity-50"
               >
-                + Añadir membrete
-              </Boton>
+                + Añadir
+              </button>
             </form>
 
             {reglas.membretesIgnorados.length > 0 && (

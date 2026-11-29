@@ -403,7 +403,7 @@ export function PanelOcrFicha({
         {/* Cascada vertical en escritorio / grilla 2×2 cómoda en móvil */}
         <div
           aria-label="Herramientas de preparación de la ficha"
-          className="bandeja-gabinete grid shrink-0 grid-cols-2 gap-2 border-t border-borde p-2.5 sm:flex sm:w-[152px] sm:flex-col sm:border-r sm:border-t-0 sm:p-2.5"
+          className="bandeja-gabinete grid shrink-0 grid-cols-2 gap-2 border-t border-borde p-2.5 sm:flex sm:w-[164px] sm:flex-col sm:border-r sm:border-t-0 sm:p-2.5"
         >
           <p className="col-span-2 hidden font-mono text-[10px] font-semibold uppercase tracking-[0.09em] text-tinta-suave sm:block sm:px-0.5">
             Herramientas
@@ -469,19 +469,20 @@ export function PanelOcrFicha({
             </span>
           </button>
 
-          {/* 3. Diccionario OCR (antes "Convenciones") */}
+          {/* 3. Diccionario OCR */}
           <button
             type="button"
             disabled={leyendo}
             onClick={() => setModalReglasAbierto(true)}
-            title="Prefijos de catálogo, abreviaturas, localidades y membretes propios del museo"
+            aria-label="Diccionario OCR del museo"
+            title="Diccionario OCR: prefijos de catálogo, abreviaturas, localidades y membretes propios"
             className={`${claseHerramientaBase} ${
               totalReglasLocales > 0 ? claseHerramientaActiva : claseHerramientaNeutra
             }`}
           >
             <span className="flex min-w-0 items-center gap-1.5">
               <IconoDiccionario />
-              <span className="truncate">Diccionario OCR</span>
+              <span>Diccionario</span>
             </span>
             {totalReglasLocales > 0 && (
               <span className="shrink-0 rounded bg-herbario px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-marfil">
