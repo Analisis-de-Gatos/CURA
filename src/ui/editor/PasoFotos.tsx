@@ -240,7 +240,6 @@ export function PasoFotos() {
           ref={entrada}
           type="file"
           accept="image/jpeg,image/png,image/webp,image/tiff"
-          capture="environment"
           multiple
           className="sr-only"
           onChange={(ev) => void agregar(ev.target.files)}
