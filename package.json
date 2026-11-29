@@ -32,11 +32,6 @@
     "tesseract.js": "^7.0.0",
     "zod": "^4.6.7"
   },
-  "pnpm": {
-    "ignoredBuiltDependencies": [
-      "tesseract.js"
-    ]
-  },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.11",
