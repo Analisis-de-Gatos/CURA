@@ -79,18 +79,47 @@ export function Inicio({ config }: { config: ConfiguracionMuseo }) {
   const todosRegistros = useLiveQuery(() => listarRegistros(), []);
   const consultaDiferida = useDeferredValue(criterios.consulta);
 
+  const coleccionesDisponibles = useMemo(
+    () => opcionesColeccion(todosRegistros ?? [], config),
+    [todosRegistros, config],
+  );
+  const coleccionesDelMuseo = useMemo(
+    () => coleccionesDisponibles.filter((c) => c.delMuseo),
+    [coleccionesDisponibles],
+  );
+  const otrasColecciones = useMemo(
+    () => coleccionesDisponibles.filter((c) => !c.delMuseo),
+    [coleccionesDisponibles],
+  );
+
+  const coleccionValida =
+    criterios.coleccion === 'todas' ||
+    todosRegistros === undefined ||
+    coleccionesDisponibles.some((c) => c.valor === criterios.coleccion);
+
+  const criteriosVigentes = useMemo<CriteriosCatalogo>(
+    () => (coleccionValida ? criterios : { ...criterios, coleccion: 'todas' }),
+    [criterios, coleccionValida],
+  );
+
   const criteriosEfectivos = useMemo<CriteriosCatalogo>(
-    () => ({ ...criterios, consulta: consultaDiferida }),
-    [criterios, consultaDiferida],
+    () => ({ ...criteriosVigentes, consulta: consultaDiferida }),
+    [criteriosVigentes, consultaDiferida],
   );
 
   useEffect(() => {
+    if (!coleccionValida) {
+      setCriterios((prev) => ({ ...prev, coleccion: 'todas' }));
+    }
+  }, [coleccionValida]);
+
+  useEffect(() => {
     try {
-      sessionStorage.setItem(CLAVE_FILTROS_SESION, JSON.stringify(criterios));
+      sessionStorage.setItem(CLAVE_FILTROS_SESION, JSON.stringify(criteriosVigentes));
     } catch {
       // Ignorar si sessionStorage no está disponible.
     }
-  }, [criterios]);
+  }, [criteriosVigentes]);
 
   // Atajo "/" para saltar al buscador sin estorbar cuando se escribe en otro campo.
   useEffect(() => {
@@ -123,11 +152,6 @@ export function Inicio({ config }: { config: ConfiguracionMuseo }) {
     [todosRegistros],
   );
 
-  const coleccionesDisponibles = useMemo(
-    () => opcionesColeccion(todosRegistros ?? [], config),
-    [todosRegistros, config],
-  );
-
   const baseSinEstado = useMemo(
     () => filtrarSinEstado(todosRegistros ?? [], criteriosEfectivos),
     [todosRegistros, criteriosEfectivos],
@@ -150,8 +174,8 @@ export function Inicio({ config }: { config: ConfiguracionMuseo }) {
     [todosRegistros, criteriosEfectivos],
   );
 
-  const secundariosActivos = contarFiltrosSecundarios(criterios);
-  const hayFiltros = tieneFiltrosActivos(criterios);
+  const secundariosActivos = contarFiltrosSecundarios(criteriosVigentes);
+  const hayFiltros = tieneFiltrosActivos(criteriosVigentes);
 
   const actualizar = <K extends keyof CriteriosCatalogo>(clave: K, valor: CriteriosCatalogo[K]) =>
     setCriterios((prev) => ({ ...prev, [clave]: valor }));
@@ -230,7 +254,7 @@ export function Inicio({ config }: { config: ConfiguracionMuseo }) {
             </button>
             <BotonRegistrarPieza
               config={config}
-              coleccionActiva={criterios.coleccion !== 'todas' ? criterios.coleccion : undefined}
+              coleccionActiva={criteriosVigentes.coleccion !== 'todas' ? criteriosVigentes.coleccion : undefined}
               onCrear={(codigo) => void crearPieza(codigo)}
               onNuevaColeccion={() => {
                 setColeccionRecienCreada(undefined);
@@ -416,15 +440,36 @@ export function Inicio({ config }: { config: ConfiguracionMuseo }) {
                   <select
                     {...p}
                     className={CLASE_ENTRADA}
-                    value={criterios.coleccion}
+                    value={criteriosVigentes.coleccion}
                     onChange={(e) => actualizar('coleccion', e.target.value)}
                   >
                     <option value="todas">Todas las colecciones</option>
-                    {coleccionesDisponibles.map((c) => (
-                      <option key={c.valor} value={c.valor}>
-                        {c.texto}
-                      </option>
-                    ))}
+                    {otrasColecciones.length > 0 ? (
+                      <>
+                        {coleccionesDelMuseo.length > 0 && (
+                          <optgroup label="Colecciones del museo">
+                            {coleccionesDelMuseo.map((c) => (
+                              <option key={c.valor} value={c.valor}>
+                                {c.texto}
+                              </option>
+                            ))}
+                          </optgroup>
+                        )}
+                        <optgroup label="Otras con piezas registradas">
+                          {otrasColecciones.map((c) => (
+                            <option key={c.valor} value={c.valor}>
+                              {c.texto}
+                            </option>
+                          ))}
+                        </optgroup>
+                      </>
+                    ) : (
+                      coleccionesDelMuseo.map((c) => (
+                        <option key={c.valor} value={c.valor}>
+                          {c.texto}
+                        </option>
+                      ))
+                    )}
                   </select>
                 )}
               </Campo>

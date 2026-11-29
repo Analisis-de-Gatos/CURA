@@ -164,6 +164,12 @@ export function contarPasosCompletos(r: Registro): number {
   return total;
 }
 
+export interface OpcionColeccion {
+  valor: string;
+  texto: string;
+  delMuseo: boolean;
+}
+
 export function claveColeccion(r: Registro): string | undefined {
   return r.coleccion?.codigo || r.coleccion?.nombre;
 }
@@ -171,24 +177,38 @@ export function claveColeccion(r: Registro): string | undefined {
 export function opcionesColeccion(
   registros: readonly Registro[],
   config?: ConfiguracionMuseo,
-): { valor: string; texto: string }[] {
-  const mapa = new Map<string, string>();
+): OpcionColeccion[] {
+  const mapa = new Map<string, OpcionColeccion>();
+  const clavesNormalizadas = new Set<string>();
+
   for (const c of config?.colecciones ?? []) {
     const clave = c.codigo || c.nombre;
-    if (clave) mapa.set(clave, c.codigo ? `${c.nombre} (${c.codigo})` : c.nombre);
+    if (!clave) continue;
+    const norm = clave.trim().toUpperCase();
+    if (clavesNormalizadas.has(norm)) continue;
+    clavesNormalizadas.add(norm);
+    mapa.set(clave, {
+      valor: clave,
+      texto: c.codigo ? `${c.nombre} (${c.codigo})` : c.nombre,
+      delMuseo: true,
+    });
   }
+
   for (const r of registros) {
     const clave = claveColeccion(r);
-    if (clave && !mapa.has(clave)) {
-      const etiqueta = r.coleccion?.nombre && r.coleccion?.codigo
-        ? `${r.coleccion.nombre} (${r.coleccion.codigo})`
-        : clave;
-      mapa.set(clave, etiqueta);
-    }
+    if (!clave) continue;
+    const norm = clave.trim().toUpperCase();
+    if (clavesNormalizadas.has(norm)) continue;
+    clavesNormalizadas.add(norm);
+    const etiqueta = r.coleccion?.nombre && r.coleccion?.codigo
+      ? `${r.coleccion.nombre} (${r.coleccion.codigo})`
+      : clave;
+    mapa.set(clave, { valor: clave, texto: etiqueta, delMuseo: false });
   }
-  return Array.from(mapa.entries())
-    .map(([valor, texto]) => ({ valor, texto }))
-    .sort((a, b) => a.texto.localeCompare(b.texto, 'es'));
+
+  return Array.from(mapa.values()).sort(
+    (a, b) => Number(b.delMuseo) - Number(a.delMuseo) || a.texto.localeCompare(b.texto, 'es'),
+  );
 }
 
 export function cumpleCalidad(r: Registro, calidad: FiltroCalidad): boolean {
@@ -248,7 +268,12 @@ export function filtrarSinEstado(
 
   return registros.filter((r) => {
     if (criterios.perfil !== 'todos' && r.perfil !== criterios.perfil) return false;
-    if (criterios.coleccion !== 'todas' && claveColeccion(r) !== criterios.coleccion) return false;
+    if (
+      criterios.coleccion !== 'todas' &&
+      claveColeccion(r)?.trim().toUpperCase() !== criterios.coleccion.trim().toUpperCase()
+    ) {
+      return false;
+    }
     if (!cumpleCalidad(r, criterios.calidad)) return false;
     if (!coincideConsulta(r, terminos)) return false;
     return true;

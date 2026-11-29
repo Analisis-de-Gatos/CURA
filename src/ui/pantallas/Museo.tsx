@@ -6,7 +6,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { ETIQUETAS_PERFIL, type ConfiguracionMuseo } from '../../schema/index.ts';
 import { exportarRespaldoCompleto } from '../../db/backup.ts';
-import { guardarConfiguracionMuseo, listarRegistros } from '../../db/database.ts';
+import { eliminarRegistro, guardarConfiguracionMuseo, listarRegistros } from '../../db/database.ts';
 import { descargarBlob } from '../../export/zipBuilder.ts';
 import { Aviso, Boton, Encabezado, Tarjeta } from '../componentes/basicos.tsx';
 import { CargarMuestras } from '../componentes/Muestras.tsx';
@@ -51,16 +51,26 @@ function ColeccionesMuseo({ config }: { config: ConfiguracionMuseo }) {
   const [eliminando, setEliminando] = useState(false);
   const [mensaje, setMensaje] = useState<{ tipo: 'exito' | 'error'; texto: string }>();
 
-  const conteoPorCodigo = new Map<string, number>();
+  const registrosPorCodigo = new Map<string, string[]>();
   for (const r of registros) {
     const cod = r.coleccion?.codigo?.trim().toUpperCase();
-    if (cod) conteoPorCodigo.set(cod, (conteoPorCodigo.get(cod) ?? 0) + 1);
+    if (cod) {
+      const lista = registrosPorCodigo.get(cod);
+      if (lista) lista.push(r.id);
+      else registrosPorCodigo.set(cod, [r.id]);
+    }
   }
 
-  async function quitarColeccion(codigo: string, nombre: string) {
+  async function quitarColeccion(codigo: string, nombre: string, borrarPiezas: boolean) {
     setEliminando(true);
     setMensaje(undefined);
     try {
+      const idsABorrar = borrarPiezas
+        ? (registrosPorCodigo.get(codigo.trim().toUpperCase()) ?? [])
+        : [];
+      for (const id of idsABorrar) {
+        await eliminarRegistro(id);
+      }
       const restantes = config.colecciones.filter(
         (c) => c.codigo.toUpperCase() !== codigo.toUpperCase(),
       );
@@ -72,7 +82,10 @@ function ColeccionesMuseo({ config }: { config: ConfiguracionMuseo }) {
       setConfirmandoCodigo(null);
       setMensaje({
         tipo: 'exito',
-        texto: `Colección «${nombre}» (${codigo}) quitada del museo. Las piezas ya registradas se conservan intactas.`,
+        texto:
+          borrarPiezas && idsABorrar.length > 0
+            ? `Colección «${nombre}» (${codigo}) quitada y ${idsABorrar.length} ${idsABorrar.length === 1 ? 'pieza eliminada' : 'piezas eliminadas'}.`
+            : `Colección «${nombre}» (${codigo}) quitada del museo. Las piezas ya registradas se conservan intactas.`,
       });
     } catch (e) {
       setMensaje({
@@ -94,7 +107,7 @@ function ColeccionesMuseo({ config }: { config: ConfiguracionMuseo }) {
       </div>
 
       <p className="text-sm leading-relaxed text-tinta-suave">
-        Puedes quitar colecciones que ya no uses. Quitar una colección solo la retira de la lista del museo y <strong className="text-tinta">no borra las piezas</strong> ya registradas.
+        Puedes quitar colecciones que ya no uses. Si tienen piezas registradas, podrás elegir entre <strong className="text-tinta">conservarlas</strong> o <strong className="text-tinta">borrarlas</strong> junto con la colección.
       </p>
 
       {config.colecciones.length === 0 ? (
@@ -104,7 +117,7 @@ function ColeccionesMuseo({ config }: { config: ConfiguracionMuseo }) {
       ) : (
         <ul className="space-y-2.5">
           {config.colecciones.map((c) => {
-            const totalPiezas = conteoPorCodigo.get(c.codigo.toUpperCase()) ?? 0;
+            const totalPiezas = registrosPorCodigo.get(c.codigo.trim().toUpperCase())?.length ?? 0;
             const confirmando = confirmandoCodigo === c.codigo;
             const perfil = c.perfilPredeterminado ?? 'biologico';
             return (
@@ -125,24 +138,53 @@ function ColeccionesMuseo({ config }: { config: ConfiguracionMuseo }) {
                 </div>
 
                 {confirmando ? (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-medium text-terracota">¿Quitar colección?</span>
-                    <Boton
-                      variante="peligro"
-                      className="min-h-9 px-3 text-xs"
-                      disabled={eliminando}
-                      onClick={() => void quitarColeccion(c.codigo, c.nombre)}
-                    >
-                      {eliminando ? 'Quitando…' : 'Sí, quitar'}
-                    </Boton>
-                    <Boton
-                      variante="secundario"
-                      className="min-h-9 px-3 text-xs"
-                      disabled={eliminando}
-                      onClick={() => setConfirmandoCodigo(null)}
-                    >
-                      Cancelar
-                    </Boton>
+                  <div className="flex flex-col items-start gap-2 sm:items-end">
+                    <span className="text-xs font-medium text-terracota">
+                      {totalPiezas > 0
+                        ? `Tiene ${totalPiezas} ${totalPiezas === 1 ? 'pieza registrada' : 'piezas registradas'}. ¿Qué deseas hacer?`
+                        : '¿Quitar colección?'}
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {totalPiezas > 0 ? (
+                        <>
+                          <Boton
+                            variante="secundario"
+                            className="min-h-9 px-3 text-xs"
+                            disabled={eliminando}
+                            onClick={() => void quitarColeccion(c.codigo, c.nombre, false)}
+                          >
+                            {eliminando ? 'Quitando…' : 'Solo quitar colección'}
+                          </Boton>
+                          <Boton
+                            variante="peligro"
+                            className="min-h-9 px-3 text-xs"
+                            disabled={eliminando}
+                            onClick={() => void quitarColeccion(c.codigo, c.nombre, true)}
+                          >
+                            {eliminando
+                              ? 'Eliminando…'
+                              : `Quitar y borrar ${totalPiezas === 1 ? 'pieza' : `${totalPiezas} piezas`}`}
+                          </Boton>
+                        </>
+                      ) : (
+                        <Boton
+                          variante="peligro"
+                          className="min-h-9 px-3 text-xs"
+                          disabled={eliminando}
+                          onClick={() => void quitarColeccion(c.codigo, c.nombre, false)}
+                        >
+                          {eliminando ? 'Quitando…' : 'Sí, quitar'}
+                        </Boton>
+                      )}
+                      <Boton
+                        variante="enlace"
+                        className="min-h-9 px-2 text-xs"
+                        disabled={eliminando}
+                        onClick={() => setConfirmandoCodigo(null)}
+                      >
+                        Cancelar
+                      </Boton>
+                    </div>
                   </div>
                 ) : (
                   <Boton

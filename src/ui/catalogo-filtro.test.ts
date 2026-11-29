@@ -149,9 +149,29 @@ describe('catalogo-filtro', () => {
     ).toEqual(['PIN-0008', 'MAM-0104']);
   });
 
-  it('calcula opciones de colección y contadores de filtros activos', () => {
+  it('calcula opciones de colección del museo y mantiene retiradas solo mientras tengan piezas', () => {
     const muestra = crearMuestra();
-    expect(opcionesColeccion(muestra, CONFIG_TEST)).toHaveLength(2);
+    expect(opcionesColeccion(muestra, CONFIG_TEST)).toEqual([
+      { valor: 'MAM', texto: 'Mamíferos (MAM)', delMuseo: true },
+      { valor: 'PIN', texto: 'Pintura (PIN)', delMuseo: true },
+    ]);
+
+    const sinPintura = {
+      ...CONFIG_TEST,
+      colecciones: CONFIG_TEST.colecciones.filter((c) => c.codigo !== 'PIN'),
+    };
+    // Si la pieza de PIN sigue registrada, permanece como opción retirada (delMuseo: false)
+    expect(opcionesColeccion(muestra, sinPintura)).toEqual([
+      { valor: 'MAM', texto: 'Mamíferos (MAM)', delMuseo: true },
+      { valor: 'PIN', texto: 'Pintura (PIN)', delMuseo: false },
+    ]);
+
+    // Si se borran las piezas de PIN, desaparece del filtro
+    const sinPiezasPin = muestra.filter((r) => r.coleccion?.codigo !== 'PIN');
+    expect(opcionesColeccion(sinPiezasPin, sinPintura)).toEqual([
+      { valor: 'MAM', texto: 'Mamíferos (MAM)', delMuseo: true },
+    ]);
+
     expect(tieneFiltrosActivos(CRITERIOS_INICIALES)).toBe(false);
     expect(contarFiltrosSecundarios({ ...CRITERIOS_INICIALES, perfil: 'biologico', calidad: 'sensibles' })).toBe(2);
   });
