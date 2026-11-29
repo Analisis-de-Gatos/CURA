@@ -52,10 +52,10 @@ Imagina que tienes **5 tarjetas de papel** (fichas) de un museo, cada una con lo
 | **Una cuenta de Wikimedia** (gratuita), creada **varios días antes** | Subir fotos y datos. Algunas herramientas exigen una cuenta con algunos días de antigüedad | Sí |
 | **Una hoja de cálculo** (Excel, LibreOffice, Google Sheets) | Trabajar a mano y anotar resultados | Sí |
 | **Un cronómetro** (el del móvil sirve) | Medir cuánto tarda cada paso | Sí, para comparar |
-| **Una persona técnica del equipo** | Hoy la herramienta todavía no tiene pantalla: algunos pasos se ejecutan con comandos | Mientras tanto, sí |
+| **Una persona técnica del equipo** | Solo para ejecutar el evaluador automático (`pnpm evaluar`) al final de la prueba | Opcional |
 | **Una institución aliada que publique en GBIF** | Solo para llegar a GBIF | No, para esta prueba |
 
-> **Estado de la herramienta (noviembre de 2026):** ya están hechas las reglas, el asistente de derechos, la conversión a cada formato y la evaluación. Falta la pantalla para el móvil. Por eso, en esta prueba, donde dice «con la herramienta», una persona técnica ejecuta los comandos indicados.
+> **Estado de la herramienta (noviembre de 2026):** **CURA** ya cuenta con interfaz web/móvil 100 % offline-first ([analisis-de-gatos.github.io/CURA/](https://analisis-de-gatos.github.io/CURA/)) para todo el flujo de registro, derechos, exportación `.zip` y publicación directa a Wikimedia. Solo el evaluador comparativo del paso 8 (`pnpm evaluar`) se ejecuta por terminal.
 
 ---
 
@@ -234,7 +234,7 @@ Para cada foto hay que responder **dos preguntas**:
 
 ### Con la herramienta
 
-Una persona técnica ejecuta un solo comando y obtiene un archivo `.zip` con todo:
+Desde la pestaña **Exportar** de la app (o por terminal), se descarga en un clic un archivo `.zip` con todo:
 
 ```
 exportacion/
@@ -250,7 +250,7 @@ exportacion/
 - En cada destino solo pone **lo que ese destino acepta**.
 - Las especies en peligro salen con la ubicación aproximada.
 
-Hoy el comando de prueba es `pnpm exportar:ejemplos`. Para datos reales, la persona técnica ajusta las carpetas de entrada.
+También se puede generar un paquete de ejemplo por terminal con `pnpm exportar:ejemplos`, o subir directamente a Wikimedia Commons y Wikidata desde la pestaña **Exportar → Subir directo a Wikimedia**.
 
 **⏱️ Qué medir:** tiempo total para tener los cuatro tipos de archivo, y cuántos errores aparecen en el paso 6.
 
