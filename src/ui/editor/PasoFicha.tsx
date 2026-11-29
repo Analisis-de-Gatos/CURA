@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ETIQUETAS_ROL_ARCHIVO, type Archivo, type Registro } from '../../schema/index.ts';
 import { Aviso, Boton, Tarjeta } from '../componentes/basicos.tsx';
+import { PanelOcrFicha } from '../../ocr/PanelOcrFicha.tsx';
 import { usePreviaArchivo } from '../previsualizacion.ts';
 import { CampoSeleccion, CampoSiNo, CampoTexto } from './campos.tsx';
 import { useEdicionActual } from './edicion.tsx';
@@ -90,7 +91,10 @@ export function PasoFicha() {
             )}
 
             {fichaSeleccionada && (
-              <PanelFichaPrevia archivo={fichaSeleccionada} registro={r} onAmpliar={() => setVisorArchivo(fichaSeleccionada)} />
+              <>
+                <PanelFichaPrevia archivo={fichaSeleccionada} registro={r} onAmpliar={() => setVisorArchivo(fichaSeleccionada)} />
+                <PanelOcrFicha archivo={fichaSeleccionada} />
+              </>
             )}
           </aside>
         ) : (
