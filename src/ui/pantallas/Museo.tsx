@@ -11,6 +11,7 @@ import { descargarBlob } from '../../export/zipBuilder.ts';
 import { Aviso, Boton, Encabezado, Tarjeta } from '../componentes/basicos.tsx';
 import { CargarMuestras } from '../componentes/Muestras.tsx';
 import { RestaurarRespaldo } from '../componentes/RestaurarRespaldo.tsx';
+import { solicitarInstalacionPwa, useInstalacionPwa } from '../pwa-instalacion.ts';
 import { fechaRelativa } from '../utilidades.ts';
 import { PrimerUso } from './PrimerUso.tsx';
 
@@ -41,6 +42,8 @@ export function Museo({ config }: { config: ConfiguracionMuseo }) {
         <h2 className="font-serif text-2xl font-medium text-tinta">Datos del museo</h2>
         <PrimerUso configuracionActual={config} />
       </section>
+
+      <InstalarApp />
     </div>
   );
 }
@@ -268,6 +271,74 @@ function Respaldo({ config }: { config: ConfiguracionMuseo }) {
           <RestaurarRespaldo />
         </div>
       </details>
+
+      {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
+    </Tarjeta>
+  );
+}
+
+function InstalarApp() {
+  const { puedeInstalar, instalada, esIOS } = useInstalacionPwa();
+  const [instalando, setInstalando] = useState(false);
+  const [mensaje, setMensaje] = useState<{ tipo: 'exito' | 'info'; texto: string }>();
+
+  async function instalar() {
+    setInstalando(true);
+    setMensaje(undefined);
+    try {
+      const resultado = await solicitarInstalacionPwa();
+      if (resultado === 'accepted') {
+        setMensaje({
+          tipo: 'exito',
+          texto: 'CURA se instaló en este dispositivo. Ahora puedes abrirla desde tu pantalla de inicio incluso sin conexión.',
+        });
+      } else if (resultado === 'dismissed') {
+        setMensaje({
+          tipo: 'info',
+          texto: 'Instalación cancelada. Puedes volver a intentarlo desde aquí o desde el menú del navegador cuando quieras.',
+        });
+      }
+    } finally {
+      setInstalando(false);
+    }
+  }
+
+  return (
+    <Tarjeta className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-borde pb-2.5">
+        <h2 className="font-serif text-xl font-medium text-tinta">Instalar app</h2>
+        <span
+          className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold ${
+            instalada
+              ? 'border-herbario-borde bg-herbario-claro text-herbario'
+              : 'border-borde bg-papel text-tinta-suave'
+          }`}
+        >
+          {instalada ? 'Instalada' : 'Aplicación web (PWA)'}
+        </span>
+      </div>
+
+      <p className="text-sm leading-relaxed text-tinta-suave">
+        Puedes añadir <strong className="text-tinta">CURA</strong> a la pantalla de inicio de tu teléfono o computadora para abrirla en pantalla completa y usarla sin conexión a internet.
+      </p>
+
+      {instalada ? (
+        <p className="rounded-lg border border-herbario-borde bg-herbario-claro/60 px-3.5 py-2.5 text-sm text-herbario">
+          Esta aplicación ya está instalada y funcionando en modo independiente en este dispositivo.
+        </p>
+      ) : puedeInstalar ? (
+        <Boton className="w-full sm:w-auto" disabled={instalando} onClick={() => void instalar()}>
+          {instalando ? 'Abriendo instalador…' : 'Instalar app'}
+        </Boton>
+      ) : esIOS ? (
+        <p className="rounded-lg border border-borde bg-papel/75 px-3.5 py-2.5 text-sm leading-relaxed text-tinta-suave">
+          En iPhone o iPad, abre el menú <strong className="text-tinta">Compartir</strong> de Safari y selecciona <strong className="text-tinta">Añadir a pantalla de inicio</strong>.
+        </p>
+      ) : (
+        <p className="rounded-lg border border-borde bg-papel/75 px-3.5 py-2.5 text-sm leading-relaxed text-tinta-suave">
+          Si deseas instalarla ahora, usa la opción <strong className="text-tinta">Instalar aplicación</strong> o <strong className="text-tinta">Añadir a pantalla de inicio</strong> en el menú de tu navegador.
+        </p>
+      )}
 
       {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
     </Tarjeta>
