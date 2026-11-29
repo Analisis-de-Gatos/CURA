@@ -23,7 +23,7 @@
 
 <!-- EDICIÓN RÁPIDA: Reemplaza https://youtu.be/TU_VIDEO_AQUI con el enlace final de YouTube (licencia CC-BY, < 5 min) -->
 
-> 🎬 **Video del proyecto en YouTube (CC-BY · < 5 min):** [**Ver presentación y demo de CURA en YouTube ↗**](https://youtu.be/TU_VIDEO_AQUI)  
+> 🎬 **Video del proyecto en YouTube (CC-BY · < 5 min):** [**Ver presentación y demo de CURA en YouTube ↗**](https://youtu.be/mt8_bDyuF30?si=ZgT8nqtEgSRM4KQ6)  
 > *Si prefieres probar la herramienta mientras ves el video, ábrela aquí:* **https://analisis-de-gatos.github.io/CURA/**
 
 ---
