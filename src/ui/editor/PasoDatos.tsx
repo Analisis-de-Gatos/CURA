@@ -4,7 +4,7 @@
  * suave a tamaño intrínseco.
  */
 import { useState, type ReactNode } from 'react';
-import { ETIQUETAS_ROL_ARCHIVO, type Archivo } from '../../schema/index.ts';
+import { ETIQUETAS_ROL_ARCHIVO, TAXON_RANKS, type Archivo } from '../../schema/index.ts';
 import {
   CampoFecha,
   CampoNumero,
@@ -161,23 +161,58 @@ function Sensibilidad({ numero, mostrarEspecie }: { numero: string; mostrarEspec
   );
 }
 
+const CAMPOS_TAXON_JERARQUIA = ['class', 'order', 'family', 'genus'] as const;
+
+/** Campos Darwin Core asociados a un rango taxonómico (para ocultar y limpiar los que quedan por debajo). */
+const RANGOS_LIMPIABLES: readonly (readonly [string, (typeof TAXON_RANKS)[number]])[] = [
+  ['class', 'class'],
+  ['order', 'order'],
+  ['family', 'family'],
+  ['genus', 'genus'],
+  ['specificEpithet', 'species'],
+  ['infraspecificEpithet', 'subspecies'],
+];
+
+function indiceRango(valor: unknown): number {
+  return typeof valor === 'string' ? (TAXON_RANKS as readonly string[]).indexOf(valor) : -1;
+}
+
 function DatosEspecimen({ fosil }: { fosil: boolean }) {
+  const e = useEdicionActual();
+  const idxRango = indiceRango(e.valor(['dwc', 'taxonRank']));
+  const camposTaxonVisibles =
+    idxRango < 0
+      ? CAMPOS_TAXON_JERARQUIA
+      : CAMPOS_TAXON_JERARQUIA.filter((campo) => indiceRango(campo) <= idxRango);
+
+  const cambiarRango = (nuevo: string | undefined) => {
+    const nuevoIdx = indiceRango(nuevo);
+    const cambios: [(readonly string[]), unknown][] = [[['dwc', 'taxonRank'], nuevo]];
+    if (nuevoIdx >= 0) {
+      for (const [campo, rangoMinimo] of RANGOS_LIMPIABLES) {
+        if (indiceRango(rangoMinimo) > nuevoIdx && e.valor(['dwc', campo]) !== undefined) {
+          cambios.push([['dwc', campo], undefined]);
+        }
+      }
+    }
+    e.cambiarVarios(cambios);
+  };
+
   return (
     <div className="space-y-4">
       <Seccion numero="01" titulo="Identificación taxonómica" subtitulo="Darwin Core">
         <CampoTexto ruta={['dwc', 'scientificName']} obligatorio />
         <Dos>
           <CampoSeleccion ruta={['dwc', 'kingdom']} opciones={OPC_REINO} obligatorio={!fosil} />
-          <CampoSeleccion ruta={['dwc', 'taxonRank']} opciones={OPC_RANGO} />
+          <CampoSeleccion ruta={['dwc', 'taxonRank']} opciones={OPC_RANGO} alCambiar={cambiarRango} />
         </Dos>
-        <Dos>
-          <CampoTexto ruta={['dwc', 'class']} />
-          <CampoTexto ruta={['dwc', 'order']} />
-        </Dos>
-        <Dos>
-          <CampoTexto ruta={['dwc', 'family']} />
-          <CampoTexto ruta={['dwc', 'genus']} />
-        </Dos>
+        {camposTaxonVisibles.length > 0 && (
+          <Dos>
+            {camposTaxonVisibles.map((campo) => (
+              <CampoTexto key={campo} ruta={['dwc', campo]} />
+            ))}
+          </Dos>
+        )}
         <CampoTexto ruta={['dwc', 'vernacularName']} />
         <ListaPersonas ruta={['dwc', 'identifiedBy']} />
         <Dos>

@@ -120,7 +120,7 @@ export function CampoNumero(props: PropsBase & { entero?: boolean; paso?: string
   );
 }
 
-export function CampoSeleccion(props: PropsBase & { opciones: readonly Opcion[] }) {
+export function CampoSeleccion(props: PropsBase & { opciones: readonly Opcion[]; alCambiar?: (valor: string | undefined) => void }) {
   const { e, etiqueta, codigoTecnico, ayuda, error, valor } = useCampo(props);
   return (
     <Campo
@@ -135,7 +135,11 @@ export function CampoSeleccion(props: PropsBase & { opciones: readonly Opcion[] 
           {...p}
           className={CLASE_ENTRADA}
           value={typeof valor === 'string' ? valor : ''}
-          onChange={(ev) => e.cambiar(props.ruta, ev.target.value || undefined)}
+          onChange={(ev) => {
+            const nuevo = ev.target.value || undefined;
+            if (props.alCambiar) props.alCambiar(nuevo);
+            else e.cambiar(props.ruta, nuevo);
+          }}
         >
           <option value="">— Sin indicar —</option>
           {props.opciones.map((o) => (

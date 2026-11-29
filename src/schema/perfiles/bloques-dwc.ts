@@ -59,7 +59,7 @@ export const taxonDwc = {
   genus: opc().meta({ title: 'Género' }),
   specificEpithet: opc().meta({ title: 'Epíteto específico' }),
   infraspecificEpithet: opc().meta({ title: 'Epíteto infraespecífico' }),
-  taxonRank: taxonRank.optional().meta({ title: 'Categoría taxonómica' }),
+  taxonRank: taxonRank.optional().meta({ title: 'Nivel del nombre científico' }),
   vernacularName: opc().meta({ title: 'Nombre común' }),
   identifiedBy: z.array(agente).default([]).meta({ title: 'Identificado por' }),
   dateIdentified: fechaIso.optional().meta({ title: 'Fecha de identificación' }),
