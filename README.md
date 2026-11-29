@@ -103,7 +103,7 @@ Hoy, millones de piezas bien conservadas en depósitos latinoamericanos siguen i
 ### 3. Asistente OCR liviano 100 % offline (`Beta · Opcional`)
 * **Diseñado para teléfonos de bajos recursos (1–2 GB RAM):** Carga **100 % diferida (`0 KB` en el bundle inicial)**; usa el modelo compacto **`tessdata_fast`** en español servido localmente (`public/tesseract/spa.traineddata.gz`, 1.1 MB), preprocesamiento en `<canvas>` con limpieza explícita de memoria y cierre estricto del worker WASM (`worker.terminate()`) al terminar o cancelar.
 * **Recorte de 4 esquinas con rectificación de perspectiva 3×3:** Implementado en TypeScript puro (`src/ocr/perspectiva.ts`, sin OpenCV) para enderezar fichas fotografiadas en ángulo, más rotación de 90°.
-* **Convenciones editables por museo:** Menú local (`localStorage`) donde cada institución define sus propios prefijos de catálogo/campos, equivalencias de localidades o abreviaturas (ej. `Acapulco → Guerrero`) y membretes a ignorar, con re-análisis instantáneo del texto editado.
+* **Convenciones editables por museo (diccionario):** Menú local (`localStorage`) donde cada institución define sus propios prefijos de catálogo/campos, equivalencias de localidades o abreviaturas (ej. `Acapulco → Guerrero`) y membretes a ignorar, con re-análisis instantáneo del texto editado.
 * **Extractor determinista seguro:** Reconoce los 24 estados de Venezuela, 32 estados de México, fechas, **coordenadas en múltiples formatos (`DD`, `DMM`, `DMS` y `UTM`)**, altitud, autorías científicas y campos culturales; muestra vista previa editable + checklist con confianza, **nunca sobrescribe campos ya llenos** y guarda trazabilidad en `procedencia` (`ocr_revisado`).
 
 ### 4. Exportación multiformato en un solo `.zip` (100 % offline)
