@@ -199,11 +199,10 @@ pnpm evaluar data/prueba-uso/referencia data/prueba-uso/participante-ejemplo
 
 ## Licencia, comunidad y equipo
 
-* **Código fuente:** distribuido bajo [licencia MIT](LICENSE).
+* **Código fuente:** distribuido bajo [licencia CC BY 4.0](LICENSE).
 * **Video y divulgación del proyecto:** Creative Commons Attribution (**CC-BY**).
 * **Muestras reales:** registros abiertos de [GBIF Venezuela](https://www.gbif.org/country/VE) (`CC0` / `CC BY 4.0`) y obras en dominio público de la Galería de Arte Nacional (Wikimedia Commons / Wikidata).
 * **Comunidad:** desarrollado para el reto de [Wikimedistas CLISI GLAM Venezuela](https://meta.wikimedia.org/wiki/Wikimedistas_CLISI_GLAM_Venezuela) en **CoAfina 2026**.
 
 **Organización:** [Analisis-de-Gatos](https://github.com/Analisis-de-Gatos)  
 **Equipo:** [Juan Mendoza (`Jcosmic`)](https://github.com/Jcosmic) · [Eugenia Ramírez](https://github.com/eunight) · [Daniel Mendoza](https://github.com/Vzkey0) · [Angel Contreras](https://github.com/aangcontreras)
-licencia: ccby
